@@ -8,6 +8,7 @@ export { Onboarding2Screen } from './onboarding_2';
 export { Onboarding3Screen } from './onboarding_3';
 export { AccountTypeScreen } from './account_type';
 export { PhoneLoginScreen } from './phone_login';
+export { OtpCodeScreen } from './otp_code';
 export { TraineeSignupScreen } from './trainee_signup';
 export { CaptainSignupBasicScreen } from './captain_signup_basic';
 export { CaptainSignupProfileScreen } from './captain_signup_profile';

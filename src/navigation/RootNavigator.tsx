@@ -11,6 +11,7 @@ import {
   Onboarding3Screen,
   AccountTypeScreen,
   PhoneLoginScreen,
+  OtpCodeScreen,
   TraineeSignupScreen,
   CaptainSignupBasicScreen,
   CaptainSignupProfileScreen,
@@ -84,6 +85,7 @@ export const RootNavigator = () => {
       <Stack.Screen name="Onboarding3" component={Onboarding3Screen} />
       <Stack.Screen name="AccountType" component={AccountTypeScreen} />
       <Stack.Screen name="PhoneLogin" component={PhoneLoginScreen} />
+      <Stack.Screen name="OtpCode" component={OtpCodeScreen} />
       <Stack.Screen name="TraineeSignup" component={TraineeSignupScreen} />
       <Stack.Screen name="CaptainSignupBasic" component={CaptainSignupBasicScreen} />
       <Stack.Screen name="CaptainSignupProfile" component={CaptainSignupProfileScreen} />

@@ -160,6 +160,12 @@ export const CaptainProfileScreen: React.FC<Props> = ({ navigation, route }) => 
                 <Text style={styles.resultTitle}>{res.title}</Text>
               </Card>
             ))}
+            <Button
+              title="عرض كل النتايج والتقييمات"
+              variant="outline"
+              size="sm"
+              onPress={() => navigation.navigate('CaptainProfileResultsReviews', { captainId })}
+            />
           </View>
         )}
 
@@ -178,6 +184,22 @@ export const CaptainProfileScreen: React.FC<Props> = ({ navigation, route }) => 
                 <Text style={styles.commentText}>{rev.comment}</Text>
               </Card>
             ))}
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button
+                title="كل التقييمات"
+                variant="outline"
+                size="sm"
+                style={{ flex: 1 }}
+                onPress={() => navigation.navigate('AllReviews', { captainId })}
+              />
+              <Button
+                title="قيّم الكابتن"
+                variant="secondary"
+                size="sm"
+                style={{ flex: 1 }}
+                onPress={() => navigation.navigate('RateCaptain', { captainId })}
+              />
+            </View>
           </View>
         )}
 

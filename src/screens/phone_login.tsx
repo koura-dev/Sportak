@@ -137,6 +137,18 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation, route }) => {
               loading={loading}
               disabled={loading}
             />
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={styles.signupLinkRow}
+              onPress={() =>
+                navigation.navigate(role === 'captain' ? 'CaptainSignupBasic' : 'TraineeSignup')
+              }
+            >
+              <Text style={styles.signupHint}>ليس لديك حساب؟ </Text>
+              <Text style={styles.signupLink}>
+                {role === 'captain' ? 'إنشاء حساب كابتن جديد' : 'إنشاء حساب متدرب جديد'}
+              </Text>
+            </TouchableOpacity>
             <Text style={styles.termsText}>
               بتسجيل دخولك، أنت توافق على شروط الاستخدام وسياسة الخصوصية لـ سبورتاك.
             </Text>
@@ -205,9 +217,24 @@ const styles = StyleSheet.create({
   resetSuccessText: {
     fontFamily: fonts.body,
     fontSize: fontSize.sm,
-    color: colors.green || '#27ae60',
+    color: colors.green,
     marginBottom: spacing.sm,
     textAlign: 'right',
+  },
+  signupLinkRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  signupHint: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.sm,
+    color: colors.muted,
+  },
+  signupLink: {
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSize.sm,
+    color: colors.orange,
   },
   footer: {
     gap: spacing.md,

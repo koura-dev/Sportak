@@ -8,10 +8,12 @@ import {
   Alert,
   ActivityIndicator,
   Image,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
+import * as Clipboard from 'expo-clipboard';
 import { Copy, UploadCloud, CheckCircle2, ShieldAlert, AlertTriangle, Smartphone, CreditCard } from 'lucide-react-native';
 import { RootStackParamList } from '../navigation/types';
 import { colors, fonts, fontSize, radius, spacing } from '../theme/tokens';
@@ -76,8 +78,17 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
     };
   }, [planId]);
 
-  const handleCopy = (text: string) => {
-    Alert.alert('تم النسخ', `تم نسخ ${text} لليحافظة بنجاح.`);
+  const handleCopy = async (text: string) => {
+    try {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        await Clipboard.setStringAsync(text);
+      }
+      Alert.alert('تم النسخ', `تم نسخ ${text} للحافظة بنجاح.`);
+    } catch {
+      Alert.alert('تعذر النسخ', `يرجى نسخ الرقم يدوياً: ${text}`);
+    }
   };
 
   const handlePickAndUploadReceipt = async () => {
@@ -109,7 +120,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
         return;
       }
 
-      const { contentType } = resolveImageMimeAndExt(
+      const { contentType, ext } = resolveImageMimeAndExt(
         asset.fileName || asset.uri,
         asset.mimeType
       );
@@ -132,7 +143,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
         throw new Error('الحد الأقصى لحجم صورة الإيصال هو 5 ميجابايت.');
       }
 
-      const storagePath = `${authData.user.id}/${Date.now()}.jpg`;
+      const storagePath = `${authData.user.id}/${Date.now()}.${ext}`;
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('payment-receipts')
         .upload(storagePath, arrayBuffer, {

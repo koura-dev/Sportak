@@ -53,6 +53,23 @@ export const BuildProgramScreen: React.FC<Props> = ({ navigation }) => {
           />
         </Card>
 
+        <View style={styles.quickLinksRow}>
+          <Button
+            title="قوالب جاهزة"
+            variant="outline"
+            size="sm"
+            style={{ flex: 1 }}
+            onPress={() => navigation.navigate('ProgramTemplates')}
+          />
+          <Button
+            title="خطة الأكل"
+            variant="secondary"
+            size="sm"
+            style={{ flex: 1 }}
+            onPress={() => navigation.navigate('CaptainMealPlan')}
+          />
+        </View>
+
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>تمارين الجدول (الأيام)</Text>
           <Button
@@ -106,6 +123,10 @@ const styles = StyleSheet.create({
   },
   formCard: {
     gap: spacing.xs,
+  },
+  quickLinksRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   sectionHeaderRow: {
     flexDirection: 'row',

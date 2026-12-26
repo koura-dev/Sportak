@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { User, Bell, Settings, HelpCircle, AlertTriangle, LogOut, Trash2, ChevronRight, Mail, Lock } from 'lucide-react-native';
+import { User, Bell, Settings, HelpCircle, AlertTriangle, LogOut, Trash2, ChevronRight, Mail, Lock, Heart, CreditCard, TrendingUp, Award, FileText, Star, Wallet } from 'lucide-react-native';
 import { CaptainTabParamList, RootStackParamList, TraineeTabParamList } from '../navigation/types';
 import { colors, fonts, fontSize, radius, spacing } from '../theme/tokens';
 import { Card } from '../components/Card';
@@ -118,6 +118,61 @@ export const AccountScreen: React.FC<Props> = ({ navigation }) => {
   const displayEmail = accountInfo?.email || '—';
   const displayPhone = accountInfo?.phone || '—';
 
+  const roleMenuItems: MenuItem[] = isCaptain
+    ? [
+        {
+          id: 'edit_profile',
+          title: 'تعديل بروفايل الكابتن',
+          subtitle: 'تحديث السيرة الذاتية والخبرة والتخصصات',
+          icon: <FileText size={22} color={colors.orange} />,
+          screen: 'EditProfile',
+        },
+        {
+          id: 'certificates_results',
+          title: 'الشهادات والنتايج',
+          subtitle: 'إدارة شهاداتك ونتائج المتدربين',
+          icon: <Award size={22} color={colors.green} />,
+          screen: 'CertificatesResults',
+        },
+        {
+          id: 'earnings',
+          title: 'أرباحي والمحفظة',
+          subtitle: 'استعراض التحويلات والأرباح',
+          icon: <Wallet size={22} color={colors.navy} />,
+          screen: 'Earnings',
+        },
+        {
+          id: 'my_reviews',
+          title: 'تقييماتي',
+          subtitle: 'آراء وتقييمات المتدربين',
+          icon: <Star size={22} color={colors.gold} />,
+          screen: 'MyReviews',
+        },
+      ]
+    : [
+        {
+          id: 'my_subscriptions',
+          title: 'اشتراكاتي',
+          subtitle: 'عرض حالة اشتراكاتك وتفاصيل الباقات',
+          icon: <CreditCard size={22} color={colors.orange} />,
+          screen: 'MySubscriptions',
+        },
+        {
+          id: 'my_progress',
+          title: 'متابعتي وتطوري',
+          subtitle: 'تسجيل القياسات ومتابعة التقدم',
+          icon: <TrendingUp size={22} color={colors.green} />,
+          screen: 'MyProgress',
+        },
+        {
+          id: 'favorites',
+          title: 'المفضلة',
+          subtitle: 'الكباتن المحفوظين في قائمتك',
+          icon: <Heart size={22} color={colors.danger} />,
+          screen: 'Favorites',
+        },
+      ];
+
   const handleLogout = async () => {
     await authRepo.logout();
     navigation.replace('AccountType');
@@ -165,6 +220,30 @@ export const AccountScreen: React.FC<Props> = ({ navigation }) => {
             </View>
           </View>
         </Card>
+
+        <Text style={styles.sectionTitle}>{isCaptain ? 'أدوات الكابتن' : 'نشاطي'}</Text>
+
+        <View style={styles.menuList}>
+          {roleMenuItems.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.85}
+              onPress={() => handlePress(item)}
+              style={styles.menuCardWrapper}
+            >
+              <Card variant="white" style={styles.menuCard}>
+                <View style={styles.menuCardContent}>
+                  <View style={styles.iconWrapper}>{item.icon}</View>
+                  <View style={styles.menuTextGroup}>
+                    <Text style={styles.menuTitle}>{item.title}</Text>
+                    <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+                  </View>
+                  <ChevronRight size={22} color={colors.mutedIcon} />
+                </View>
+              </Card>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         <Text style={styles.sectionTitle}>الإعدادات والحساب</Text>
 

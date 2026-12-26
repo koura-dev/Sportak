@@ -3,17 +3,27 @@ import { View, Text, StyleSheet, Image, StatusBar } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { colors, fonts, fontSize, spacing } from '../theme/tokens';
+import { authRepo } from '../data/repository';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
-    const timer = setTimeout(() => {
-      // Navigate to onboarding screen 02
-      navigation.replace('Onboarding1');
-    }, 1500);
+    let active = true;
+    const minDelay = new Promise<void>((resolve) => setTimeout(resolve, 1500));
 
-    return () => clearTimeout(timer);
+    Promise.all([authRepo.getSession().catch(() => null), minDelay]).then(([session]) => {
+      if (!active) return;
+      if (session) {
+        navigation.replace(session.role === 'captain' ? 'CaptainTabs' : 'TraineeTabs');
+      } else {
+        navigation.replace('Onboarding1');
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [navigation]);
 
   return (
