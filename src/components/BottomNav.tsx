@@ -1,10 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Compass, Dumbbell, MessageSquare, User, LayoutDashboard, Users, FileText } from 'lucide-react-native';
 import { colors, fonts, fontSize, radius, shadow, spacing } from '../theme/tokens';
 
 export const BottomNav: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 12);
   const getTabIcon = (routeName: string, isFocused: boolean) => {
     const color = isFocused ? colors.orange : colors.mutedIcon;
     const size = 22;
@@ -32,7 +35,7 @@ export const BottomNav: React.FC<BottomTabBarProps> = ({ state, descriptors, nav
   };
 
   return (
-    <View style={styles.outerContainer}>
+    <View style={[styles.outerContainer, { paddingBottom: bottomInset }]} pointerEvents="box-none">
       <View style={[styles.bar, shadow.card]}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];

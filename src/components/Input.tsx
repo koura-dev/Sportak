@@ -7,6 +7,7 @@ import {
   TextInputProps,
   TouchableOpacity,
   ViewStyle,
+  Platform,
 } from 'react-native';
 import { colors, fonts, fontSize, radius, sizes, spacing } from '../theme/tokens';
 
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
     color: colors.navy,
     textAlign: 'right',
     height: '100%',
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
   },
   iconContainer: {
     justifyContent: 'center',

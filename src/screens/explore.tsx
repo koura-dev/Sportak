@@ -14,7 +14,7 @@ import { Tag } from '../components/Tag';
 import { Chip } from '../components/Chip';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
-import { captainsRepo } from '../data/repository';
+import { captainsRepo, filtersRepo } from '../data/repository';
 import { Captain } from '../data/types';
 
 type Props = CompositeScreenProps<
@@ -32,8 +32,27 @@ export const ExploreScreen: React.FC<Props> = ({ navigation }) => {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      const activeFilters = filtersRepo.getActiveFilters();
+      const mergedFilter = activeFilters
+        ? {
+            ...activeFilters,
+            selectedCategories:
+              selectedCategory !== 'الكل'
+                ? [selectedCategory]
+                : activeFilters.selectedCategories,
+          }
+        : selectedCategory !== 'الكل'
+        ? {
+            selectedCategories: [selectedCategory],
+            priceRange: null,
+            minRating: 0,
+            verifiedOnly: false,
+            distance: 20,
+          }
+        : undefined;
+
       captainsRepo
-        .list({ query: searchQuery, category: selectedCategory })
+        .getCaptains(mergedFilter, searchQuery.trim() || undefined)
         .then((list) => {
           if (active) setCaptains(list);
         })
@@ -233,6 +252,7 @@ const styles = StyleSheet.create({
   },
   tagsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
   cardFooter: {

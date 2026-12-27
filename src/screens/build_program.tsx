@@ -11,6 +11,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { Card } from '../components/Card';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
+import { showAlert } from '../utils/alert';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<CaptainTabParamList, 'BuildProgram'>,
@@ -30,12 +31,30 @@ export const BuildProgramScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleSaveProgram = () => {
-    navigation.goBack();
+    if (!programTitle.trim()) {
+      showAlert('بيانات ناقصة', 'يرجى إدخال عنوان البرنامج التدريبي أولاً.');
+      return;
+    }
+    if (!traineeName.trim()) {
+      showAlert('بيانات ناقصة', 'يرجى تحديد اسم المتدرب المستهدف.');
+      return;
+    }
+    if (exercises.length === 0) {
+      showAlert('بيانات ناقصة', 'أضف تمريناً واحداً على الأقل قبل الحفظ.');
+      return;
+    }
+    showAlert('تم الحفظ', `تم حفظ برنامج "${programTitle}" وإرساله بنجاح.`);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScreenHeader title="إنشاء برنامج تمرين وتغذية" onBack={() => navigation.goBack()} />
+      <ScreenHeader
+        title="إنشاء برنامج تمرين وتغذية"
+        onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Card variant="white" style={styles.formCard}>

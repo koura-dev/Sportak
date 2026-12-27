@@ -1,6 +1,7 @@
-/** Client configuration - single place to swap to Supabase / REST API later */
+/** Client configuration - connects to Sportak PHP REST API (or mock when empty) */
 
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   NetworkError,
   PaymentConfig,
@@ -8,6 +9,8 @@ import {
   UnauthorizedError,
   ValidationError,
 } from './types';
+
+const AUTH_TOKEN_STORAGE_KEY = 'sportak_auth_token';
 
 /** Base URL from env; falls back to mock (no network) when empty */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') ?? '';
@@ -31,10 +34,28 @@ let storedAuthToken: string | null = null;
 
 export function setAuthToken(token: string | null): void {
   storedAuthToken = token;
+  if (token) {
+    AsyncStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token).catch(() => {});
+  } else {
+    AsyncStorage.removeItem(AUTH_TOKEN_STORAGE_KEY).catch(() => {});
+  }
 }
 
 export function getAuthToken(): string | null {
   return storedAuthToken;
+}
+
+export async function loadPersistedAuthToken(): Promise<string | null> {
+  if (storedAuthToken) return storedAuthToken;
+  try {
+    const token = await AsyncStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (token) {
+      storedAuthToken = token;
+    }
+    return token;
+  } catch {
+    return null;
+  }
 }
 
 /** Build full URL for an endpoint */
@@ -70,6 +91,10 @@ export async function apiFetch<T>(
 ): Promise<T> {
   if (USE_MOCK) {
     throw new RepositoryError('API not configured - using mock repository', 'MOCK_ONLY');
+  }
+
+  if (includeAuth) {
+    await loadPersistedAuthToken();
   }
 
   const url = buildUrl(endpoint);
@@ -118,6 +143,46 @@ export async function apiFetch<T>(
     if (error instanceof Error && error.name === 'AbortError') {
       throw new NetworkError('Request timeout');
     }
+    throw new NetworkError(error instanceof Error ? error.message : 'Network error');
+  }
+}
+
+/** Upload multipart FormData (e.g. receipt / certificate image) to PHP backend */
+export async function apiUpload<T>(endpoint: string, formData: FormData): Promise<T> {
+  if (USE_MOCK) {
+    throw new RepositoryError('API not configured - using mock repository', 'MOCK_ONLY');
+  }
+
+  await loadPersistedAuthToken();
+  const url = buildUrl(endpoint);
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  if (API_KEY) headers['X-API-Key'] = API_KEY;
+  if (storedAuthToken) headers.Authorization = `Bearer ${storedAuthToken}`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: formData,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({} as Record<string, unknown>));
+      const message =
+        typeof errorData.message === 'string' && errorData.message.length > 0
+          ? errorData.message
+          : `HTTP ${response.status}: ${response.statusText}`;
+      throw new RepositoryError(message, `HTTP_${response.status}`, response.status);
+    }
+    return (await response.json()) as T;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error instanceof RepositoryError) throw error;
     throw new NetworkError(error instanceof Error ? error.message : 'Network error');
   }
 }

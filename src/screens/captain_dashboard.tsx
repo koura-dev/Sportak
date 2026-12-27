@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Bell, Users, UserPlus, Dumbbell, Wallet, Star, ChevronRight, ShieldCheck, FilePlus } from 'lucide-react-native';
+import { Bell, Users, UserPlus, Dumbbell, Wallet, Star, ChevronLeft, ShieldCheck, FilePlus } from 'lucide-react-native';
 import { CaptainTabParamList, RootStackParamList } from '../navigation/types';
 import { colors, fonts, fontSize, radius, spacing } from '../theme/tokens';
 import { Card } from '../components/Card';
@@ -176,7 +176,7 @@ export const CaptainDashboardScreen: React.FC<Props> = ({ navigation }) => {
                   <Text style={styles.menuDesc}>{item.desc}</Text>
                 </View>
 
-                <ChevronRight size={22} color={colors.mutedIcon} />
+                <ChevronLeft size={22} color={colors.mutedIcon} />
               </Card>
             </TouchableOpacity>
           ))}

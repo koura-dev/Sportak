@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
   Image,
   Platform,
@@ -27,7 +26,7 @@ import {
   resolveImageMimeAndExt,
   subscriptionsRepo,
 } from '../data/repository';
-import { supabase } from '../data/supabase';
+import { showAlert } from '../utils/alert';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Payment'>;
 
@@ -66,7 +65,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
         })
         .catch((err) => {
           if (active) {
-            Alert.alert(
+            showAlert(
               'خطأ',
               err instanceof Error ? err.message : 'تعذر تحميل بيانات الباقة.'
             );
@@ -85,9 +84,9 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
       } else {
         await Clipboard.setStringAsync(text);
       }
-      Alert.alert('تم النسخ', `تم نسخ ${text} للحافظة بنجاح.`);
+      showAlert('تم النسخ', `تم نسخ ${text} للحافظة بنجاح.`);
     } catch {
-      Alert.alert('تعذر النسخ', `يرجى نسخ الرقم يدوياً: ${text}`);
+      showAlert('تعذر النسخ', `يرجى نسخ الرقم يدوياً: ${text}`);
     }
   };
 
@@ -97,7 +96,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert(
+        showAlert(
           'الإذن مطلوب',
           'يرجى السماح للتطبيق بالوصول إلى الصور لاختيار إيصال التحويل.'
         );
@@ -116,11 +115,11 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
 
       const asset = result.assets[0];
       if (asset.fileSize && asset.fileSize > MAX_IMAGE_BYTES) {
-        Alert.alert('حجم الصورة كبير', 'الحد الأقصى لحجم صورة الإيصال هو 5 ميجابايت.');
+        showAlert('حجم الصورة كبير', 'الحد الأقصى لحجم صورة الإيصال هو 5 ميجابايت.');
         return;
       }
 
-      const { contentType, ext } = resolveImageMimeAndExt(
+      resolveImageMimeAndExt(
         asset.fileName || asset.uri,
         asset.mimeType
       );
@@ -129,38 +128,18 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
       setReceiptPath(null);
       setReceiptPreviewUri(null);
 
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) {
-        throw new Error('يجب تسجيل الدخول أولاً لرفع صورة الإيصال.');
-      }
+      const uploadedPath = await paymentsRepo.uploadReceipt({
+        uri: asset.uri,
+        mimeType: asset.mimeType,
+        fileName: asset.fileName ?? undefined,
+      });
 
-      const response = await fetch(asset.uri);
-      const arrayBuffer = await response.arrayBuffer();
-      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-        throw new Error('تعذر قراءة ملف الصورة المحدد.');
-      }
-      if (arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
-        throw new Error('الحد الأقصى لحجم صورة الإيصال هو 5 ميجابايت.');
-      }
-
-      const storagePath = `${authData.user.id}/${Date.now()}.${ext}`;
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('payment-receipts')
-        .upload(storagePath, arrayBuffer, {
-          contentType,
-          upsert: false,
-        });
-
-      if (uploadError || !uploadData?.path) {
-        throw new Error(uploadError?.message || 'فشل رفع صورة الإيصال إلى الخادم.');
-      }
-
-      setReceiptPath(uploadData.path);
+      setReceiptPath(uploadedPath);
       setReceiptPreviewUri(asset.uri);
     } catch (err) {
       setReceiptPath(null);
       setReceiptPreviewUri(null);
-      Alert.alert(
+      showAlert(
         'خطأ في رفع الإيصال',
         err instanceof Error ? err.message : 'تعذر رفع صورة الإيصال. يرجى المحاولة مرة أخرى.'
       );
@@ -172,7 +151,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
   const handleConfirmReceipt = async () => {
     if (!receiptPath || uploading || submitting || !isSelectedMethodConfigured) return;
     if (!planId || !captainId) {
-      Alert.alert('بيانات غير مكتملة', 'تعذر تحديد الباقة أو الكابتن. يرجى المحاولة مرة أخرى.');
+      showAlert('بيانات غير مكتملة', 'تعذر تحديد الباقة أو الكابتن. يرجى المحاولة مرة أخرى.');
       return;
     }
 
@@ -192,7 +171,7 @@ export const PaymentScreen: React.FC<Props> = ({ navigation, route }) => {
 
       navigation.navigate('PaymentPending');
     } catch (err) {
-      Alert.alert(
+      showAlert(
         'خطأ في إرسال الإيصال',
         err instanceof Error ? err.message : 'حدث خطأ أثناء تأكيد الدفع. يرجى المحاولة مرة أخرى.'
       );

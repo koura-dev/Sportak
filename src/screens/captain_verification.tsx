@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,6 +10,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { authRepo, MAX_IMAGE_BYTES, resolveImageMimeAndExt } from '../data/repository';
+import { showAlert } from '../utils/alert';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptainVerification'>;
 
@@ -28,7 +29,7 @@ export const CaptainVerificationScreen: React.FC<Props> = ({ navigation }) => {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert(
+        showAlert(
           'الإذن مطلوب',
           'يرجى السماح للتطبيق بالوصول إلى الصور لاختيار شهادة الاعتماد.'
         );
@@ -47,7 +48,7 @@ export const CaptainVerificationScreen: React.FC<Props> = ({ navigation }) => {
 
       const asset = result.assets[0];
       if (asset.fileSize && asset.fileSize > MAX_IMAGE_BYTES) {
-        Alert.alert('حجم الصورة كبير', 'الحد الأقصى لحجم الشهادة هو 5 ميجابايت.');
+        showAlert('حجم الصورة كبير', 'الحد الأقصى لحجم الشهادة هو 5 ميجابايت.');
         return;
       }
 
@@ -59,7 +60,7 @@ export const CaptainVerificationScreen: React.FC<Props> = ({ navigation }) => {
         fileSize: asset.fileSize,
       });
     } catch (err) {
-      Alert.alert(
+      showAlert(
         'خطأ في اختيار الصورة',
         err instanceof Error ? err.message : 'تعذر اختيار صورة الشهادة.'
       );
@@ -77,7 +78,7 @@ export const CaptainVerificationScreen: React.FC<Props> = ({ navigation }) => {
       });
       navigation.navigate('VerificationPending');
     } catch (err) {
-      Alert.alert(
+      showAlert(
         'خطأ في إرسال طلب التوثيق',
         err instanceof Error ? err.message : 'تعذر رفع الشهادة. يرجى المحاولة مرة أخرى.'
       );

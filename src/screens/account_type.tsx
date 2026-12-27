@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { User, Award, CheckCircle } from 'lucide-react-native';
@@ -20,7 +20,11 @@ export const AccountTypeScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+      >
         <View style={styles.headerGroup}>
           <Image
             source={require('../../assets/logo.jpg')}
@@ -112,7 +116,7 @@ export const AccountTypeScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.footer}>
           <Button title="متابعة" onPress={handleContinue} variant="primary" />
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -123,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: spacing.screenX,
     paddingVertical: spacing.lg,
     justifyContent: 'space-between',

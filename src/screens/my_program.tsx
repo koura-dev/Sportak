@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Dumbbell, Utensils, Play, ChevronRight, CheckCircle2 } from 'lucide-react-native';
+import { Dumbbell, Utensils, Play, ChevronLeft, CheckCircle2 } from 'lucide-react-native';
 import { RootStackParamList, TraineeTabParamList } from '../navigation/types';
 import { colors, fonts, fontSize, radius, spacing } from '../theme/tokens';
 import { Card } from '../components/Card';
@@ -148,7 +148,7 @@ export const MyProgramScreen: React.FC<Props> = ({ navigation }) => {
                   {ex.completed ? (
                     <CheckCircle2 size={24} color={colors.green} />
                   ) : (
-                    <ChevronRight size={22} color={colors.mutedIcon} />
+                    <ChevronLeft size={22} color={colors.mutedIcon} />
                   )}
                 </Card>
               </TouchableOpacity>

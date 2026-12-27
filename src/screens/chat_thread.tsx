@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -9,6 +9,7 @@ import { Avatar } from '../components/Avatar';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { chatsRepo } from '../data/repository';
 import { Message } from '../data/types';
+import { showAlert } from '../utils/alert';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChatThread'>;
 
@@ -18,6 +19,7 @@ export const ChatThreadScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
+  const listRef = useRef<FlatList<Message>>(null);
 
   useEffect(() => {
     let active = true;
@@ -57,10 +59,12 @@ export const ChatThreadScreen: React.FC<Props> = ({ navigation, route }) => {
         style={styles.container}
       >
         <FlatList
+          ref={listRef}
           data={messages}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             <View style={{ alignItems: 'center', paddingVertical: spacing.xl * 2 }}>
               <Text style={{ fontFamily: fonts.body, fontSize: fontSize.md, color: colors.muted }}>
@@ -90,7 +94,10 @@ export const ChatThreadScreen: React.FC<Props> = ({ navigation, route }) => {
 
         {/* Input Bar */}
         <View style={styles.inputBar}>
-          <TouchableOpacity style={styles.attachBtn}>
+          <TouchableOpacity
+            style={styles.attachBtn}
+            onPress={() => showAlert('قريباً', 'إرسال الصور في المحادثات قيد التفعيل.')}
+          >
             <Image size={22} color={colors.navy} />
           </TouchableOpacity>
 
@@ -100,6 +107,8 @@ export const ChatThreadScreen: React.FC<Props> = ({ navigation, route }) => {
             placeholderTextColor={colors.mutedIcon}
             value={inputText}
             onChangeText={setInputText}
+            returnKeyType="send"
+            onSubmitEditing={handleSend}
           />
 
           <TouchableOpacity

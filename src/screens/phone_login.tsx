@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react-native';
@@ -71,7 +71,11 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation, route }) => {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardView}
       >
-        <View style={styles.container}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.topGroup}>
             <View style={styles.iconCircle}>
               <Mail size={40} color={colors.orange} />
@@ -153,7 +157,7 @@ export const PhoneLoginScreen: React.FC<Props> = ({ navigation, route }) => {
               بتسجيل دخولك، أنت توافق على شروط الاستخدام وسياسة الخصوصية لـ سبورتاك.
             </Text>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -168,7 +172,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: spacing.screenX,
     paddingVertical: spacing.lg,
     justifyContent: 'space-between',

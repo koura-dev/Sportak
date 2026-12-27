@@ -18,12 +18,16 @@ export const FiltersScreen: React.FC<NativeStackScreenProps<RootStackParamList, 
     ratingOptions: [],
   });
   const [sliderWidth, setSliderWidth] = useState(1);
-  const [filters, setFilters] = useState<FilterState>({
-    selectedCategories: [],
-    priceRange: null,
-    minRating: 0,
-    verifiedOnly: false,
-    distance: 20,
+  const [filters, setFilters] = useState<FilterState>(() => {
+    return (
+      filtersRepo.getActiveFilters() ?? {
+        selectedCategories: [],
+        priceRange: null,
+        minRating: 0,
+        verifiedOnly: false,
+        distance: 20,
+      }
+    );
   });
 
   useEffect(() => {
@@ -81,16 +85,19 @@ export const FiltersScreen: React.FC<NativeStackScreenProps<RootStackParamList, 
   };
 
   const clearAllFilters = () => {
-    setFilters({
+    const empty: FilterState = {
       selectedCategories: [],
       priceRange: null,
       minRating: 0,
       verifiedOnly: false,
       distance: 20,
-    });
+    };
+    setFilters(empty);
+    filtersRepo.clearActiveFilters();
   };
 
   const applyFilters = () => {
+    filtersRepo.setActiveFilters(hasActiveFilters ? filters : null);
     navigation.goBack();
   };
 

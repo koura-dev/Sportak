@@ -39,8 +39,9 @@ import {
   ValidationError,
   RepositoryError,
 } from './types';
-import { PAYMENT_CONFIG, setAuthToken } from './client';
+import { PAYMENT_CONFIG, setAuthToken, USE_MOCK } from './client';
 import { supabase } from './supabase';
+import { phpApi } from './phpApi';
 
 const IS_DEV = typeof __DEV__ !== 'undefined' ? Boolean(__DEV__) : process.env.NODE_ENV !== 'production';
 
@@ -246,6 +247,13 @@ export const authRepo = {
       throw new ValidationError('كلمة المرور يجب ألا تقل عن 8 أحرف', { password: 'كلمة المرور يجب ألا تقل عن 8 أحرف' });
     }
 
+    if (!USE_MOCK) {
+      const res = await phpApi.signUp(cleanedEmail, password, profile);
+      sessionRole = res.role;
+      sessionAuthState = { isAuthenticated: true, role: res.role, verified: res.verified, email: cleanedEmail };
+      return res;
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: cleanedEmail,
@@ -294,6 +302,13 @@ export const authRepo = {
       throw new ValidationError('كلمة المرور يجب ألا تقل عن 8 أحرف', { password: 'كلمة المرور يجب ألا تقل عن 8 أحرف' });
     }
 
+    if (!USE_MOCK) {
+      const res = await phpApi.signUp(cleanedEmail, password, profile);
+      sessionRole = res.role;
+      sessionAuthState = { isAuthenticated: true, role: res.role, verified: res.verified, email: cleanedEmail };
+      return res;
+    }
+
     try {
       const { data, error } = await supabase.auth.signUp({
         email: cleanedEmail,
@@ -324,6 +339,11 @@ export const authRepo = {
   },
 
   async signOut(): Promise<void> {
+    if (!USE_MOCK) {
+      await phpApi.signOut();
+      sessionAuthState = { isAuthenticated: false, role: 'trainee', verified: false };
+      return;
+    }
     try {
       const { error } = await supabase.auth.signOut();
       if (error) {
@@ -454,6 +474,11 @@ export const authRepo = {
   },
 
   async completeCaptainBasic(data: CaptainSignupBasicData): Promise<void> {
+    if (!USE_MOCK) {
+      await phpApi.completeCaptainBasic(data);
+      sessionRole = 'captain';
+      return;
+    }
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (!authError && authData.user) {
       const { error: profileErr } = await supabase
@@ -487,6 +512,10 @@ export const authRepo = {
   },
 
   async completeCaptainProfile(data: CaptainSignupProfileData): Promise<void> {
+    if (!USE_MOCK) {
+      await phpApi.completeCaptainProfile(data);
+      return;
+    }
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (!authError && authData.user) {
       const { error: capErr } = await supabase
@@ -519,6 +548,10 @@ export const authRepo = {
     }
     if (options?.fileSize && options.fileSize > MAX_IMAGE_BYTES) {
       throw new ValidationError('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
+    }
+    if (!USE_MOCK) {
+      await phpApi.submitCaptainVerification(certUri, options);
+      return;
     }
 
     const { contentType, ext } = resolveImageMimeAndExt(certUri, options?.mimeType);
@@ -571,6 +604,11 @@ export const authRepo = {
   },
 
   async deleteAccount(_data?: any): Promise<void> {
+    if (!USE_MOCK) {
+      await phpApi.deleteAccount();
+      sessionAuthState = { isAuthenticated: false, role: 'trainee', verified: false };
+      return;
+    }
     await this.signOut();
   },
 
@@ -584,6 +622,9 @@ export const authRepo = {
 
 export const traineeRepo = {
   async getProfile(): Promise<Trainee> {
+    if (!USE_MOCK) {
+      return phpApi.getTraineeProfile();
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) {
@@ -627,6 +668,9 @@ export const traineeRepo = {
   },
 
   async getHomeSummary(): Promise<TraineeHomeSummary> {
+    if (!USE_MOCK) {
+      return phpApi.getTraineeHome();
+    }
     const trainee = await this.getProfile();
     const featuredCaptains = await captainsRepo.getFeaturedCaptains();
     let remainingDays = 0;
@@ -651,6 +695,9 @@ export const traineeRepo = {
   },
 
   async updateProfile(data: UpdateTraineeData): Promise<Trainee> {
+    if (!USE_MOCK) {
+      return phpApi.updateTraineeProfile(data);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -693,6 +740,9 @@ export const traineeRepo = {
   },
 
   async completeSignup(signupData: SignupData): Promise<Trainee> {
+    if (!USE_MOCK) {
+      return phpApi.completeTraineeSignup(signupData);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -769,6 +819,9 @@ function mapCaptainRow(c: any): Captain {
 
 export const captainsRepo = {
   async getCaptains(filter?: FilterState, search?: string): Promise<Captain[]> {
+    if (!USE_MOCK) {
+      return phpApi.listCaptains(filter, search);
+    }
     try {
       let query = supabase
         .from('captains')
@@ -834,6 +887,9 @@ export const captainsRepo = {
   },
 
   async getCaptainById(id: string): Promise<Captain> {
+    if (!USE_MOCK) {
+      return phpApi.getCaptainById(id);
+    }
     try {
       const { data: c, error } = await supabase
         .from('captains')
@@ -890,6 +946,10 @@ export const captainsRepo = {
   },
 
   async isFavorite(captainId: string): Promise<boolean> {
+    if (!USE_MOCK) {
+      const favs = await phpApi.getFavorites();
+      return favs.some((c) => c.id === captainId);
+    }
     try {
       const { data: authData } = await supabase.auth.getUser();
       if (authData.user) {
@@ -917,6 +977,9 @@ export const captainsRepo = {
   },
 
   async toggleFavorite(captainId: string): Promise<boolean> {
+    if (!USE_MOCK) {
+      return phpApi.toggleFavorite(captainId);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -965,6 +1028,9 @@ export const captainsRepo = {
   },
 
   async getFavorites(): Promise<Captain[]> {
+    if (!USE_MOCK) {
+      return phpApi.getFavorites();
+    }
     try {
       const { data: authData } = await supabase.auth.getUser();
       if (authData.user) {
@@ -996,6 +1062,9 @@ export const captainsRepo = {
 
 export const plansRepo = {
   async getPlansForCaptain(captainId: string): Promise<Plan[]> {
+    if (!USE_MOCK) {
+      return phpApi.getPlansForCaptain(captainId);
+    }
     try {
       const { data, error } = await supabase
         .from('plans')
@@ -1042,6 +1111,9 @@ export const plansRepo = {
   },
 
   async getPlanById(planId: string): Promise<Plan> {
+    if (!USE_MOCK) {
+      return phpApi.getPlanById(planId);
+    }
     try {
       const { data: p, error } = await supabase.from('plans').select('*').eq('id', planId).single();
       if (!error && p) {
@@ -1084,6 +1156,9 @@ export const plansRepo = {
 
 export const subscriptionsRepo = {
   async getSubscriptions(): Promise<Subscription[]> {
+    if (!USE_MOCK) {
+      return phpApi.getSubscriptions();
+    }
     try {
       const { data, error } = await supabase
         .from('subscriptions')
@@ -1125,6 +1200,9 @@ export const subscriptionsRepo = {
   },
 
   async createSubscription(data: { captainId: string; planId: string; paymentMethod: 'vodafone' | 'instapay' }): Promise<Subscription> {
+    if (!USE_MOCK) {
+      return phpApi.createSubscription(data);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1200,7 +1278,37 @@ export const paymentsRepo = {
     return { ...PAYMENT_CONFIG };
   },
 
+  async uploadReceipt(file: { uri: string; mimeType?: string; fileName?: string }): Promise<string> {
+    if (!USE_MOCK) {
+      return phpApi.uploadImageFile(file.uri, 'receipts', file.mimeType, file.fileName);
+    }
+    const { contentType, ext } = resolveImageMimeAndExt(file.fileName || file.uri, file.mimeType);
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      throw new UnauthorizedError('يجب تسجيل الدخول أولاً لرفع صورة الإيصال.');
+    }
+    const response = await fetch(file.uri);
+    const arrayBuffer = await response.arrayBuffer();
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+      throw new ValidationError('تعذر قراءة ملف الصورة المحدد.');
+    }
+    if (arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
+      throw new ValidationError('الحد الأقصى لحجم صورة الإيصال هو 5 ميجابايت.');
+    }
+    const storagePath = `${authData.user.id}/${Date.now()}.${ext}`;
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('payment-receipts')
+      .upload(storagePath, arrayBuffer, { contentType, upsert: false });
+    if (uploadError || !uploadData?.path) {
+      throw new RepositoryError(uploadError?.message || 'فشل رفع صورة الإيصال إلى الخادم.', 'STORAGE_ERROR');
+    }
+    return uploadData.path;
+  },
+
   async getLatestPendingSummary(): Promise<PendingPaymentSummary> {
+    if (!USE_MOCK) {
+      return phpApi.getLatestPendingPayment();
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1274,6 +1382,9 @@ export const paymentsRepo = {
   },
 
   async submitPaymentReceipt(data: { subscriptionId: string; receiptUrl: string; method: 'vodafone' | 'instapay' }): Promise<Payment> {
+    if (!USE_MOCK) {
+      return phpApi.submitPaymentReceipt(data);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1349,6 +1460,9 @@ export const paymentsRepo = {
   },
 
   async verifyPayment(paymentId: string): Promise<void> {
+    if (!USE_MOCK) {
+      return phpApi.verifyPayment(paymentId);
+    }
     try {
       const { error } = await supabase
         .from('payments')
@@ -1389,6 +1503,9 @@ export const chatsRepo = {
   },
 
   async getChats(): Promise<Chat[]> {
+    if (!USE_MOCK) {
+      return phpApi.listChats();
+    }
     try {
       const { data, error } = await supabase.from('conversations').select('*');
       if (error) {
@@ -1414,6 +1531,9 @@ export const chatsRepo = {
   },
 
   async getMessages(chatId: string): Promise<Message[]> {
+    if (!USE_MOCK) {
+      return phpApi.getMessages(chatId);
+    }
     try {
       const { data, error } = await supabase
         .from('messages')
@@ -1443,6 +1563,9 @@ export const chatsRepo = {
   },
 
   async sendMessage(chatId: string, text: string): Promise<Message> {
+    if (!USE_MOCK) {
+      return phpApi.sendMessage(chatId, text);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1496,9 +1619,23 @@ export const chatsRepo = {
   },
 };
 
+let activeFiltersState: FilterState | null = null;
+
 export const filtersRepo = {
   async getOptions(): Promise<FilterOptions> {
     return this.getFilterOptions();
+  },
+
+  getActiveFilters(): FilterState | null {
+    return activeFiltersState;
+  },
+
+  setActiveFilters(filters: FilterState | null): void {
+    activeFiltersState = filters;
+  },
+
+  clearActiveFilters(): void {
+    activeFiltersState = null;
   },
 
   getFilterOptions(): FilterOptions {
@@ -1526,10 +1663,16 @@ export const filtersRepo = {
 
 export const settingsRepo = {
   async get(): Promise<UserSettings> {
+    if (!USE_MOCK) {
+      return phpApi.getSettings();
+    }
     return { ...sessionSettings };
   },
 
   async update(partial: Partial<UserSettings>): Promise<UserSettings> {
+    if (!USE_MOCK) {
+      return phpApi.updateSettings(partial);
+    }
     sessionSettings = { ...sessionSettings, ...partial };
     return { ...sessionSettings };
   },
@@ -1547,6 +1690,9 @@ export const supportRepo = {
   },
 
   async submitIssueReport(input: IssueReportInput): Promise<void> {
+    if (!USE_MOCK) {
+      return phpApi.submitIssueReport(input);
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1575,6 +1721,9 @@ export const supportRepo = {
 
 export const captainAccountRepo = {
   async getProfile(): Promise<CaptainAccountProfile> {
+    if (!USE_MOCK) {
+      return phpApi.getCaptainProfile();
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1622,6 +1771,9 @@ export const captainAccountRepo = {
   },
 
   async getDashboardSummary(): Promise<CaptainDashboardSummary> {
+    if (!USE_MOCK) {
+      return phpApi.getCaptainDashboard();
+    }
     try {
       const profile = await this.getProfile();
       const { data: authData } = await supabase.auth.getUser();
@@ -1661,6 +1813,9 @@ export const captainAccountRepo = {
   },
 
   async listTrainees(_params?: any): Promise<CaptainTraineeItem[]> {
+    if (!USE_MOCK) {
+      return phpApi.listCaptainTrainees();
+    }
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) {
@@ -1698,26 +1853,37 @@ export const captainAccountRepo = {
 
 export const programsRepo = {
   async getProgram(programId: string): Promise<Program | null> {
+    if (!USE_MOCK) return phpApi.getProgram(programId);
     return null;
   },
   async getMyProgram(): Promise<Program | null> {
+    if (!USE_MOCK) return phpApi.getMyProgram();
     return null;
   },
   async getTodayWorkout(): Promise<any> {
+    if (!USE_MOCK) return phpApi.getTodayWorkout();
     return null;
   },
-  async getExerciseById(_id: string): Promise<Exercise | null> {
+  async getExerciseById(id: string): Promise<Exercise | null> {
+    if (!USE_MOCK) return phpApi.getExerciseById(id);
     return null;
   },
-  async toggleExerciseCompleted(_exerciseId: string): Promise<void> {},
+  async toggleExerciseCompleted(exerciseId: string): Promise<void> {
+    if (!USE_MOCK) return phpApi.toggleExerciseCompleted(exerciseId);
+  },
 };
 
 export const notificationsRepo = {
   async list(): Promise<Notification[]> {
+    if (!USE_MOCK) return phpApi.listNotifications();
     return [...sessionNotifications];
   },
-  async markAsRead(_id: string): Promise<void> {},
-  async markAllAsRead(): Promise<void> {},
+  async markAsRead(id: string): Promise<void> {
+    if (!USE_MOCK) return phpApi.markNotificationRead(id);
+  },
+  async markAllAsRead(): Promise<void> {
+    if (!USE_MOCK) return phpApi.markAllNotificationsRead();
+  },
 };
 
 export const repository = {
