@@ -12,3 +12,6 @@ Setup steps, in order:
 4. Then implement screens one by one using the files in `prompts/`.
 
 Payment in v1 is manual: Vodafone Cash / InstaPay transfer, trainee uploads a receipt, captain confirms. Login is phone number + WhatsApp code, no password.
+
+## Mandatory agent instructions
+Before doing any work, read the repository-root `AGENTS.md` and follow it for every task. It defines the required implementation, security, testing, branch-protection, documentation, and handoff rules. Do not treat this master prompt as a replacement for `AGENTS.md`.
