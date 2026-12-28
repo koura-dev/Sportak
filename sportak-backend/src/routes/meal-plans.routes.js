@@ -5,6 +5,7 @@ const { query, transaction } = require('../db/pool');
 const { requireAuth, requireRole } = require('../auth/middleware');
 const { asyncHandler, assertUuid } = require('../lib/http');
 const { badRequest, notFound, forbidden } = require('../lib/errors');
+const { notify } = require('../lib/notify');
 
 const router = express.Router();
 
