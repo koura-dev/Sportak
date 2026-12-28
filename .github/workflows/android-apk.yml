@@ -15,7 +15,7 @@ name: Android APKs
 on:
   workflow_dispatch:
   push:
-    branches: [sportak-backend]
+    branches: [main, sportak-backend]
     paths:
       - 'apps/**'
       - '.github/workflows/android-apk.yml'
@@ -115,9 +115,9 @@ jobs:
               print('kotlin signing wired')
           PY
 
-      - name: Build release APK
+      - name: Build release APK and AAB
         working-directory: apps/${{ matrix.app }}/android
-        run: ./gradlew assembleRelease --no-daemon -x lint
+        run: ./gradlew assembleRelease bundleRelease --no-daemon -x lint
 
       - name: Verify the signature
         working-directory: apps/${{ matrix.app }}
@@ -133,8 +133,18 @@ jobs:
             || (echo "APK is not signed with the Sportak release keystore" && exit 1)
           cp "$APK" "${{ matrix.name }}.apk"
 
+      - name: Collect the AAB
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
+          echo "aab=$AAB"
+          cp "$AAB" "${{ matrix.name }}.aab"
+          ls -l "${{ matrix.name }}.apk" "${{ matrix.name }}.aab"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: apps/${{ matrix.app }}/${{ matrix.name }}.apk
+          path: |
+            apps/${{ matrix.app }}/${{ matrix.name }}.apk
+            apps/${{ matrix.app }}/${{ matrix.name }}.aab
           retention-days: 30

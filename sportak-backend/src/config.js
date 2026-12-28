@@ -45,8 +45,30 @@ config.admin = {
 
 config.isProd = config.env === 'production';
 
-if (config.isProd && (config.jwt.accessSecret.startsWith('dev-') || config.jwt.refreshSecret.startsWith('dev-'))) {
-  throw new Error('Refusing to start in production with the default JWT secrets');
+/**
+ * Production refuses to start on a weak or shared secret. A 32-character floor
+ * keeps a guessable secret out of production, and the two secrets must differ so
+ * a leaked access secret cannot mint refresh tokens.
+ */
+if (config.isProd) {
+  const weak = (secret) =>
+    secret.length < 32 ||
+    secret.startsWith('dev-') ||
+    /change[-_]?me|secret|password|example|test/i.test(secret) ||
+    new Set(secret).size < 10;
+
+  if (weak(config.jwt.accessSecret)) {
+    throw new Error('Refusing to start in production: JWT_ACCESS_SECRET is missing, short or guessable (needs 32+ random characters)');
+  }
+  if (weak(config.jwt.refreshSecret)) {
+    throw new Error('Refusing to start in production: JWT_REFRESH_SECRET is missing, short or guessable (needs 32+ random characters)');
+  }
+  if (config.jwt.accessSecret === config.jwt.refreshSecret) {
+    throw new Error('Refusing to start in production: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different');
+  }
+  if (config.admin.jwtSecret === config.jwt.accessSecret && !process.env.ADMIN_JWT_SECRET) {
+    console.warn('[config] ADMIN_JWT_SECRET is not set; staff sessions share the access secret. Set it.');
+  }
 }
 
 module.exports = config;

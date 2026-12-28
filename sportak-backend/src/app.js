@@ -41,9 +41,18 @@ function createApp() {
   }
   app.use(
     cors({
-      origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',').map((s) => s.trim()),
+      // Production never reflects an arbitrary origin: either CORS_ORIGIN names
+      // the allowed origins, or cross-origin browser calls are refused. The apps
+      // send Bearer tokens and do not need CORS at all.
+      origin(origin, callback) {
+        if (!origin) return callback(null, true); // native apps and server-to-server
+        const allowed = config.corsOrigin === '*' ? [] : config.corsOrigin.split(',').map((s) => s.trim());
+        if (!config.isProd && config.corsOrigin === '*') return callback(null, true);
+        if (allowed.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      },
       credentials: true,
-      methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
       maxAge: 600,
     })
