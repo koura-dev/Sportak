@@ -16,6 +16,9 @@ import {
 
 import { colors } from './src/theme/tokens';
 import { RootNavigator, setShotTab } from './src/navigation/RootNavigator';
+// SPORTAK FIX: Import the language and push APIs used by the startup effects.
+import { registerPush } from './src/data/push';
+import { LanguageProvider, applyDirection, loadLang, useLang } from './src/i18n';
 
 function shotRoute(): string | undefined {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
