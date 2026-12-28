@@ -68,13 +68,13 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
                 <Text style={s.coachName}>{activeSub?.captainName || t('الكابتن')}</Text>
                 <Text style={s.coachMeta}>{activeSub?.planName || program.name}</Text>
               </View>
-              {daysLeft !== null ? <Pill label={`فاضل ${daysLeft} يوم`} tone="primary" /> : null}
+              {daysLeft !== null ? <Pill label={`${t("فاضل")} ${daysLeft} ${t("يوم")}`} tone="primary" /> : null}
             </View>
             {totals.exercises > 0 ? (
               <View style={{ marginTop: 12 }}>
                 <Progress value={totals.done / totals.exercises} />
                 <Text style={s.hint}>
-                  {totals.done} من {totals.exercises} تمرين خلصتهم
+                  {totals.done} {t('من')}{totals.exercises} {t('تمرين خلصتهم')}
                 </Text>
               </View>
             ) : null}
@@ -84,7 +84,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
           <Card>
             <Text style={s.coachName}>{program.name}</Text>
             <Text style={s.coachMeta}>
-              {program.days.length} أيام · {totals.exercises} تمرين
+              {program.days.length} {t('أيام')}· {totals.exercises} {t('تمرين')}
             </Text>
             {program.description ? <Text style={[s.coachMeta, { marginTop: 8, lineHeight: 20 }]}>{program.description}</Text> : null}
           </Card>
@@ -108,7 +108,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
                       <View style={{ flex: 1 }}>
                         <Text style={s.weekTitle}>{d.name}</Text>
                         <Text style={s.weekMeta}>
-                          {d.exercises.length ? `${done} من ${d.exercises.length} خلصوا` : t('مفيش تمارين لسه')}
+                          {d.exercises.length ? `${done} ${t("من")} ${d.exercises.length} ${t("خلصوا")}` : t('مفيش تمارين لسه')}
                         </Text>
                       </View>
                       <ChevronLeft size={16} color={colors.faint} />

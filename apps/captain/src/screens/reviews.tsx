@@ -62,7 +62,7 @@ export const ReviewsScreen: React.FC<any> = ({ navigation }) => {
                     <Star key={i} size={12} color={colors.gold} fill={i < Math.round(summary.average) ? colors.gold : 'transparent'} />
                   ))}
                 </View>
-                <Text style={s.count}>{summary.total} تقييم</Text>
+                <Text style={s.count}>{summary.total} {t('تقييم')}</Text>
               </View>
               <View style={{ flex: 1, gap: 6 }}>
                 {summary.dist.map((d) => (
@@ -77,7 +77,7 @@ export const ReviewsScreen: React.FC<any> = ({ navigation }) => {
           </Card>
 
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-            <Pill label={`${summary.happy}% راضيين`} tone="success" />
+            <Pill label={`${summary.happy}${t("% راضيين")}`} tone="success" />
           </View>
 
           <SectionTitle title={t('آخر التقييمات')} />

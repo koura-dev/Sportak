@@ -78,7 +78,7 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
           <View style={s.icon}><CalendarClock size={18} color={colors.primary} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.coach}>{captainName}</Text>
-            <Text style={s.meta}>الحصة {availability.data.slotMinutes || 60} دقيقة</Text>
+            <Text style={s.meta}>{t('الحصة')}{availability.data.slotMinutes || 60} {t('دقيقة')}</Text>
           </View>
           <Pressable onPress={() => navigation?.navigate?.('Bookings')}>
             <Text style={s.link}>{t('حجوزاتي')}</Text>

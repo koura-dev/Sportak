@@ -70,7 +70,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
   };
 
   const rows = list.data.measurements || [];
-  const name = (trainees.data.trainees || []).find((t) => t.id === traineeId)?.name || 'المتدرب';
+  const name = (trainees.data.trainees || []).find((t) => t.id === traineeId)?.name || t('المتدرب');
 
   const weights = useMemo(
     () => rows.map((m) => m.weight).filter((w): w is number => typeof w === 'number').slice(0, 20).reverse(),
@@ -86,7 +86,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>قياسات {name}</Text>
+        <Text style={s.title}>{t('قياسات')}{name}</Text>
         <Pressable style={s.back} onPress={() => setFormOpen((v) => !v)}>
           <Plus size={18} color={colors.accent} />
         </Pressable>
@@ -136,7 +136,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
                     ) : null}
                   </View>
                 </View>
-                <Text style={s.cardLabel}>{rows.length} قياس</Text>
+                <Text style={s.cardLabel}>{rows.length} {t('قياس')}</Text>
               </View>
               <View style={{ marginTop: 12 }}>
                 <Bars data={weights} tone={colors.success} height={60} />

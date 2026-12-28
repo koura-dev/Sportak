@@ -68,7 +68,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
     setBusyId(null);
 
     if (failed) {
-      Alert.alert(t('البرنامج اتنزل'), `بس ${failed} تمرين مش اتنقلوا. افتح البرنامج وزودهم.`);
+      Alert.alert(t('البرنامج اتنزل'), `${t("بس")} ${failed} ${t("تمرين مش اتنقلوا. افتح البرنامج وزودهم.")}`);
     } else {
       Alert.alert(t('تم'), t('القالب اتنزل للمتدرب وكل تمارينه اتنقلت'), [
         { text: t('تمام'), onPress: () => navigation?.navigate?.('ProgramBuilder', { programId: created.program.id }) },
@@ -124,14 +124,14 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
                 <View style={{ flex: 1 }}>
                   <Text style={s.tplTitle}>{tp.name}</Text>
                   <Text style={s.tplMeta}>
-                    {tp.days.length} أيام · {tp.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
+                    {tp.days.length} {t('أيام')}· {tp.days.reduce((n, d) => n + d.exercises.length, 0)} {t('تمرين')}
                   </Text>
                 </View>
                 <Pill label={t('قالب')} tone="info" />
               </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
                 <Btn
-                  label={busyId === tp.id ? 'بننزل…' : 'استخدم القالب'}
+                  label={busyId === tp.id ? t('بننزل…') : t('استخدم القالب')}
                   small
                   style={{ flex: 1 }}
                   onPress={busyId ? undefined : () => copyToTrainee(tp)}

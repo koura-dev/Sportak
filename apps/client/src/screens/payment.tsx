@@ -136,7 +136,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         style={s.input}
       />
 
-      <Text style={s.section}>{t(('صورة الإيصال (اختياري)'))}</Text>
+      <Text style={s.section}>{t((t('صورة الإيصال (اختياري)')))}</Text>
       <Pressable style={[s.upload, receipt && s.uploadDone]} onPress={pickReceipt}>
         {receipt ? (
           <Image source={{ uri: receipt }} style={s.preview} resizeMode="cover" />

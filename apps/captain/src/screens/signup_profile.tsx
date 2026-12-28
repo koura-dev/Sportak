@@ -31,7 +31,7 @@ export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
             <Pressable onPress={() => setYears(Math.max(0, years - 1))} style={s.stepBtn}>
               <Minus size={16} color={colors.text} />
             </Pressable>
-            <Text style={s.stepValue}>{years} سنين</Text>
+            <Text style={s.stepValue}>{years} {t('سنين')}</Text>
             <Pressable onPress={() => setYears(years + 1)} style={s.stepBtn}>
               <Plus size={16} color={colors.text} />
             </Pressable>

@@ -52,7 +52,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
   const list = useMemo(() => {
     const q = search.trim();
     let rows = all.filter((c) => {
-      const matchesSport = sport === 'الكل' || c.category === sport;
+      const matchesSport = sport === t('الكل') || c.category === sport;
       const matchesSearch = !q || c.name.includes(q) || (c.title || '').includes(q) || c.tags.some((tg) => tg.includes(q));
       const matchesVerified = sort !== 'verified' || c.verified;
       return matchesSport && matchesSearch && matchesVerified;
@@ -70,7 +70,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
         <View>
           <Text style={s.title}>{t('استكشف الكباتن')}</Text>
           <Text style={s.sub}>
-            {loading ? t('بنجيب الكباتن…') : all.length ? `${list.length} كابتن من ${all.length}` : t('لسه مفيش كباتن مسجلين')}
+            {loading ? t('بنجيب الكباتن…') : all.length ? `${list.length} ${t("كابتن من")} ${all.length}` : t('لسه مفيش كباتن مسجلين')}
           </Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => notAvailable(t('فلاتر متقدمة'))}>
@@ -127,7 +127,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 }}>
                     <Stars value={c.rating ?? 0} count={c.reviewsCount ?? 0} />
                     <Text style={s.dot}>·</Text>
-                    <Text style={s.meta}>{c.traineesCount ?? 0} متدرب</Text>
+                    <Text style={s.meta}>{c.traineesCount ?? 0} {t('متدرب')}</Text>
                     {c.city ? (
                       <>
                         <Text style={s.dot}>·</Text>

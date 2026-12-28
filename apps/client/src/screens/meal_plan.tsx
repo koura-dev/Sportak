@@ -66,10 +66,10 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
               <View style={{ flex: 1 }}>
                 <Text style={s.planTitle}>{plan.title}</Text>
                 <Text style={s.planMeta}>
-                  من {plan.captainName || t('كابتنك')} · {plan.meals.length} وجبات
+                  {t('من')}{plan.captainName || t('كابتنك')} · {plan.meals.length} {t('وجبات')}
                 </Text>
               </View>
-              <Pill label={`${adherence.done}/${adherence.total} النهاردة`} tone={adherence.done === adherence.total && adherence.total > 0 ? 'mint' : 'neutral'} />
+              <Pill label={`${adherence.done}/${adherence.total} ${t("النهاردة")}`} tone={adherence.done === adherence.total && adherence.total > 0 ? 'mint' : 'neutral'} />
             </View>
             {plan.notes ? <Text style={s.notes}>{plan.notes}</Text> : null}
             <View style={{ marginTop: 12 }}>
@@ -94,7 +94,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
                         <Text style={s.mealName}>{meal.name}</Text>
                         {meal.timeLabel ? <Text style={s.mealTime}>{meal.timeLabel}</Text> : null}
                       </View>
-                      {status ? <Pill label={status === 'done' ? 'اتاكلت' : 'متخطية'} tone={status === 'done' ? 'mint' : 'neutral'} /> : null}
+                      {status ? <Pill label={status === 'done' ? t('اتاكلت') : t('متخطية')} tone={status === 'done' ? 'mint' : 'neutral'} /> : null}
                     </View>
 
                     {meal.items.length ? (

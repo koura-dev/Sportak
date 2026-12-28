@@ -58,7 +58,7 @@ export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => {
       <View style={{ gap: 16, marginTop: 18 }}>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Text style={s.label}>{t(('الوزن (كجم)'))}</Text>
+            <Text style={s.label}>{t((t('الوزن (كجم)')))}</Text>
             <Field keyboardType="numeric" value={weight} onChangeText={setWeight} placeholder="78.2" />
           </View>
           <View style={{ flex: 1 }}>

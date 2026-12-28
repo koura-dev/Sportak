@@ -72,7 +72,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
               <Avatar name={item.traineeName ?? t('متدرب')} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={s.name}>{item.traineeName ?? t('متدرب')}</Text>
-                <Text style={s.meta}>{item.planName ?? t('باقة')} · {item.price} ج.م</Text>
+                <Text style={s.meta}>{item.planName ?? t('باقة')} · {item.price} {t('ج.م')}</Text>
               </View>
               <Pill label={METHOD_LABEL[item.paymentMethod] ?? item.paymentMethod} tone="primary" />
             </View>
@@ -91,7 +91,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
             {tab === 'pending' ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Btn
-                  label={busyId === item.id ? '…' : 'تأكيد الدفع'}
+                  label={busyId === item.id ? '…' : t('تأكيد الدفع')}
                   icon={<CheckCircle2 size={16} color="#fff" />}
                   onPress={() => act(item.id, 'approve')}
                   full
@@ -105,7 +105,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
                 />
               </View>
             ) : (
-              <Text style={s.status}>{item.status === 'active' ? 'مقبول ومفعّل' : 'مرفوض'}</Text>
+              <Text style={s.status}>{item.status === 'active' ? t('مقبول ومفعّل') : t('مرفوض')}</Text>
             )}
           </Card>
         ))}

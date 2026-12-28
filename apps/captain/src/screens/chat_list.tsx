@@ -25,7 +25,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
   const unread = conversations.reduce((a, c) => a + (c.unreadCount ?? 0), 0);
 
   const list = useMemo(() => {
-    const base = tab === 'غير مقروء' ? conversations.filter((c) => (c.unreadCount ?? 0) > 0) : conversations;
+    const base = tab === t('غير مقروء') ? conversations.filter((c) => (c.unreadCount ?? 0) > 0) : conversations;
     const q = query.trim();
     if (!q) return base;
     return base.filter((c) => (c.peer?.name ?? '').includes(q) || (c.lastMessage ?? '').includes(q));
@@ -37,7 +37,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
         <View>
           <Text style={s.title}>{t('المحادثات')}</Text>
           <Text style={s.sub}>
-            {unread} رسايل مش مقروءة
+            {unread} {t('رسايل مش مقروءة')}
           </Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => notAvailable()}>

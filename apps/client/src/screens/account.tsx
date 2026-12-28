@@ -60,9 +60,9 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         </View>
         {activeSub ? (
           <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.lineSoft }}>
-            <Text style={s.goal}>اشتراكك مع {activeSub.captainName || t('الكابتن')} · {activeSub.planName || t('باقة')}</Text>
+            <Text style={s.goal}>{t('اشتراكك مع')}{activeSub.captainName || t('الكابتن')} · {activeSub.planName || t('باقة')}</Text>
             <Text style={[s.goal, { color: colors.mint, marginTop: 4 }]}>
-              {daysLeft !== null ? `فاضل ${daysLeft} يوم` : 'الاشتراك شغال'}
+              {daysLeft !== null ? `${t("فاضل")} ${daysLeft} ${t("يوم")}` : t('الاشتراك شغال')}
             </Text>
           </View>
         ) : (

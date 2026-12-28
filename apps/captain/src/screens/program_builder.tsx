@@ -144,7 +144,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
     }
     setSaved(created.program.id);
     if (failed) {
-      Alert.alert(t('البرنامج اتحفظ'), `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
+      Alert.alert(t('البرنامج اتحفظ'), `${t("بس")} ${failed} ${t("تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.")}`);
     } else {
       Alert.alert(t('تم'), t('البرنامج اتحفظ وكل تمارينه اتسجلت'));
     }
@@ -222,8 +222,8 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         <Card>
           <Text style={s.progName}>{program.name}</Text>
           <Text style={s.progMeta}>
-            {program.isTemplate ? t('قالب') : t('برنامج متدرب')} · {program.days.length} أيام ·{' '}
-            {program.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
+            {program.isTemplate ? t('قالب') : t('برنامج متدرب')} · {program.days.length} {t('أيام')}·{' '}
+            {program.days.reduce((n, d) => n + d.exercises.length, 0)} {t('تمرين')}
           </Text>
         </Card>
 
@@ -232,7 +232,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         ) : (
           program.days.map((day) => (
             <View key={day.id}>
-              <SectionTitle title={day.name} action={`${day.exercises.length} تمرين`} />
+              <SectionTitle title={day.name} action={`${day.exercises.length} ${t("تمرين")}`} />
               {day.exercises.length === 0 ? (
                 <EmptyState title={t('اليوم فاضي')} hint={t('اختار تمرين من المكتبة تحت')} />
               ) : (
@@ -243,7 +243,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
                       <View style={{ flex: 1 }}>
                         <Text style={s.exName}>{ex.name}</Text>
                         <Text style={s.exMeta}>
-                          {ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.restSeconds} ثانية
+                          {ex.sets} {t('مجموعات')}× {ex.reps} {t('تكرار')}· {t('راحة')}{ex.restSeconds} {t('ثانية')}
                         </Text>
                       </View>
                       <Pressable hitSlop={8} onPress={() => removeCurrentExercise(ex.id)}>
@@ -325,7 +325,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         </Card>
       ) : null}
 
-      <SectionTitle title={t('أيام التمرين')} action={`${drafts.length} أيام`} />
+      <SectionTitle title={t('أيام التمرين')} action={`${drafts.length} ${t("أيام")}`} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
         {WEEK.map((d) => (
           <Chip key={d.key} label={d.label} active={drafts.some((x) => x.dayKey === d.key)} onPress={() => toggleDay(d.key)} />
@@ -349,7 +349,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
                   <Dumbbell size={16} color={colors.textFaint} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.exName}>{ex.name}</Text>
-                    <Text style={s.exMeta}>{ex.sets} × {ex.reps} · راحة {ex.restSeconds} ث</Text>
+                    <Text style={s.exMeta}>{ex.sets} × {ex.reps} · {t('راحة')}{ex.restSeconds} {t('ث')}</Text>
                   </View>
                   <Pressable hitSlop={8} onPress={() => removeFromDay(ex.exerciseId, i)}>
                     <Trash2 size={15} color={colors.textFaint} />

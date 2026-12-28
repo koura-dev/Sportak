@@ -10,10 +10,10 @@ import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens'
 import { t } from '../i18n';
 
 const pill = (status: Booking['status']) => {
-  if (status === 'pending') return { label: 'في انتظار تأكيد الكابتن', tone: 'amber' as const };
-  if (status === 'confirmed' || status === 'scheduled') return { label: 'مؤكدة', tone: 'mint' as const };
-  if (status === 'cancelled') return { label: 'ملغية', tone: 'rose' as const };
-  if (status === 'completed') return { label: 'خلصت', tone: 'neutral' as const };
+  if (status === 'pending') return { label: t('في انتظار تأكيد الكابتن'), tone: 'amber' as const };
+  if (status === 'confirmed' || status === 'scheduled') return { label: t('مؤكدة'), tone: 'mint' as const };
+  if (status === 'cancelled') return { label: t('ملغية'), tone: 'rose' as const };
+  if (status === 'completed') return { label: t('خلصت'), tone: 'neutral' as const };
   return { label: t('مفيش حضور'), tone: 'neutral' as const };
 };
 
@@ -76,7 +76,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                   <View style={s.icon}><CalendarClock size={17} color={colors.primary} /></View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.name}>{b.captainName || t('الكابتن')}</Text>
-                    <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} دقيقة</Text>
+                    <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} {t('دقيقة')}</Text>
                   </View>
                   <Pill label={p.label} tone={p.tone} />
                 </View>

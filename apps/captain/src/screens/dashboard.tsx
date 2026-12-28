@@ -135,7 +135,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
           <View style={{ flex: 1 }}>
             <Text style={s.heroLabelSmall}>{t('حصص آخر 7 أيام')}</Text>
             <Text style={s.heroSmall}>
-              {data.week.reduce((sum, d) => sum + d.sessions, 0)} حصة
+              {data.week.reduce((sum, d) => sum + d.sessions, 0)} {t('حصة')}
             </Text>
           </View>
           <View style={s.weekChart}>
@@ -156,7 +156,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
         <StatTile
           label={t('التقييم')}
           value={data.captain.rating ? String(data.captain.rating) : '—'}
-          hint={data.captain.reviewsCount ? `${data.captain.reviewsCount} تقييم` : t('مفيش تقييمات')}
+          hint={data.captain.reviewsCount ? `${data.captain.reviewsCount} ${t("تقييم")}` : t('مفيش تقييمات')}
           hintTone={colors.textDim}
           icon={<Star size={15} color={colors.textFaint} />}
         />
@@ -173,7 +173,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {/* today */}
-      <SectionTitle title={t('حصة النهاردة')} action={todayList.length ? `${todayList.length} مواعيد` : t('الحجوزات')} onPress={() => navigation?.navigate?.('Bookings')} />
+      <SectionTitle title={t('حصة النهاردة')} action={todayList.length ? `${todayList.length} ${t("مواعيد")}` : t('الحجوزات')} onPress={() => navigation?.navigate?.('Bookings')} />
       {today.loading && !todayList.length ? (
         <SectionLoading />
       ) : today.error && !todayList.length ? (
@@ -193,7 +193,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.sessName}>{sess.traineeName || sess.title || t('حصة')}</Text>
-                <Text style={s.sessKind}>{sess.title || t('حصة تدريب')} · {sess.durationMinutes} دقيقة</Text>
+                <Text style={s.sessKind}>{sess.title || t('حصة تدريب')} · {sess.durationMinutes} {t('دقيقة')}</Text>
               </View>
               <ChevronLeft size={18} color={colors.textFaint} />
             </Pressable>
@@ -242,7 +242,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
           <View style={s.payoutIcon}><CalendarClock size={18} color={colors.success} /></View>
           <View style={{ flex: 1 }}>
             <Text style={s.payoutTitle}>{t('مستحقاتك')}</Text>
-            <Text style={s.payoutSub}>{data.earnings.pending.toLocaleString('en-US')} ج.م في انتظار التحصيل</Text>
+            <Text style={s.payoutSub}>{data.earnings.pending.toLocaleString('en-US')} {t('ج.م في انتظار التحصيل')}</Text>
           </View>
           <Pressable onPress={() => navigation?.navigate?.('Earnings')}>
             <Text style={[s.link, { color: colors.success }]}>{t('التفاصيل')}</Text>

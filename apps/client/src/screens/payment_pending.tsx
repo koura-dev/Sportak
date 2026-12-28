@@ -33,7 +33,7 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
             <Ring size={96} stroke={7} value={sub.status === 'pending' ? 0.66 : 1} color={sub.status === 'pending' ? colors.amber : colors.mint}>
               <Clock size={34} color={sub.status === 'pending' ? colors.amber : colors.mint} />
             </Ring>
-            <Text style={s.title}>{sub.status === 'pending' ? 'في انتظار تأكيد الكابتن' : sub.status === 'active' ? 'اشتراكك اتفعّل' : 'الطلب اتقفل'}</Text>
+            <Text style={s.title}>{sub.status === 'pending' ? t('في انتظار تأكيد الكابتن') : sub.status === 'active' ? t('اشتراكك اتفعّل') : t('الطلب اتقفل')}</Text>
             <Text style={s.sub}>
               {sub.status === 'pending'
                 ? t('الكابتن بيراجع التحويل، والتأكيد بياخد من دقايق لساعة.')
@@ -47,9 +47,9 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
           <Card style={{ marginTop: 26 }}>
             <Text style={s.cardTitle}>{t('الخطوات')}</Text>
             {[
-              { t: 'رفعت إثبات التحويل', done: Boolean(sub.receiptUrl) || sub.status !== 'pending' },
-              { t: 'الكابتن يراجع التحويل', done: sub.status === 'active', current: sub.status === 'pending' },
-              { t: 'الاشتراك يتفعل والبرنامج يوصلك', done: sub.status === 'active' },
+              { t: t('رفعت إثبات التحويل'), done: Boolean(sub.receiptUrl) || sub.status !== 'pending' },
+              { t: t('الكابتن يراجع التحويل'), done: sub.status === 'active', current: sub.status === 'pending' },
+              { t: t('الاشتراك يتفعل والبرنامج يوصلك'), done: sub.status === 'active' },
             ].map((x, i) => (
               <View key={x.t} style={s.step}>
                 <View style={[s.dot, x.done && { backgroundColor: colors.mint }, x.current && { backgroundColor: colors.amber }]}>

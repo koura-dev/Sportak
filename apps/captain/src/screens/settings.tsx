@@ -62,7 +62,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
 
       <SectionTitle title={t('الإشعارات')} />
       <Card>
-        <Text style={s.note}>{t(('إشعارات الطلبات والرسايل بتوصلك جوه التطبيق في شاشة الإشعارات. الإشعارات الخارجية (push) لسه مش متاحة في النسخة دي.'))}</Text>
+        <Text style={s.note}>{t((t('إشعارات الطلبات والرسايل بتوصلك جوه التطبيق في شاشة الإشعارات. الإشعارات الخارجية (push) لسه مش متاحة في النسخة دي.')))}</Text>
       </Card>
 
       <SectionTitle title={t('عام')} />

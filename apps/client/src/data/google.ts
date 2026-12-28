@@ -61,7 +61,7 @@ export async function signInWithGoogle(): Promise<SignInResult> {
     return { idToken };
   } catch (err: any) {
     if (err?.code === mod.statusCodes?.SIGN_IN_CANCELLED) return { cancelled: true };
-    if (err?.code === mod.statusCodes?.IN_PROGRESS) return { error: 'في عملية تسجيل دخول شغالة بالفعل' };
+    if (err?.code === mod.statusCodes?.IN_PROGRESS) return { error: t('في عملية تسجيل دخول شغالة بالفعل') };
     if (err?.code === mod.statusCodes?.PLAY_SERVICES_NOT_AVAILABLE) {
       return { error: t('خدمات جوجل بلاي مش متاحة على الجهاز') };
     }

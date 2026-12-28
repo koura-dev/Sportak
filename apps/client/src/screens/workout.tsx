@@ -27,7 +27,7 @@ type Program = {
 
 /** "3" / "3-4" / "٣" → the number of sets to run. */
 const setCount = (sets: string) => {
-  const match = String(sets || '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/\d+/);
+  const match = String(sets || '').replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).match(/\d+/);
   const value = match ? Number(match[0]) : 3;
   return Math.min(Math.max(value, 1), 12);
 };
@@ -112,10 +112,10 @@ const Timer: React.FC<{ exercise: Exercise; onFinished: () => void }> = ({ exerc
     phase === 'done'
       ? t('خلصت التمرين')
       : phase === 'rest'
-      ? `راحة قبل السِت ${setIndex + 1}`
+      ? `${t("راحة قبل السِت")} ${setIndex + 1}`
       : phase === 'work'
-      ? `السِت ${setIndex} من ${totalSets}`
-      : `${totalSets} سِت × ${exercise.reps} تكرار`;
+      ? `${t("السِت")} ${setIndex} ${t("من")} ${totalSets}`
+      : `${totalSets} ${t("سِت ×")} ${exercise.reps} ${t("تكرار")}`;
 
   const value = clock(seconds);
   const progress = phase === 'rest' ? 1 - seconds / rest : 0;
@@ -124,7 +124,7 @@ const Timer: React.FC<{ exercise: Exercise; onFinished: () => void }> = ({ exerc
     <View style={s.timer}>
       <View style={s.timerHead}>
         <Text style={s.timerLabel}>{label}</Text>
-        <Pill label={`راحة ${rest} ث`} tone="neutral" />
+        <Pill label={`${t("راحة")} ${rest} ${t("ث")}`} tone="neutral" />
       </View>
 
       <Text style={[s.timerValue, phase === 'done' && { color: colors.mint }]}>{phase === 'done' ? '✓' : value}</Text>
@@ -137,7 +137,7 @@ const Timer: React.FC<{ exercise: Exercise; onFinished: () => void }> = ({ exerc
         ) : running ? (
           <Btn label={t('وقف مؤقت')} small variant="soft" style={{ flex: 1 }} icon={<Pause size={15} color={colors.ink2} />} onPress={pause} />
         ) : (
-          <Btn label={phase === 'idle' ? 'ابدأ' : 'كمّل'} small style={{ flex: 1 }} icon={<Play size={15} color="#fff" />} onPress={start} />
+          <Btn label={phase === 'idle' ? t('ابدأ') : t('كمّل')} small style={{ flex: 1 }} icon={<Play size={15} color="#fff" />} onPress={start} />
         )}
         <Btn label={t('خلصت السِت')} small variant="ghost" style={{ flex: 1 }} onPress={endSet} />
         <Pressable style={s.resetBtn} onPress={reset} hitSlop={8}>
@@ -214,19 +214,19 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
             <View style={s.heroMeta}>
               <View style={s.heroChip}>
                 <Dumbbell size={13} color="#fff" />
-                <Text style={s.heroChipText}>{total} تمارين</Text>
+                <Text style={s.heroChipText}>{total} {t('تمارين')}</Text>
               </View>
               {total > 0 ? (
                 <View style={s.heroChip}>
                   <Clock size={13} color="#fff" />
-                  <Text style={s.heroChipText}>حوالي {Math.max(Math.round(total * 8), 10)} دقيقة</Text>
+                  <Text style={s.heroChipText}>{t('حوالي')}{Math.max(Math.round(total * 8), 10)} {t('دقيقة')}</Text>
                 </View>
               ) : null}
             </View>
             <View>
               <Progress value={total ? done / total : 0} tone="#fff" track="rgba(255,255,255,0.28)" height={8} />
               <Text style={s.heroProgress}>
-                {done} من {total} خلصتهم
+                {done} {t('من')}{total} {t('خلصتهم')}
               </Text>
             </View>
           </LinearGradient>
@@ -247,7 +247,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
                       <View style={{ flex: 1 }}>
                         <Text style={s.exName}>{ex.name}</Text>
                         <Text style={s.exMeta}>
-                          {ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.restSeconds} ثانية
+                          {ex.sets} {t('مجموعات')}× {ex.reps} {t('تكرار')}· {t('راحة')}{ex.restSeconds} {t('ثانية')}
                         </Text>
                       </View>
                       <Pill label={ex.completed ? t('خلص') : open ? t('شغال') : t('ابدأ')} tone={ex.completed ? 'mint' : open ? 'primary' : 'neutral'} />

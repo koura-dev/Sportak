@@ -75,12 +75,12 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
                     {delta <= 0 ? <TrendingDown size={13} color={colors.mint} /> : <TrendingUp size={13} color={colors.amber} />}
                     <Text style={[s.delta, { color: delta <= 0 ? colors.mint : '#B77800' }]}>
                       {delta > 0 ? '+' : ''}
-                      {delta} كجم من أول قياس
+                      {delta} {t('كجم من أول قياس')}
                     </Text>
                   </View>
                 ) : null}
               </View>
-              <Pill label={`${rows.length} قياس`} tone="neutral" />
+              <Pill label={`${rows.length} ${t("قياس")}`} tone="neutral" />
             </View>
             {weights.length >= 2 ? (
               <View style={{ marginTop: 14 }}>

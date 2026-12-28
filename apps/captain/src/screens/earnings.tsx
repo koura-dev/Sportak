@@ -24,9 +24,9 @@ type Sub = {
 };
 
 const statusPill = (st: Sub['status']): { label: string; tone: 'success' | 'warn' | 'neutral' | 'danger' } => {
-  if (st === 'active') return { label: 'مدفوع', tone: 'success' };
-  if (st === 'pending') return { label: 'في انتظار التحصيل', tone: 'warn' };
-  if (st === 'expired') return { label: 'منتهي', tone: 'neutral' };
+  if (st === 'active') return { label: t('مدفوع'), tone: 'success' };
+  if (st === 'pending') return { label: t('في انتظار التحصيل'), tone: 'warn' };
+  if (st === 'expired') return { label: t('منتهي'), tone: 'neutral' };
   return { label: t('ملغي'), tone: 'danger' };
 };
 
@@ -79,8 +79,8 @@ export const EarningsScreen: React.FC<any> = ({ navigation }) => {
       </LinearGradient>
 
       <View style={s.stats}>
-        <StatTile label={t('اشتراكات الشهر')} value={totals.thisMonth.toLocaleString('en-US')} hint={`${totals.activeCount} اشتراك شغال`} />
-        <StatTile label={t('في انتظار التحصيل')} value={totals.waiting.toLocaleString('en-US')} hint={`${totals.pendingCount} طلب`} hintTone={colors.warn} />
+        <StatTile label={t('اشتراكات الشهر')} value={totals.thisMonth.toLocaleString('en-US')} hint={`${totals.activeCount} ${t("اشتراك شغال")}`} />
+        <StatTile label={t('في انتظار التحصيل')} value={totals.waiting.toLocaleString('en-US')} hint={`${totals.pendingCount} ${t("طلب")}`} hintTone={colors.warn} />
       </View>
 
       <SectionTitle title={t('الاشتراكات')} />

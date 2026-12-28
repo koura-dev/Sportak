@@ -82,7 +82,7 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
                     {p.active ? <Pill label={t('متاحة')} tone="success" /> : <Pill label={t('موقوفة')} tone="neutral" />}
                   </View>
                   <Text style={s.planMeta}>
-                    {p.period} · {p.price.toLocaleString('en-US')} ج.م
+                    {p.period} · {p.price.toLocaleString('en-US')} {t('ج.م')}
                   </Text>
                 </View>
                 <Pressable onPress={() => navigation?.navigate?.('AddPlan', { planId: p.id })} hitSlop={8}>

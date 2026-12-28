@@ -139,7 +139,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
           <Text style={s.formTitle}>{t('خطة جديدة')}</Text>
           <View style={{ gap: 10, marginTop: 10 }}>
             <Field label={t('اسم الخطة')} placeholder={t('خطة تنشيف 4 أسابيع')} value={title} onChangeText={setTitle} />
-            <Field label={t(('ملاحظات (اختياري)'))} multilineRows={2} value={notes} onChangeText={setNotes} />
+            <Field label={t((t('ملاحظات (اختياري)')))} multilineRows={2} value={notes} onChangeText={setNotes} />
 
             {meals.map((meal, index) => (
               <View key={index} style={s.mealDraft}>
@@ -186,7 +186,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
                 <View style={{ flex: 1 }}>
                   <Text style={s.planTitle}>{plan.title}</Text>
                   <Text style={s.planMeta}>
-                    {plan.traineeName || t('متدرب')} · {plan.meals.length} وجبات
+                    {plan.traineeName || t('متدرب')} · {plan.meals.length} {t('وجبات')}
                   </Text>
                 </View>
                 <Pressable hitSlop={8} onPress={() => confirmDelete(plan)}>

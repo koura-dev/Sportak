@@ -112,7 +112,7 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
           icon={<Phone size={18} color={colors.textFaint} />}
         />
         <Field
-          label={t(('الإيميل (اختياري)'))}
+          label={t((t('الإيميل (اختياري)')))}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -151,7 +151,7 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
       {pendingEmail ? (
         <View style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: 'rgba(34,211,154,0.10)', gap: 8 }}>
           <Text style={{ fontSize: 14, fontWeight: '600', textAlign: 'right' }}>
-            بعتنالك رابط تأكيد على {pendingEmail}
+            {t('بعتنالك رابط تأكيد على')}{pendingEmail}
           </Text>
           <Text style={{ fontSize: 12, textAlign: 'right', opacity: 0.75 }}>{t('افتح الإيميل واضغط على الرابط عشان تأكد حسابك. تقدر تكمل في التطبيق عادي.')}</Text>
           <Pressable onPress={resend}>

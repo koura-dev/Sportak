@@ -161,7 +161,7 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
                     {p.popular ? <Pill label={t('الأكثر طلباً')} tone="amber" /> : null}
                   </View>
                   <Text style={s.planMeta}>
-                    {p.period} · {p.features.length ? `${p.features.length} مميزات` : t('من غير مميزات مكتوبة')}
+                    {p.period} · {p.features.length ? `${p.features.length} ${t("مميزات")}` : t('من غير مميزات مكتوبة')}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
@@ -182,7 +182,7 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <View style={{ flex: 1 }}>
             <Stars value={coach.rating ?? 0} count={coach.reviewsCount ?? 0} size={13} />
             <Text style={s.ratingHint}>
-              {coach.reviewsCount ? `بناءً على ${coach.reviewsCount} تقييم` : t('لسه مفيش تقييمات')}
+              {coach.reviewsCount ? `${t("بناءً على")} ${coach.reviewsCount} ${t("تقييم")}` : t('لسه مفيش تقييمات')}
             </Text>
           </View>
         </View>

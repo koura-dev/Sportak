@@ -99,7 +99,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <View style={{ flex: 1 }}>
             <Text style={s.name}>{trainee.name}</Text>
             <Text style={s.meta}>
-              {[trainee.age ? `${trainee.age} سنة` : null, trainee.level, trainee.sport].filter(Boolean).join(' · ') || 'مفيش بيانات إضافية'}
+              {[trainee.age ? `${trainee.age} ${t("سنة")}` : null, trainee.level, trainee.sport].filter(Boolean).join(' · ') || t('مفيش بيانات إضافية')}
             </Text>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
               {trainee.goal ? <Pill label={trainee.goal} tone="accent" /> : null}
@@ -110,9 +110,9 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
         <View style={s.statsRow}>
           {[
-            { label: t('الوزن الحالي'), value: weightNow ? `${weightNow} كجم` : '—' },
+            { label: t('الوزن الحالي'), value: weightNow ? `${weightNow} ${t("كجم")}` : '—' },
             { label: t('دهون الجسم'), value: bodyFat ? `${bodyFat}%` : '—' },
-            { label: 'فاضل', value: daysLeft !== null ? `${daysLeft} يوم` : '—' },
+            { label: t('فاضل'), value: daysLeft !== null ? `${daysLeft} ${t("يوم")}` : '—' },
           ].map((x) => (
             <View key={x.label} style={s.stat}>
               <Text style={s.statLabel}>{x.label}</Text>
@@ -147,7 +147,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <View>
-              <Text style={s.cardLabel}>آخر {weights.length} قياس</Text>
+              <Text style={s.cardLabel}>{t('آخر')}{weights.length} {t('قياس')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                 <Text style={s.bigValue}>{weights[weights.length - 1]}</Text>
                 <Text style={s.unit}>{t('كجم')}</Text>
@@ -178,7 +178,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
               </View>
             ))}
           </View>
-          <Text style={s.note}>آخر تسجيل: {new Date(latest.loggedAt).toLocaleDateString('ar-EG')}</Text>
+          <Text style={s.note}>{t('آخر تسجيل:')}{new Date(latest.loggedAt).toLocaleDateString('ar-EG')}</Text>
         </>
       ) : null}
 
@@ -189,17 +189,17 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <View style={{ flex: 1 }}>
             <Text style={s.progTitle}>{trainee.planName}</Text>
             <Text style={s.progMeta}>
-              {trainee.price.toLocaleString('en-US')} ج.م / {trainee.period}
-              {trainee.endDate ? ` · بينتهي ${new Date(trainee.endDate).toLocaleDateString('ar-EG')}` : ''}
+              {trainee.price.toLocaleString('en-US')} {t('ج.م')}/ {trainee.period}
+              {trainee.endDate ? ` ${t("· بينتهي")} ${new Date(trainee.endDate).toLocaleDateString('ar-EG')}` : ''}
             </Text>
           </View>
           <Pill
-            label={trainee.status === 'active' ? 'نشط' : trainee.status === 'pending' ? 'طلب' : 'منتهي'}
+            label={trainee.status === 'active' ? t('نشط') : trainee.status === 'pending' ? t('طلب') : t('منتهي')}
             tone={trainee.status === 'active' ? 'success' : trainee.status === 'pending' ? 'warn' : 'neutral'}
           />
         </View>
         {trainee.nextSession ? (
-          <Text style={s.note}>الحصة الجاية: {new Date(trainee.nextSession).toLocaleString('ar-EG')}</Text>
+          <Text style={s.note}>{t('الحصة الجاية:')}{new Date(trainee.nextSession).toLocaleString('ar-EG')}</Text>
         ) : (
           <Text style={s.note}>{t('مفيش حصة محجوزة جاية')}</Text>
         )}

@@ -23,9 +23,9 @@ type Sub = {
 };
 
 const pill = (st: Sub['status']): { label: string; tone: 'mint' | 'amber' | 'neutral' | 'rose' } => {
-  if (st === 'active') return { label: 'نشط', tone: 'mint' };
-  if (st === 'pending') return { label: 'في انتظار موافقة الكابتن', tone: 'amber' };
-  if (st === 'expired') return { label: 'منتهي', tone: 'neutral' };
+  if (st === 'active') return { label: t('نشط'), tone: 'mint' };
+  if (st === 'pending') return { label: t('في انتظار موافقة الكابتن'), tone: 'amber' };
+  if (st === 'expired') return { label: t('منتهي'), tone: 'neutral' };
   return { label: t('ملغي'), tone: 'rose' };
 };
 
@@ -101,7 +101,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
                   <View style={{ flex: 1 }}>
                     <Text style={s.coach}>{sub.captainName || t('الكابتن')}</Text>
                     <Text style={s.plan}>
-                      {sub.planName || t('باقة')} · {sub.price.toLocaleString('en-US')} ج.م / {sub.period}
+                      {sub.planName || t('باقة')} · {sub.price.toLocaleString('en-US')} {t('ج.م')}/ {sub.period}
                     </Text>
                   </View>
                   <Pill label={p.label} tone={p.tone} />
@@ -110,7 +110,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
                 {sub.status === 'active' && sub.endDate ? (
                   <View style={{ marginTop: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <Text style={s.meta}>بينتهي {new Date(sub.endDate).toLocaleDateString('ar-EG')}</Text>
+                      <Text style={s.meta}>{t('بينتهي')}{new Date(sub.endDate).toLocaleDateString('ar-EG')}</Text>
                       <Text style={s.pct}>{Math.round(progress * 100)}%</Text>
                     </View>
                     <Progress value={progress} />
@@ -132,7 +132,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
                     <Btn label={t('اشترك تاني')} small style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Explore')} />
                   )}
                   <Btn
-                    label={sub.status === 'pending' ? 'إلغاء الطلب' : 'التفاصيل'}
+                    label={sub.status === 'pending' ? t('إلغاء الطلب') : t('التفاصيل')}
                     small
                     variant="ghost"
                     style={{ width: 110 }}

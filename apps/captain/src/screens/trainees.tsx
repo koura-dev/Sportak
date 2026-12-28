@@ -32,12 +32,12 @@ const daysLeft = (endDate: string | null) => {
 
 const statusOf = (tr: Trainee): { label: string; tone: 'success' | 'warn' | 'neutral' | 'danger' } => {
   if (tr.status !== 'active') {
-    if (tr.status === 'pending') return { label: 'طلب جديد', tone: 'warn' };
-    if (tr.status === 'rejected' || tr.status === 'cancelled') return { label: 'متوقف', tone: 'danger' };
+    if (tr.status === 'pending') return { label: t('طلب جديد'), tone: 'warn' };
+    if (tr.status === 'rejected' || tr.status === 'cancelled') return { label: t('متوقف'), tone: 'danger' };
     return { label: t('منتهي'), tone: 'neutral' };
   }
   const left = daysLeft(tr.endDate);
-  if (left !== null && left <= 7) return { label: `بينتهي بعد ${Math.max(left, 0)} يوم`, tone: 'warn' };
+  if (left !== null && left <= 7) return { label: `${t("بينتهي بعد")} ${Math.max(left, 0)} ${t("يوم")}`, tone: 'warn' };
   return { label: t('نشط'), tone: 'success' };
 };
 
@@ -47,7 +47,7 @@ const when = (iso: string | null) => {
   const today = new Date();
   const sameDay = d.toDateString() === today.toDateString();
   const time = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
-  return sameDay ? `النهاردة ${time}` : `${d.toLocaleDateString('ar-EG')} · ${time}`;
+  return sameDay ? `${t("النهاردة")} ${time}` : `${d.toLocaleDateString('ar-EG')} · ${time}`;
 };
 
 export const TraineesScreen: React.FC<any> = ({ navigation }) => {
@@ -64,11 +64,11 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
     const q = search.trim();
     return all.filter((tr) => {
       const matchesFilter =
-        filter === 'الكل'
+        filter === t('الكل')
           ? true
-          : filter === 'نشط'
+          : filter === t('نشط')
           ? tr.status === 'active'
-          : filter === 'بينتهي قريب'
+          : filter === t('بينتهي قريب')
           ? tr.status === 'active' && (daysLeft(tr.endDate) ?? 99) <= 7
           : tr.status !== 'active';
       const matchesSearch = !q || tr.name.includes(q) || (tr.planName || '').includes(q);
@@ -84,7 +84,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
         <View>
           <Text style={s.title}>{t('متدربيني')}</Text>
           <Text style={s.sub}>
-            {all.length ? `${all.length} متدرب · ${activeCount} نشط` : t('لسه مفيش متدربين')}
+            {all.length ? `${all.length} ${t("متدرب ·")} ${activeCount} ${t("نشط")}` : t('لسه مفيش متدربين')}
           </Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => notAvailable(t('فلاتر إضافية'))}>
@@ -143,15 +143,15 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
 
                 {tr.status === 'active' && left !== null ? (
                   <View style={s.footRow}>
-                    <Text style={s.footText}>فاضل {Math.max(left, 0)} يوم في الاشتراك</Text>
-                    {weight ? <Text style={s.footText}>آخر وزن {weight} كجم</Text> : null}
+                    <Text style={s.footText}>{t('فاضل')}{Math.max(left, 0)} {t('يوم في الاشتراك')}</Text>
+                    {weight ? <Text style={s.footText}>{t('آخر وزن')}{weight} {t('كجم')}</Text> : null}
                   </View>
                 ) : null}
 
                 <View style={s.footRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <View style={[s.dot, { backgroundColor: next ? colors.accent : colors.textFaint }]} />
-                    <Text style={s.footText}>{next ? `حصة: ${next}` : t('مفيش حصة جاية')}</Text>
+                    <Text style={s.footText}>{next ? `${t("حصة:")} ${next}` : t('مفيش حصة جاية')}</Text>
                   </View>
                   <ChevronLeft size={15} color={colors.textFaint} />
                 </View>

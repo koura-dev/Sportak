@@ -32,18 +32,18 @@ export const SubscriptionDoneScreen: React.FC<any> = ({ navigation, route }) => 
         <>
           <LinearGradient colors={gradients.hero as any} style={s.hero}>
             <CheckCircle2 size={44} color="#fff" />
-            <Text style={s.heroTitle}>{sub.status === 'active' ? 'اشتراكك شغال' : 'حالة اشتراكك'}</Text>
+            <Text style={s.heroTitle}>{sub.status === 'active' ? t('اشتراكك شغال') : t('حالة اشتراكك')}</Text>
             <Text style={s.heroSub}>
-              مع {sub.captainName || t('كابتنك')} · {sub.planName || t('باقة')}
+              {t('مع')}{sub.captainName || t('كابتنك')} · {sub.planName || t('باقة')}
             </Text>
           </LinearGradient>
 
           <Card style={{}}>
             <View style={{ gap: 12 }}>
               {[
-                { t: t('برنامجك في تبويب «برنامجي»'), d: sub.startDate ? `بدأ ${new Date(sub.startDate).toLocaleDateString('ar-EG')}` : t('لسه بيتبني') },
+                { t: t('برنامجك في تبويب «برنامجي»'), d: sub.startDate ? `${t("بدأ")} ${new Date(sub.startDate).toLocaleDateString('ar-EG')}` : t('لسه بيتبني') },
                 { t: t('كابتنك متاح على الشات'), d: t('اسأل في أي وقت') },
-                { t: t('متابعة القياسات'), d: sub.endDate ? `اشتراكك بينتهي ${new Date(sub.endDate).toLocaleDateString('ar-EG')}` : t('سجل قياسك من متابعتي') },
+                { t: t('متابعة القياسات'), d: sub.endDate ? `${t("اشتراكك بينتهي")} ${new Date(sub.endDate).toLocaleDateString('ar-EG')}` : t('سجل قياسك من متابعتي') },
               ].map((x) => (
                 <View key={x.t} style={s.row}>
                   <View style={s.dot} />

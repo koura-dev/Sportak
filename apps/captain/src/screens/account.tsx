@@ -65,7 +65,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
             <Text style={s.role}>{captain.title}</Text>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>
               {captain.rating ? <Pill label={`${captain.rating} ★`} tone="warn" /> : <Pill label={t('مفيش تقييم')} tone="neutral" />}
-              {captain.reviews ? <Pill label={`${captain.reviews} تقييم`} tone="neutral" /> : null}
+              {captain.reviews ? <Pill label={`${captain.reviews} ${t("تقييم")}`} tone="neutral" /> : null}
             </View>
           </View>
         </View>

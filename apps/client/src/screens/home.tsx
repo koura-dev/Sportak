@@ -62,7 +62,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
     list.forEach((c) => c.category && seen.add(c.category));
     return [t('الكل'), ...Array.from(seen)];
   }, [list]);
-  const shown = sport === 'الكل' ? list : list.filter((c) => c.category === sport);
+  const shown = sport === t('الكل') ? list : list.filter((c) => c.category === sport);
 
   const daysLeft = activeSub?.endDate ? Math.max(Math.ceil((new Date(activeSub.endDate).getTime() - Date.now()) / 86400000), 0) : null;
 
@@ -97,27 +97,27 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
       <LinearGradient colors={gradients.hero as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Sparkles size={16} color="rgba(255,255,255,0.85)" />
-          <Text style={s.heroKicker}>{activeSub ? `مع ${activeSub.captainName || t('كابتنك')} · ${activeSub.planName || t('باقة')}` : t('هدفك')}</Text>
+          <Text style={s.heroKicker}>{activeSub ? `${t("مع")} ${activeSub.captainName || t('كابتنك')} · ${activeSub.planName || t('باقة')}` : t('هدفك')}</Text>
         </View>
         {activeSub ? (
           <>
             <Text style={s.heroTitle}>{todayDay ? todayDay.name : t('برنامجك')}</Text>
             <Text style={s.heroSub}>
-              {totalToday ? `${doneToday} من ${totalToday} تمارين خلصتهم النهاردة` : t('كابتنك لسه بيضيف تمارين النهاردة')}
+              {totalToday ? `${doneToday} ${t("من")} ${totalToday} ${t("تمارين خلصتهم النهاردة")}` : t('كابتنك لسه بيضيف تمارين النهاردة')}
             </Text>
             <View style={s.weekRow}>
               <Progress value={totalToday ? doneToday / totalToday : 0} tone="#fff" track="rgba(255,255,255,0.28)" height={8} />
               {daysLeft !== null ? (
                 <View style={[s.streak, { marginTop: 12 }]}>
                   <Flame size={13} color="#fff" />
-                  <Text style={s.streakText}>فاضل {daysLeft} يوم في اشتراكك</Text>
+                  <Text style={s.streakText}>{t('فاضل')}{daysLeft} {t('يوم في اشتراكك')}</Text>
                 </View>
               ) : null}
             </View>
           </>
         ) : (
           <>
-            <Text style={s.heroTitle}>{user?.goal ? `هدفك: ${user.goal}` : t('ابدأ رحلتك')}</Text>
+            <Text style={s.heroTitle}>{user?.goal ? `${t("هدفك:")} ${user.goal}` : t('ابدأ رحلتك')}</Text>
             <Text style={s.heroSub}>{t('اختار كابتن وباقة، وأول ما اشتراكك يتفعل هتلاقي برنامجك هنا.')}</Text>
           </>
         )}

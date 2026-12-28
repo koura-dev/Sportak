@@ -41,7 +41,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
       <View style={s.head}>
         <View>
           <Text style={s.title}>{t('البرامج')}</Text>
-          <Text style={s.sub}>{all.length ? `${all.length} برنامج` : t('لسه مفيش برامج')}</Text>
+          <Text style={s.sub}>{all.length ? `${all.length} ${t("برنامج")}` : t('لسه مفيش برامج')}</Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('ProgramBuilder')}>
           <Plus size={19} color={colors.accent} />
@@ -75,7 +75,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
                 <View style={{ flex: 1 }}>
                   <Text style={s.progName}>{p.name}</Text>
                   <Text style={s.progMeta}>
-                    {nameOf(p.traineeId)} · {p.days.length} أيام · {p.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
+                    {nameOf(p.traineeId)} · {p.days.length} {t('أيام')}· {p.days.reduce((n, d) => n + d.exercises.length, 0)} {t('تمرين')}
                   </Text>
                 </View>
                 {!p.active ? <Pill label={t('موقوف')} tone="neutral" /> : null}
@@ -97,7 +97,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
                 <View style={s.tplIcon}><Copy size={16} color={colors.textDim} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.tplTitle}>{tp.name}</Text>
-                  <Text style={s.tplMeta}>{tp.days.length} أيام · {tp.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين</Text>
+                  <Text style={s.tplMeta}>{tp.days.length} {t('أيام')}· {tp.days.reduce((n, d) => n + d.exercises.length, 0)} {t('تمرين')}</Text>
                 </View>
                 <ChevronLeft size={16} color={colors.textFaint} />
               </View>

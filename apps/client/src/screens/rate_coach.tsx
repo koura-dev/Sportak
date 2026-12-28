@@ -68,11 +68,11 @@ export const RateCoachScreen: React.FC<any> = ({ navigation, route }) => {
             ))}
           </View>
           <Text style={s.ratingLabel}>
-            {rating === 5 ? 'ممتاز' : rating === 4 ? 'جيد جداً' : rating === 3 ? 'جيد' : rating === 2 ? 'ضعيف' : 'سيء'}
+            {rating === 5 ? t('ممتاز') : rating === 4 ? t('جيد جداً') : rating === 3 ? t('جيد') : rating === 2 ? t('ضعيف') : t('سيء')}
           </Text>
 
           <View style={{ marginTop: 22 }}>
-            <Field label={t(('اكتب رأيك (اختياري)'))} placeholder={t('البرنامج كان متظبط على وقتي، والمتابعة كانت يومية…')} value={comment} onChangeText={setComment} multilineRows={3} />
+            <Field label={t((t('اكتب رأيك (اختياري)')))} placeholder={t('البرنامج كان متظبط على وقتي، والمتابعة كانت يومية…')} value={comment} onChangeText={setComment} multilineRows={3} />
           </View>
 
           <View style={{ marginTop: 18 }}>

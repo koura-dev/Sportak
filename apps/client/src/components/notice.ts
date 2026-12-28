@@ -6,5 +6,5 @@ import { t } from '../i18n';
  * A silent tap reads as a broken app, so every not-yet-wired control calls this.
  */
 export function notAvailable(what = t('الحاجة دي')) {
-  Alert.alert(('مش متاح دلوقتي'), `${what} لسه مش جاهز في النسخة الحالية.`);
+  Alert.alert((t('مش متاح دلوقتي')), `${what} ${t("لسه مش جاهز في النسخة الحالية.")}`);
 }

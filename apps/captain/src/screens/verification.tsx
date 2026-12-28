@@ -39,7 +39,7 @@ export const VerificationScreen: React.FC<any> = ({ navigation }) => {
             <View style={{ flex: 1 }}>
               <Text style={s.rowTitle}>{t('تأكيد الإيميل')}</Text>
               <Text style={s.rowHint}>
-                {user ? (user.emailVerified ? `متأكد: ${user.email ?? ''}` : user.email ? `لسه متأكدش: ${user.email}` : t('مفيش إيميل مسجل')) : t('بنجيب بياناتك')}
+                {user ? (user.emailVerified ? `${t("متأكد:")} ${user.email ?? ''}` : user.email ? `${t("لسه متأكدش:")} ${user.email}` : t('مفيش إيميل مسجل')) : t('بنجيب بياناتك')}
               </Text>
             </View>
             {user?.emailVerified ? <BadgeCheck size={18} color={colors.success} /> : null}
@@ -61,7 +61,7 @@ export const VerificationScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       <View style={s.note}>
-        <Text style={s.noteText}>{t(('عشان التوثيق يمشي أسرع، كمّل بروفايلك (نبذة، تخصصات، باقات) — الكابتن اللي بروفايله كامل بيتوثق أسرع.'))}</Text>
+        <Text style={s.noteText}>{t((t('عشان التوثيق يمشي أسرع، كمّل بروفايلك (نبذة، تخصصات، باقات) — الكابتن اللي بروفايله كامل بيتوثق أسرع.')))}</Text>
       </View>
 
       <View style={{ marginTop: 26 }}>

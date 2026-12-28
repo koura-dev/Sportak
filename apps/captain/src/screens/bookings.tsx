@@ -12,10 +12,10 @@ import { t } from '../i18n';
 const DAYS = [t('الأحد'), t('الاثنين'), t('الثلاثاء'), t('الأربعاء'), t('الخميس'), t('الجمعة'), t('السبت')];
 
 const statusPill = (status: Booking['status']) => {
-  if (status === 'pending') return { label: 'محتاج تأكيد', tone: 'warn' as const };
-  if (status === 'confirmed' || status === 'scheduled') return { label: 'مؤكد', tone: 'success' as const };
-  if (status === 'cancelled') return { label: 'ملغي', tone: 'danger' as const };
-  if (status === 'completed') return { label: 'خلصت', tone: 'neutral' as const };
+  if (status === 'pending') return { label: t('محتاج تأكيد'), tone: 'warn' as const };
+  if (status === 'confirmed' || status === 'scheduled') return { label: t('مؤكد'), tone: 'success' as const };
+  if (status === 'cancelled') return { label: t('ملغي'), tone: 'danger' as const };
+  if (status === 'completed') return { label: t('خلصت'), tone: 'neutral' as const };
   return { label: t('مفيش حضور'), tone: 'neutral' as const };
 };
 
@@ -120,7 +120,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       <View style={s.tabs}>
-        <Chip label={`الحجوزات${pending.length ? ` (${pending.length})` : ''}`} active={tab === 'requests'} onPress={() => setTab('requests')} />
+        <Chip label={`${t('الحجوزات')}${pending.length ? ` (${pending.length})` : ''}`} active={tab === 'requests'} onPress={() => setTab('requests')} />
         <Chip label={t('مواعيدي')} active={tab === 'hours'} onPress={() => setTab('hours')} />
       </View>
 
@@ -143,7 +143,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                       <View style={s.icon}><CalendarClock size={17} color={colors.accent} /></View>
                       <View style={{ flex: 1 }}>
                         <Text style={s.name}>{b.traineeName || t('متدرب')}</Text>
-                        <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} دقيقة</Text>
+                        <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} {t('دقيقة')}</Text>
                       </View>
                       <Pill label={pill.label} tone={pill.tone} />
                     </View>
@@ -235,7 +235,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
           </View>
 
           {availability.data.slots?.length ? (
-            <Text style={s.hint}>عندك {availability.data.slots.length} موعد فاضي في الأسبوعين الجايين.</Text>
+            <Text style={s.hint}>{t('عندك')}{availability.data.slots.length} {t('موعد فاضي في الأسبوعين الجايين.')}</Text>
           ) : null}
         </>
       )}

@@ -90,7 +90,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
         <Field label={t('اسم الباقة')} placeholder={t('باقة التضخيم')} value={name} onChangeText={setName} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Field label={t(('السعر (ج.م)'))} placeholder="1200" keyboardType="numeric" value={price} onChangeText={setPrice} />
+            <Field label={t((t('السعر (ج.م)')))} placeholder="1200" keyboardType="numeric" value={price} onChangeText={setPrice} />
           </View>
           <View style={{ flex: 1 }}>
             <Field label={t('المدة')} value={period} onChangeText={setPeriod} />

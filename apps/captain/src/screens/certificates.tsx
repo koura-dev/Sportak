@@ -11,8 +11,8 @@ import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { t } from '../i18n';
 
 const statusPill = (status: CaptainCertificate['status']) => {
-  if (status === 'approved') return { label: 'مقبولة', tone: 'success' as const };
-  if (status === 'rejected') return { label: 'مرفوضة', tone: 'danger' as const };
+  if (status === 'approved') return { label: t('مقبولة'), tone: 'success' as const };
+  if (status === 'rejected') return { label: t('مرفوضة'), tone: 'danger' as const };
   return { label: t('في انتظار المراجعة'), tone: 'warn' as const };
 };
 
@@ -140,7 +140,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
               ) : (
                 <>
                   <FileText size={20} color={colors.accent} />
-                  <Text style={s.pickerText}>{t(('اختار صورة الشهادة (JPG أو PNG، أقل من 3 ميجا)'))}</Text>
+                  <Text style={s.pickerText}>{t((t('اختار صورة الشهادة (JPG أو PNG، أقل من 3 ميجا)')))}</Text>
                 </>
               )}
             </Pressable>
@@ -162,7 +162,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
       ) : rows.length === 0 ? (
         <EmptyState
           title={t('مفيش شهادات')}
-          hint={t(('ارفع شهادة معتمدة (ISSA أو أي شهادة تدريب) وفريق سبورتك هيراجعها'))}
+          hint={t((t('ارفع شهادة معتمدة (ISSA أو أي شهادة تدريب) وفريق سبورتك هيراجعها')))}
           action={{ label: t('ارفع شهادة'), onPress: () => setFormOpen(true) }}
         />
       ) : (
@@ -183,7 +183,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
                   </Pressable>
                 </View>
                 {c.status === 'rejected' && c.reviewNote ? (
-                  <Text style={s.reason}>سبب الرفض: {c.reviewNote}</Text>
+                  <Text style={s.reason}>{t('سبب الرفض:')}{c.reviewNote}</Text>
                 ) : null}
               </Card>
             );

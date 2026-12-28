@@ -54,7 +54,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
             captainId: realCaptain,
             planPrice: Number(first.price),
             planTitle: first.name,
-            planDuration: first.period === 'monthly' ? 'شهر' : first.period,
+            planDuration: first.period === 'monthly' ? t('شهر') : first.period,
           };
         }
         if (alive) setLive(resolved);
@@ -100,7 +100,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
         <View style={{ gap: 10 }}>
           <View style={s.line}><Text style={s.lineLabel}>{t('الباقة')}</Text><Text style={s.lineValue}>{live.planTitle}</Text></View>
           <View style={s.line}><Text style={s.lineLabel}>{t('المدة')}</Text><Text style={s.lineValue}>{live.planDuration}</Text></View>
-          <View style={s.line}><Text style={s.lineLabel}>{t('سعر الباقة')}</Text><Text style={s.lineValue}>{live.planPrice} ج.م</Text></View>
+          <View style={s.line}><Text style={s.lineLabel}>{t('سعر الباقة')}</Text><Text style={s.lineValue}>{live.planPrice} {t('ج.م')}</Text></View>
           <View style={s.line}><Text style={s.lineLabel}>{t('رسوم المنصة')}</Text><Text style={s.lineValue}>{t('0 ج.م')}</Text></View>
         </View>
         <View style={s.divider} />
@@ -142,7 +142,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
       {chosen ? (
         <View style={{ marginTop: 20 }}>
           <Btn
-            label={`كمّل الدفع · ${live.planPrice} ج.م`}
+            label={`${t("كمّل الدفع ·")} ${live.planPrice} ${t("ج.م")}`}
             onPress={() =>
               navigation?.navigate?.('Payment', {
                 planId: live.planId,

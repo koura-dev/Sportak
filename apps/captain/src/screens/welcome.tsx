@@ -19,7 +19,7 @@ export const WelcomeScreen: React.FC<any> = ({ navigation }) => {
       <Ring size={92} stroke={6} value={1} color={colors.success}>
         <CheckCircle2 size={40} color={colors.success} />
       </Ring>
-      <Text style={s.title}>أهلاً بيك يا كابتن {firstName}</Text>
+      <Text style={s.title}>{t('أهلاً بيك يا كابتن')}{firstName}</Text>
       <Text style={s.sub}>{t('حسابك جاهز. دي أول 3 خطوات عشان تبدأ تستقبل متدربين النهاردة.')}</Text>
     </View>
 
