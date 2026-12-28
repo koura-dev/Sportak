@@ -1,5 +1,16 @@
 /** English text for the app's Arabic strings. Missing keys fall back to Arabic. */
 export const EN: Record<string, string> = {
+  "نسيت كلمة السر؟": "Forgot your password?",
+  "إعادة تعيين كلمة السر": "Reset your password",
+  "اكتب رقم موبايلك أو إيميلك، وهنبعتلك كود على الإيميل المسجل.": "Enter your phone number or email and we will send a code to the email on file.",
+  "رقم الموبايل أو الإيميل": "Phone number or email",
+  "ابعت الكود": "Send the code",
+  "افتح الإيميل، واكتب الكود اللي وصلك وكلمة السر الجديدة.": "Open the email, then enter the code you received and your new password.",
+  "الكود": "Code",
+  "كلمة السر الجديدة": "New password",
+  "احفظ كلمة السر": "Save the password",
+  "لو البيانات دي مسجلة عندنا، بعتنالك كود إعادة التعيين على الإيميل.": "If those details are on file, we sent a reset code to the email.",
+  "كلمة السر اتغيرت. تقدر تسجل دخول بالكلمة الجديدة.": "Your password changed. You can sign in with the new one.",
   "آخر": "Last",
   "آخر تسجيل:": "Last logged:",
   "آخر وزن": "Last weight",

@@ -50,4 +50,19 @@ function verificationEmail({ name, link }) {
   };
 }
 
-module.exports = { isConfigured, send, verificationEmail };
+function resetEmail({ name, link, code, minutes }) {
+  const safeName = String(name || '').slice(0, 60);
+  return {
+    subject: 'إعادة تعيين كلمة السر على سبورتاك',
+    text: `أهلاً ${safeName}،\n\nعشان تحدد كلمة سر جديدة افتح الرابط ده:\n${link}\n\nأو افتح التطبيق واختار «نسيت كلمة السر» واكتب الكود ده:\n${code}\n\nالكود صالح ${minutes} دقيقة ولمرة واحدة. لو مش انت اللي طلبت، تجاهل الرسالة.`,
+    html: `<div dir="rtl" style="font-family:system-ui,sans-serif;line-height:1.7">
+      <h2>أهلاً ${safeName}</h2>
+      <p>عشان تحدد كلمة سر جديدة اضغط على الزرار ده.</p>
+      <p><a href="${link}" style="display:inline-block;background:#F97316;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none">كلمة سر جديدة</a></p>
+      <p>أو افتح التطبيق، اختار «نسيت كلمة السر»، واكتب الكود: <b style="font-size:18px;letter-spacing:2px">${code}</b></p>
+      <p style="color:#666;font-size:13px">الكود صالح ${minutes} دقيقة ولمرة واحدة. لو مش انت اللي طلبت، تجاهل الرسالة.</p>
+    </div>`,
+  };
+}
+
+module.exports = { isConfigured, send, verificationEmail, resetEmail };
