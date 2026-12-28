@@ -1,61 +1,117 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Camera } from 'lucide-react-native';
 import { Btn, Card, Field, Screen } from '../components/ui';
+import { progress as progressApi } from '../data/store';
+import { useApiAction } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
 
-export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => (
-  <Screen bottomPad={120}>
-    <View style={s.top}>
-      <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
-      <Text style={s.title}>سجّل قياس</Text>
-      <View style={{ width: 42 }} />
-    </View>
+const numberOrNull = (text: string) => {
+  const value = Number(text.replace(',', '.').trim());
+  return text.trim() === '' || !Number.isFinite(value) ? null : value;
+};
 
-    <Text style={s.hint}>القياس بيساعد كابتنك يعدل البرنامج والأكل على أساس صح.</Text>
+export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => {
+  const [weight, setWeight] = useState('');
+  const [bodyFat, setBodyFat] = useState('');
+  const [chest, setChest] = useState('');
+  const [waist, setWaist] = useState('');
+  const [arms, setArms] = useState('');
+  const [thighs, setThighs] = useState('');
+  const save = useApiAction(progressApi.log);
 
-    <View style={{ gap: 16, marginTop: 18 }}>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1 }}><Text style={s.label}>الوزن (كجم)</Text><Field defaultValue="78.2" keyboardType="numeric" /></View>
-        <View style={{ flex: 1 }}><Text style={s.label}>نسبة الدهون %</Text><Field defaultValue="16.4" keyboardType="numeric" /></View>
+  const submit = async () => {
+    const payload = {
+      weight: numberOrNull(weight),
+      bodyFat: numberOrNull(bodyFat),
+      chest: numberOrNull(chest),
+      waist: numberOrNull(waist),
+      arms: numberOrNull(arms),
+      thighs: numberOrNull(thighs),
+    };
+    if (Object.values(payload).every((v) => v === null)) {
+      Alert.alert('مفيش قياس', 'سجل قياس واحد على الأقل');
+      return;
+    }
+    const res = await save.run(payload as any);
+    if (res) {
+      Alert.alert('تم', 'القياس اتسجل وكابتنك هيشوفه', [{ text: 'تمام', onPress: () => navigation?.goBack?.() }]);
+    } else {
+      Alert.alert('مش عارفين نسجل القياس', save.error || 'حاول تاني');
+    }
+  };
+
+  return (
+    <Screen scroll bottomPad={120}>
+      <View style={s.top}>
+        <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
+          <ArrowRight size={20} color={colors.ink2} />
+        </Pressable>
+        <Text style={s.title}>سجّل قياس</Text>
+        <View style={{ width: 42 }} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1 }}><Text style={s.label}>محيط الصدر</Text><Field defaultValue="104" keyboardType="numeric" /></View>
-        <View style={{ flex: 1 }}><Text style={s.label}>محيط الوسط</Text><Field defaultValue="82" keyboardType="numeric" /></View>
+
+      <Text style={s.hint}>القياس بيساعد كابتنك يعدل البرنامج والأكل على أساس صح.</Text>
+
+      <View style={{ gap: 16, marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>الوزن (كجم)</Text>
+            <Field keyboardType="numeric" value={weight} onChangeText={setWeight} placeholder="78.2" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>نسبة الدهون %</Text>
+            <Field keyboardType="numeric" value={bodyFat} onChangeText={setBodyFat} placeholder="16.4" />
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>محيط الصدر</Text>
+            <Field keyboardType="numeric" value={chest} onChangeText={setChest} placeholder="104" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>محيط الوسط</Text>
+            <Field keyboardType="numeric" value={waist} onChangeText={setWaist} placeholder="82" />
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>محيط الذراع</Text>
+            <Field keyboardType="numeric" value={arms} onChangeText={setArms} placeholder="36" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.label}>محيط الرجل</Text>
+            <Field keyboardType="numeric" value={thighs} onChangeText={setThighs} placeholder="58" />
+          </View>
+        </View>
+
+        <Pressable style={s.photo} onPress={() => notAvailable('صور القياس')}>
+          <Camera size={20} color={colors.primary} />
+          <Text style={s.photoTitle}>صورة القياس — قريب</Text>
+          <Text style={s.photoSub}>رفع الصور لسه مش متاح من التطبيق</Text>
+        </Pressable>
+
+        <Card>
+          <Text style={s.tipTitle}>نصيحة</Text>
+          <Text style={s.tipText}>قيس الصبح قبل الأكل، ونفس اليوم من كل أسبوع عشان المقارنة تبقى دقيقة.</Text>
+        </Card>
+
+        <Btn label={save.busy ? 'بنسجل…' : 'احفظ القياس'} full onPress={save.busy ? undefined : submit} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1 }}><Text style={s.label}>محيط الذراع</Text><Field defaultValue="36" keyboardType="numeric" /></View>
-        <View style={{ flex: 1 }}><Text style={s.label}>محيط الرجل</Text><Field defaultValue="58" keyboardType="numeric" /></View>
-      </View>
-
-      <Pressable style={s.photo} onPress={() => notAvailable()}>
-        <Camera size={20} color={colors.primary} />
-        <Text style={s.photoTitle}>أضف صورة للقياس</Text>
-        <Text style={s.photoSub}>اختياري · بتساعد الكابتن يشوف الفرق</Text>
-      </Pressable>
-
-      <Card>
-        <Text style={s.tipTitle}>نصيحة</Text>
-        <Text style={s.tipText}>قيس الصبح قبل الأكل، ونفس اليوم من كل أسبوع عشان المقارنة تبقى دقيقة.</Text>
-      </Card>
-    </View>
-
-    <View style={{ marginTop: 20 }}>
-      <Btn label="احفظ القياس" onPress={() => navigation?.goBack?.()} />
-    </View>
-  </Screen>
-);
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink },
-  hint: { fontFamily: fonts.body, fontSize: size.small, color: colors.muted, textAlign: 'right', marginTop: 16, lineHeight: 20 },
-  label: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink2, textAlign: 'right', marginBottom: 8 },
-  photo: { height: 120, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  photoTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink },
-  photoSub: { fontFamily: fonts.body, fontSize: 10, color: colors.muted },
-  tipTitle: { fontFamily: fonts.kufi, fontSize: size.h3 - 2, color: colors.ink, textAlign: 'right' },
-  tipText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 4, lineHeight: 17 },
+  title: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  hint: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, textAlign: 'right', marginTop: 12, lineHeight: 20 },
+  label: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.ink2, textAlign: 'right', marginBottom: 6 },
+  photo: { alignItems: 'center', gap: 4, paddingVertical: 18, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.card },
+  photoTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.primary },
+  photoSub: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted },
+  tipTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
+  tipText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 6, lineHeight: 19 },
 });

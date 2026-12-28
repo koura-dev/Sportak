@@ -1,98 +1,156 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Plus, TrendingDown } from 'lucide-react-native';
-import { Btn, Card, Pill, Progress, Ring, Screen, Section, Spark } from '../components/ui';
-import { me, weightSeries } from '../data/mock';
+import { ArrowRight, Plus, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { Bars, Btn, Card, Pill, Screen, Section } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { progress as progressApi } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
-const logs = [
-  { d: '28 ديسمبر', w: '78.2', note: 'زيادة بسيطة بعد الأسبوع الحر' },
-  { d: '21 ديسمبر', w: '78.9', note: 'التزام كامل بالبرنامج' },
-  { d: '14 ديسمبر', w: '79.4', note: 'خففت الكارديو شوية' },
-  { d: '7 ديسمبر', w: '80.1', note: 'بداية الشهر' },
-];
+type Measurement = {
+  id: string;
+  weight: number | null;
+  bodyFat: number | null;
+  chest: number | null;
+  waist: number | null;
+  arms: number | null;
+  thighs: number | null;
+  notes: string;
+  loggedAt: string;
+};
 
-export const ProgressScreen: React.FC<any> = ({ navigation }) => (
-  <Screen>
-    <View style={s.top}>
-      <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
-      <Text style={s.title}>متابعتي</Text>
-      <Pressable style={s.back} onPress={() => navigation?.navigate?.('LogMeasurement')}><Plus size={18} color={colors.primary} /></Pressable>
-    </View>
+export const ProgressScreen: React.FC<any> = ({ navigation }) => {
+  const list = useApiResource<{ measurements: Measurement[] }>(() => progressApi.list() as Promise<{ measurements: Measurement[] }>, {
+    measurements: [],
+  });
 
-    <Card style={{}}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View>
-          <Text style={s.label}>الوزن الحالي</Text>
-          <Text style={s.big}>{me.weight} <Text style={s.unit}>كجم</Text></Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-            <TrendingDown size={13} color={colors.mint} />
-            <Text style={s.delta}>-4.2 كجم من أول الشهر</Text>
-          </View>
+  const rows = list.data.measurements || [];
+
+  const weights = useMemo(
+    () => rows.map((m) => m.weight).filter((w): w is number => typeof w === 'number').slice(0, 20).reverse(),
+    [rows]
+  );
+  const first = weights[0];
+  const last = weights[weights.length - 1];
+  const delta = weights.length >= 2 ? Math.round((last - first) * 10) / 10 : null;
+  const latest = rows[0] || null;
+
+  return (
+    <Screen scroll>
+      <View style={s.top}>
+        <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
+          <ArrowRight size={20} color={colors.ink2} />
+        </Pressable>
+        <Text style={s.title}>متابعتي</Text>
+        <Pressable style={s.back} onPress={() => navigation?.navigate?.('LogMeasurement')}>
+          <Plus size={18} color={colors.primary} />
+        </Pressable>
+      </View>
+
+      {list.loading && !rows.length ? (
+        <SectionLoading label="بنجيب قياساتك" />
+      ) : list.error && !rows.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : rows.length === 0 ? (
+        <View style={{ marginTop: 16 }}>
+          <EmptyState
+            title="لسه مسجلتش قياس"
+            hint="سجل وزنك وقياساتك عشان تتابع الفرق، وكابتنك بيشوفها"
+            action={{ label: 'سجّل قياس', onPress: () => navigation?.navigate?.('LogMeasurement') }}
+          />
         </View>
-        <Ring size={74} stroke={7} value={0.6} color={colors.mint}>
-          <Text style={s.ringValue}>60%</Text>
-          <Text style={s.ringLabel}>من هدفك</Text>
-        </Ring>
-      </View>
-      <View style={{}}><Spark data={weightSeries} color={colors.primary} height={72} /></View>
-    </Card>
+      ) : (
+        <>
+          <Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View>
+                <Text style={s.label}>الوزن الحالي</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+                  <Text style={s.big}>{last ?? '—'}</Text>
+                  <Text style={s.unit}>كجم</Text>
+                </View>
+                {delta !== null ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}>
+                    {delta <= 0 ? <TrendingDown size={13} color={colors.mint} /> : <TrendingUp size={13} color={colors.amber} />}
+                    <Text style={[s.delta, { color: delta <= 0 ? colors.mint : '#B77800' }]}>
+                      {delta > 0 ? '+' : ''}
+                      {delta} كجم من أول قياس
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <Pill label={`${rows.length} قياس`} tone="neutral" />
+            </View>
+            {weights.length >= 2 ? (
+              <View style={{ marginTop: 14 }}>
+                <Bars data={weights} tone={colors.mint} height={58} />
+              </View>
+            ) : null}
+          </Card>
 
-    <Section title="التزامك هذا الأسبوع" />
-    <Card>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-        <Text style={s.label}>{me.sessionsThisWeek} من {me.sessionsGoal} حصص</Text>
-        <Text style={s.pct}>{Math.round((me.sessionsThisWeek / me.sessionsGoal) * 100)}%</Text>
-      </View>
-      <Progress value={me.sessionsThisWeek / me.sessionsGoal} />
-      <View style={s.weekRow}>
-        {['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'].map((d, i) => (
-          <View key={i} style={{ alignItems: 'center', gap: 6 }}>
-            <View style={[s.dayDot, i < 5 && { backgroundColor: colors.primarySoft, borderColor: colors.primary }]} />
-            <Text style={s.dayLabel}>{d}</Text>
-          </View>
-        ))}
-      </View>
-    </Card>
+          {latest ? (
+            <View style={s.grid}>
+              {[
+                { label: 'دهون الجسم', value: latest.bodyFat, suffix: '%' },
+                { label: 'الصدر', value: latest.chest, suffix: 'سم' },
+                { label: 'الوسط', value: latest.waist, suffix: 'سم' },
+                { label: 'الذراع', value: latest.arms, suffix: 'سم' },
+                { label: 'الفخذ', value: latest.thighs, suffix: 'سم' },
+              ]
+                .filter((x) => x.value !== null && x.value !== undefined)
+                .map((x) => (
+                  <View key={x.label} style={s.cell}>
+                    <Text style={s.cellLabel}>{x.label}</Text>
+                    <Text style={s.cellValue}>
+                      {x.value} {x.suffix}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          ) : null}
 
-    <Section title="سجل القياسات" action="سجّل قياس" onPress={() => navigation?.navigate?.('LogMeasurement')} />
-    <Card padded={false} style={{ overflow: 'hidden' }}>
-      {logs.map((l, i) => (
-        <View key={l.d} style={[s.logRow, i < logs.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
-          <View style={{ width: 82 }}>
-            <Text style={s.logDate}>{l.d}</Text>
-            <Text style={s.logNote}>{l.note}</Text>
+          <Section title="كل القياسات" />
+          <View style={{ gap: 10 }}>
+            {rows.map((m) => (
+              <Card key={m.id}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={s.date}>{new Date(m.loggedAt).toLocaleDateString('ar-EG')}</Text>
+                  {m.weight ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+                      <Text style={s.weight}>{m.weight}</Text>
+                      <Text style={s.unit}>كجم</Text>
+                    </View>
+                  ) : (
+                    <Text style={s.date}>مفيش وزن</Text>
+                  )}
+                </View>
+                {m.notes ? <Text style={s.note}>{m.notes}</Text> : null}
+              </Card>
+            ))}
           </View>
-          <View style={{ flex: 1, alignItems: 'flex-start' }}>
-            <Text style={s.logWeight}>{l.w} كجم</Text>
-          </View>
-          {i === 0 ? <Pill label="الأحدث" tone="primary" /> : null}
-        </View>
-      ))}
-    </Card>
 
-    <View style={{}}>
-      <Btn label="أضف قياس جديد" variant="soft" onPress={() => navigation?.navigate?.('LogMeasurement')} icon={<Plus size={17} color={colors.primary} />} />
-    </View>
-  </Screen>
-);
+          <View style={{ marginTop: 16 }}>
+            <Btn label="سجّل قياس جديد" full onPress={() => navigation?.navigate?.('LogMeasurement')} />
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink },
-  label: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right' },
-  big: { fontFamily: fonts.display, fontSize: 30, color: colors.ink, textAlign: 'right', marginTop: 2 },
+  title: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  label: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, textAlign: 'right' },
+  big: { fontFamily: fonts.display, fontSize: 30, color: colors.ink },
   unit: { fontFamily: fonts.body, fontSize: 11, color: colors.muted },
-  delta: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.mint },
-  ringValue: { fontFamily: fonts.display, fontSize: 16, color: colors.ink },
-  ringLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.muted },
-  pct: { fontFamily: fonts.bold, fontSize: 11, color: colors.primary },
-  weekRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
-  dayDot: { width: 26, height: 26, borderRadius: 9, backgroundColor: colors.lineSoft, borderWidth: 1, borderColor: colors.lineSoft },
-  dayLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted },
-  logRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
-  logDate: { fontFamily: fonts.medium, fontSize: 11, color: colors.ink, textAlign: 'right' },
-  logNote: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted, textAlign: 'right', marginTop: 2 },
-  logWeight: { fontFamily: fonts.kufi, fontSize: 13, color: colors.ink },
+  delta: { fontFamily: fonts.body, fontSize: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  cell: { width: '48%', padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  cellLabel: { fontFamily: fonts.body, fontSize: 10, color: colors.faint, textAlign: 'right' },
+  cellValue: { fontFamily: fonts.kufi, fontSize: size.small, color: colors.ink, textAlign: 'right', marginTop: 4 },
+  date: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted },
+  weight: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  note: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 8, lineHeight: 19 },
 });
