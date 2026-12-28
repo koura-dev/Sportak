@@ -14,7 +14,9 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import { Avatar, Card, Pill, Screen, SectionTitle } from '../components/ui';
-import { captain } from '../data/mock';
+import { captains } from '../data/store';
+import { useApiResource } from '../data/useApi';
+import { SectionLoading } from '../components/states';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { auth } from '../data/store';
 
@@ -50,18 +52,19 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         </Pressable>
       </View>
 
+      {me.loading && !user ? <SectionLoading label="بنجيب بياناتك" /> : null}
       <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={captain.name} size={56} online />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Text style={s.name}>{captain.name}</Text>
-              <BadgeCheck size={16} color={colors.success} />
+              {captain.verified ? <BadgeCheck size={16} color={colors.success} /> : null}
             </View>
             <Text style={s.role}>{captain.title}</Text>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>
-              <Pill label={`${captain.rating} ★`} tone="warn" />
-              <Pill label={`${captain.reviews} تقييم`} tone="neutral" />
+              {captain.rating ? <Pill label={`${captain.rating} ★`} tone="warn" /> : <Pill label="مفيش تقييم" tone="neutral" />}
+              {captain.reviews ? <Pill label={`${captain.reviews} تقييم`} tone="neutral" /> : null}
             </View>
           </View>
         </View>
@@ -70,7 +73,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
           {[
             { l: 'متدربين', v: `${captain.trainees}` },
             { l: 'سنين خبرة', v: `${captain.experience}` },
-            { l: 'أرباح الشهر', v: `${(captain.monthEarnings / 1000).toFixed(1)}k` },
+            { l: 'أرباح الشهر', v: captain.monthEarnings ? `${(captain.monthEarnings / 1000).toFixed(1)}k` : '0' },
           ].map((x) => (
             <View key={x.l} style={s.stat}>
               <Text style={s.statValue}>{x.v}</Text>

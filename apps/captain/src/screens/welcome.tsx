@@ -3,17 +3,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CheckCircle2 } from 'lucide-react-native';
 import { Btn, Card, Ring, Screen } from '../components/ui';
-import { captain } from '../data/mock';
+import { captains } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, size, space } from '../theme/tokens';
 
-export const WelcomeScreen: React.FC<any> = ({ navigation }) => (
+export const WelcomeScreen: React.FC<any> = ({ navigation }) => {
+  const me = useApiResource<{ user: { name: string } } | null>(() => captains.me() as any, null);
+  const firstName = (me.data?.user?.name || 'كابتن').split(' ')[0];
+
+  return (
   <Screen scroll bottomPad={40}>
     <LinearGradient colors={gradients.glow as any} style={s.glow} pointerEvents="none" />
     <View style={s.center}>
       <Ring size={92} stroke={6} value={1} color={colors.success}>
         <CheckCircle2 size={40} color={colors.success} />
       </Ring>
-      <Text style={s.title}>أهلاً بيك يا كابتن {captain.name.split(' ')[0]}</Text>
+      <Text style={s.title}>أهلاً بيك يا كابتن {firstName}</Text>
       <Text style={s.sub}>حسابك جاهز. دي أول 3 خطوات عشان تبدأ تستقبل متدربين النهاردة.</Text>
     </View>
 
@@ -37,7 +42,8 @@ export const WelcomeScreen: React.FC<any> = ({ navigation }) => (
       <Btn label="افتح لوحة التحكم" onPress={() => navigation?.replace?.('Tabs')} />
     </View>
   </Screen>
-);
+  );
+};
 
 const s = StyleSheet.create({
   glow: { position: 'absolute', top: -60, left: 0, right: 0, height: 260 },
