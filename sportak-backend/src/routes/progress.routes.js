@@ -44,12 +44,29 @@ router.get(
   })
 );
 
-/** POST /api/progress — the trainee logs a measurement. */
+/**
+ * POST /api/progress — logs a measurement.
+ * The trainee logs their own; a captain can log for a trainee they have an
+ * active (or finished) subscription with, because coaches measure in person.
+ * logged_by always records who actually wrote the entry.
+ */
 router.post(
   '/',
   requireAuth,
   asyncHandler(async (req, res) => {
     const body = req.body || {};
+
+    let traineeId = req.user.id;
+    if (body.traineeId) {
+      const requested = assertUuid(body.traineeId, 'معرّف المتدرب');
+      if (requested !== req.user.id) {
+        if (req.user.role !== 'captain') throw forbidden('مش مسموح تسجل قياس لمتدرب تاني');
+        if (!(await captainHasTrainee(req.user.id, requested))) {
+          throw forbidden('المتدرب ده مش من متدربينك');
+        }
+        traineeId = requested;
+      }
+    }
     const numeric = (field) => (body[field] === undefined || body[field] === null || body[field] === ''
       ? null
       : Number(body[field]));
@@ -72,9 +89,10 @@ router.post(
     if (Object.values(values).every((v) => v === null)) throw badRequest('سجل قياس واحد على الأقل');
 
     const { rows } = await query(
-      `INSERT INTO measurements (trainee_id, weight, height, body_fat, chest, waist, arms, thighs, notes, logged_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10, now())) RETURNING *`,
+      `INSERT INTO measurements (trainee_id, logged_by, weight, height, body_fat, chest, waist, arms, thighs, notes, logged_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, COALESCE($11, now())) RETURNING *`,
       [
+        traineeId,
         req.user.id,
         values.weight,
         values.height,
@@ -87,6 +105,13 @@ router.post(
         body.loggedAt ? new Date(body.loggedAt) : null,
       ]
     );
+
+    if (traineeId !== req.user.id) {
+      await query(
+        `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, 'قياس جديد', $2, 'progress')`,
+        [traineeId, 'كابتنك سجل لك قياس جديد، شوفه في متابعتك']
+      );
+    }
 
     res.status(201).json({ measurement: serialize.measurement(rows[0]) });
   })

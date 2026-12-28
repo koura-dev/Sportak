@@ -113,6 +113,7 @@ function measurement(row) {
   return {
     id: row.id,
     traineeId: row.trainee_id,
+    loggedBy: row.logged_by ?? row.trainee_id,
     weight: num(row.weight),
     height: num(row.height),
     bodyFat: num(row.body_fat),
