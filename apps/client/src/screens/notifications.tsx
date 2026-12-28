@@ -1,52 +1,107 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Bell, CalendarCheck, MessageCircle, Star } from 'lucide-react-native';
+import { ArrowRight, Bell, CalendarCheck, MessageCircle, Star, Wallet } from 'lucide-react-native';
 import { Card, Screen } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { misc } from '../data/store';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
-const items = [
-  { id: 'n1', title: 'تمرين النهاردة جاهز', body: 'يوم الصدر والكتف · 5 تمارين · 45 دقيقة', time: 'قبل 20 دقيقة', tone: 'primary', unread: true, icon: <CalendarCheck size={16} color={colors.primary} /> },
-  { id: 'n2', title: 'رسالة من أحمد سامي', body: 'قلل الوزن 10% في الضغط العالي وابعتلي فيديو', time: 'قبل ساعتين', tone: 'mint', unread: true, icon: <MessageCircle size={16} color={colors.mint} /> },
-  { id: 'n3', title: 'الكابتن عدّل خطة الأكل', body: 'زود البروتين 20 جرام في وجبة العشا', time: 'امبارح', tone: 'amber', unread: false, icon: <Star size={16} color={colors.amber} /> },
-  { id: 'n4', title: 'افتكر تسجل قياسك', body: 'آخر قياس كان من أسبوع', time: 'امبارح', tone: 'neutral', unread: false, icon: <Bell size={16} color={colors.muted} /> },
-];
+type Notification = { id: string; title: string; body: string; type: string; read: boolean; createdAt: string };
 
-export const NotificationsScreen: React.FC<any> = ({ navigation }) => (
-  <Screen>
-    <View style={s.top}>
-      <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
-      <Text style={s.title}>الإشعارات</Text>
-      <Text style={s.mark}>تحديد كمقروء</Text>
-    </View>
+const iconFor = (type: string) => {
+  const t = type.toLowerCase();
+  if (t.includes('message') || t.includes('chat')) return <MessageCircle size={16} color={colors.primary} />;
+  if (t.includes('session') || t.includes('workout') || t.includes('program')) return <CalendarCheck size={16} color={colors.mint} />;
+  if (t.includes('payment') || t.includes('subscription')) return <Wallet size={16} color={colors.amber} />;
+  if (t.includes('review')) return <Star size={16} color={colors.gold} />;
+  return <Bell size={16} color={colors.muted} />;
+};
 
-    <View style={{ gap: 10, marginTop: 16 }}>
-      {items.map((n) => (
-        <Card key={n.id} style={n.unread ? { borderWidth: 1, borderColor: colors.primarySoft } : undefined}>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={[s.icon, { backgroundColor: n.tone === 'primary' ? colors.primarySoft : n.tone === 'mint' ? colors.mintSoft : n.tone === 'amber' ? colors.amberSoft : colors.lineSoft }]}>{n.icon}</View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={s.nTitle}>{n.title}</Text>
-                {n.unread ? <View style={s.dot} /> : null}
+const bgFor = (type: string) => {
+  const t = type.toLowerCase();
+  if (t.includes('message') || t.includes('chat')) return colors.primarySoft;
+  if (t.includes('session') || t.includes('workout') || t.includes('program')) return colors.mintSoft;
+  if (t.includes('payment') || t.includes('subscription')) return colors.amberSoft;
+  return colors.bgTint;
+};
+
+export const NotificationsScreen: React.FC<any> = ({ navigation }) => {
+  const list = useApiResource<{ notifications: Notification[] }>(() => misc.notifications() as Promise<{ notifications: Notification[] }>, {
+    notifications: [],
+  });
+  const readAll = useApiAction(misc.readAllNotifications);
+  const readOne = useApiAction(misc.readNotification);
+
+  const rows = list.data.notifications || [];
+  const unread = rows.filter((n) => !n.read).length;
+
+  const markAll = async () => {
+    const ok = await readAll.run();
+    if (ok) list.refresh();
+  };
+
+  const openOne = async (n: Notification) => {
+    if (n.read) return;
+    const ok = await readOne.run(n.id);
+    if (ok) list.refresh();
+  };
+
+  return (
+    <Screen scroll>
+      <View style={s.top}>
+        <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
+          <ArrowRight size={20} color={colors.ink2} />
+        </Pressable>
+        <Text style={s.title}>الإشعارات</Text>
+        {unread > 0 ? (
+          <Pressable onPress={markAll} hitSlop={8}>
+            <Text style={s.mark}>تحديد كمقروء</Text>
+          </Pressable>
+        ) : (
+          <View style={{ width: 76 }} />
+        )}
+      </View>
+
+      {list.loading && !rows.length ? (
+        <SectionLoading label="بنجيب الإشعارات" />
+      ) : list.error && !rows.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : rows.length === 0 ? (
+        <View style={{ marginTop: 16 }}>
+          <EmptyState title="مفيش إشعارات" hint="هنبلغك هنا لما الكابتن يبعتلك حاجة أو اشتراكك يتفعل" />
+        </View>
+      ) : (
+        <View style={{ gap: 10, marginTop: 16 }}>
+          {rows.map((n) => (
+            <Card key={n.id} onPress={() => openOne(n)} style={!n.read ? { borderColor: colors.primarySoft } : undefined}>
+              <View style={{ flexDirection: 'row', gap: 11 }}>
+                <View style={[s.icon, { backgroundColor: bgFor(n.type) }]}>{iconFor(n.type)}</View>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={s.nTitle}>{n.title}</Text>
+                    {!n.read ? <View style={s.dot} /> : null}
+                  </View>
+                  <Text style={s.nBody}>{n.body}</Text>
+                  <Text style={s.nWhen}>{new Date(n.createdAt).toLocaleString('ar-EG')}</Text>
+                </View>
               </View>
-              <Text style={s.nBody}>{n.body}</Text>
-              <Text style={s.nTime}>{n.time}</Text>
-            </View>
-          </View>
-        </Card>
-      ))}
-    </View>
-  </Screen>
-);
+            </Card>
+          ))}
+        </View>
+      )}
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink },
-  mark: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.primary },
+  title: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  mark: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.primary },
   icon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  nTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right', flex: 1 },
-  nBody: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 4, lineHeight: 17 },
-  nTime: { fontFamily: fonts.body, fontSize: 9.5, color: colors.faint, textAlign: 'right', marginTop: 6 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
+  nTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right', flexShrink: 1 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+  nBody: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, textAlign: 'right', marginTop: 4, lineHeight: 20 },
+  nWhen: { fontFamily: fonts.body, fontSize: 9.5, color: colors.faint, textAlign: 'right', marginTop: 6 },
 });

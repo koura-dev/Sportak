@@ -374,6 +374,7 @@ export const reviews = {
 export const misc = {
   notifications: () => api.get<{ notifications: { id: string; title: string; body: string; type: string; read: boolean; createdAt: string }[] }>('/api/notifications'),
   readNotification: (id: string) => api.post<{ ok: boolean }>(`/api/notifications/${id}/read`),
+  readAllNotifications: () => api.post<{ ok: boolean }>('/api/notifications/read-all'),
   favorites: () => api.get<{ favorites: { id: string; captainId: string; name: string; title: string; rating: number }[] }>('/api/favorites'),
   addFavorite: (captainId: string) => api.post<{ ok: boolean }>('/api/favorites', { captainId }),
   removeFavorite: (captainId: string) => api.delete<{ ok: boolean }>(`/api/favorites/${captainId}`),
