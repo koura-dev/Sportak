@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { io: ioClient } = require('socket.io-client');
-const { start, stop, api, baseUrl } = require('./bootstrap');
+const { start, stop, api, baseUrl, demoPassword } = require('./bootstrap');
 
 let captainToken;
 let traineeToken;
@@ -16,14 +16,14 @@ test.before(async () => {
 
   const captain = await api('/api/auth/login', {
     method: 'POST',
-    body: { identifier: '01000000001', password: 'Sportak123!' },
+    body: { identifier: '01000000001', password: demoPassword },
   });
   captainToken = captain.body.tokens.accessToken;
   captainId = captain.body.user.id;
 
   const trainee = await api('/api/auth/login', {
     method: 'POST',
-    body: { identifier: '01000000002', password: 'Sportak123!' },
+    body: { identifier: '01000000002', password: demoPassword },
   });
   traineeToken = trainee.body.tokens.accessToken;
   traineeId = trainee.body.user.id;
