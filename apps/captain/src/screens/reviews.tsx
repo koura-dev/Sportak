@@ -23,7 +23,7 @@ export const ReviewsScreen: React.FC<any> = ({ navigation }) => (
       <View style={{ width: 40 }} />
     </View>
 
-    <Card style={{ marginTop: 16 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <View style={{ alignItems: 'center' }}>
           <Text style={s.big}>{captain.rating}</Text>

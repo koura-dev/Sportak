@@ -28,21 +28,21 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
         {thread.map((m) => (
           <View key={m.id} style={[s.bubbleWrap, { alignSelf: m.me ? 'flex-end' : 'flex-start' }]}>
             <View style={[s.bubble, m.me ? s.mine : s.theirs]}>
-              <Text style={[s.msg, m.me && { color: '#fff' }]}>{m.text}</Text>
+              <Text style={[s.msg, m.me && { color: '#FFE9DA' }]}>{m.text}</Text>
               <View style={s.meta}>
-                <Text style={[s.time, m.me && { color: 'rgba(255,255,255,0.75)' }]}>{m.time}</Text>
-                {m.me ? <CheckCheck size={12} color="rgba(255,255,255,0.8)" /> : null}
+                <Text style={[s.time, m.me && { color: 'rgba(255,255,255,0.92)' }]}>{m.time}</Text>
+                {m.me ? <CheckCheck size={14} color="rgba(255,255,255,0.95)" /> : null}
               </View>
             </View>
           </View>
         ))}
       </ScrollView>
 
-      <View style={s.quickRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.quickRow}>
         {['تمام يا كابتن', 'ابعتلي القياسات', 'التمرين النهاردة إيه؟'].map((q) => (
           <View key={q} style={s.quick}><Text style={s.quickText}>{q}</Text></View>
         ))}
-      </View>
+      </ScrollView>
 
       <View style={s.inputBar}>
         <View style={s.input}>
@@ -63,14 +63,14 @@ const s = StyleSheet.create({
   status: { fontFamily: fonts.body, fontSize: 10, color: colors.success, textAlign: 'right', marginTop: 1 },
   body: { padding: space.screenX, gap: 8, paddingBottom: 20 },
   dayChip: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, marginBottom: 8 },
-  dayText: { fontFamily: fonts.body, fontSize: 10, color: colors.textFaint },
+  dayText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textFaint },
   bubbleWrap: { maxWidth: '82%' },
   bubble: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
-  mine: { backgroundColor: colors.accent, borderBottomLeftRadius: 4 },
+  mine: { backgroundColor: 'rgba(249,115,22,0.07)', borderWidth: 1, borderColor: 'rgba(249,115,22,0.5)', borderBottomLeftRadius: 4 },
   theirs: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderBottomRightRadius: 4 },
   msg: { fontFamily: fonts.body, fontSize: 13.5, color: colors.text, textAlign: 'right', lineHeight: 21 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, justifyContent: 'flex-start' },
-  time: { fontFamily: fonts.body, fontSize: 9.5, color: colors.textFaint },
+  time: { fontFamily: fonts.body, fontSize: 11.5, color: colors.textDim },
   quickRow: { flexDirection: 'row', gap: 6, paddingHorizontal: space.screenX, paddingBottom: 8 },
   quick: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   quickText: { fontFamily: fonts.body, fontSize: 10, color: colors.textDim },

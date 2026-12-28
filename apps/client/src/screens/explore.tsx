@@ -17,7 +17,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.iconBtn}><SlidersHorizontal size={18} color={colors.ink2} /></Pressable>
       </View>
 
-      <Field placeholder="ابحث باسم الكابتن" icon={<Search size={18} color={colors.faint} />} style={{ marginTop: 16 }} />
+      <Field placeholder="ابحث باسم الكابتن" icon={<Search size={18} color={colors.faint} />} style={{}} />
 
       <View style={s.chips}>
         {sports.map((sp) => (
@@ -60,7 +60,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
                 ))}
               </View>
               <View style={{ alignItems: 'flex-start' }}>
-                <Text style={s.price}>{c.price} <Text style={s.priceCur}>ج.م</Text></Text>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><Text style={s.price}>{c.price}</Text><Text style={s.priceCur}>ج.م</Text></View>
                 <Text style={s.per}>للشهر</Text>
               </View>
             </View>

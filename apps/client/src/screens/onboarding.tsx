@@ -29,7 +29,7 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
         <LinearGradient colors={gradients.glow as any} style={s.glow} pointerEvents="none" />
         <Text style={s.step}>{slide.step} / 03</Text>
         <Text style={s.title}>{slide.title}</Text>
-        <View style={{ marginTop: 14 }}><Pill label={slide.kicker} tone="primary" icon={slide.icon} /></View>
+        <View style={{}}><Pill label={slide.kicker} tone="primary" icon={slide.icon} /></View>
         <Text style={s.body}>{slide.body}</Text>
 
         <View style={s.points}>

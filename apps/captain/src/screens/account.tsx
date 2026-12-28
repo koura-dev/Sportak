@@ -48,7 +48,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         </Pressable>
       </View>
 
-      <Card style={{ marginTop: 14 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={captain.name} size={56} online />
           <View style={{ flex: 1 }}>

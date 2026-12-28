@@ -56,7 +56,7 @@ export const EarningsScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </Card>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Text style={s.tipTitle}>عمولة سبورتاك 10%</Text>

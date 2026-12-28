@@ -24,9 +24,9 @@ export const Screen: React.FC<{
   bg?: string;
   bottomPad?: number;
   style?: ViewStyle;
-}> = ({ children, scroll, padded = true, bg = colors.bg, bottomPad = 118, style }) => {
+}> = ({ children, scroll, padded = true, bg = colors.bg, bottomPad = 110, style }) => {
   const inner = (
-    <View style={[padded && { paddingHorizontal: space.screenX }, style]}>{children}</View>
+    <View style={[padded && { paddingHorizontal: space.screenX }, { gap: space.x3 }, style]}>{children}</View>
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top', 'left', 'right']}>
@@ -280,8 +280,8 @@ export const StatTile: React.FC<{
   style?: any;
 }> = ({ label, value, hint, hintTone = colors.success, icon, style }) => (
   <View style={[s.statTile, style]}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Text style={t.statLabel}>{label}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 }}>
+      <Text style={[t.statLabel, { flex: 1 }]} numberOfLines={2}>{label}</Text>
       {icon}
     </View>
     <Text style={t.statValue}>{value}</Text>
@@ -400,7 +400,7 @@ export const t = StyleSheet.create({
   label: { fontFamily: fonts.medium, fontSize: size.small, color: colors.textDim, textAlign: 'right' },
   body: { fontFamily: fonts.body, fontSize: size.body, color: colors.text, textAlign: 'right', lineHeight: 21 },
   dim: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim, textAlign: 'right', lineHeight: 18 },
-  link: { fontFamily: fonts.medium, fontSize: size.small, color: colors.accent, textAlign: 'left' },
+  link: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'left' },
   pill: { fontFamily: fonts.medium, fontSize: size.tiny, letterSpacing: 0.2 },
   btn: { fontFamily: fonts.bold, fontSize: 15 },
   statLabel: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
@@ -422,7 +422,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.x6,
+    marginTop: space.x2,
     marginBottom: space.x3,
   },
   sectionRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -470,6 +470,8 @@ const s = StyleSheet.create({
     borderColor: colors.line,
     padding: space.x3,
     gap: 2,
+    minHeight: 104,
+    justifyContent: 'space-between',
   },
   input: {
     flexDirection: 'row',

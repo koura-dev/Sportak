@@ -20,7 +20,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
         <View style={{ width: 42 }} />
       </View>
 
-      <Card style={{ marginTop: 16 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar name={coach.name} size={44} />
           <View style={{ flex: 1 }}>
@@ -61,7 +61,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
         <Text style={s.noteText}>بعد التحويل هترفع صورة الإيصال، والكابتن يأكد الاشتراك خلال ساعة.</Text>
       </View>
 
-      <View style={{ marginTop: 18 }}>
+      <View style={{}}>
         <Btn label={`كمّل الدفع · ${total} ج.م`} onPress={() => navigation?.navigate?.('Payment', { planId: plan.id, method })} />
       </View>
     </Screen>

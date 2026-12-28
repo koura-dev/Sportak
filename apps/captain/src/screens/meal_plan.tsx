@@ -46,7 +46,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </View>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <Text style={s.noteTitle}>ملاحظات للكابتن</Text>
       <Text style={s.noteText}>
         المتدرب بيفطر برة البيت 3 أيام في الأسبوع — الخطة فيها بدائل جاهزة للساندوتشات.

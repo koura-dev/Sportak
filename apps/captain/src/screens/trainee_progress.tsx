@@ -26,7 +26,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
         </Pressable>
       </View>
 
-      <Card style={{ marginTop: 16 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
             <Text style={s.label}>الوزن الحالي</Text>
@@ -44,7 +44,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.ringLabel}>التزام</Text>
           </Ring>
         </View>
-        <View style={{ marginTop: 16 }}>
+        <View style={{}}>
           <Bars data={weightSeries} tone={colors.success} height={60} />
         </View>
       </Card>
@@ -76,7 +76,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
         ))}
       </Card>
 
-      <View style={{ marginTop: 16, flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         <Btn label="ابعت تقرير للمتدرب" variant="soft" style={{ flex: 1 }} />
         <Btn label="عدّل البرنامج" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('ProgramBuilder', { traineeId: tr.id })} />
       </View>

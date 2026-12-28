@@ -22,7 +22,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
         </Pressable>
       </View>
 
-      <View style={{ marginTop: 16 }}>
+      <View style={{}}>
         <Field placeholder="ابحث في المحادثات" icon={<Search size={18} color={colors.textFaint} />} />
       </View>
 

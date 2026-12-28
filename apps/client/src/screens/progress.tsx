@@ -20,7 +20,7 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => (
       <Pressable style={s.back} onPress={() => navigation?.navigate?.('LogMeasurement')}><Plus size={18} color={colors.primary} /></Pressable>
     </View>
 
-    <Card style={{ marginTop: 16 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View>
           <Text style={s.label}>الوزن الحالي</Text>
@@ -35,7 +35,7 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => (
           <Text style={s.ringLabel}>من هدفك</Text>
         </Ring>
       </View>
-      <View style={{ marginTop: 14 }}><Spark data={weightSeries} color={colors.primary} height={72} /></View>
+      <View style={{}}><Spark data={weightSeries} color={colors.primary} height={72} /></View>
     </Card>
 
     <Section title="التزامك هذا الأسبوع" />
@@ -71,7 +71,7 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </Card>
 
-    <View style={{ marginTop: 16 }}>
+    <View style={{}}>
       <Btn label="أضف قياس جديد" variant="soft" onPress={() => navigation?.navigate?.('LogMeasurement')} icon={<Plus size={17} color={colors.primary} />} />
     </View>
   </Screen>

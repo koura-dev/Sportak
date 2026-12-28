@@ -15,7 +15,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => (
       <View style={{ width: 40 }} />
     </View>
 
-    <View style={{ marginTop: 16 }}>
+    <View style={{}}>
       <Field placeholder="ابحث في القوالب" icon={<Search size={18} color={colors.textFaint} />} />
     </View>
 

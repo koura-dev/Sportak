@@ -46,7 +46,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
         <View style={s.weekRow}>
           {weekDone.map((d, i) => (
             <View key={i} style={[s.weekDot, d === 1 && { backgroundColor: '#fff' }]}>
-              {d === 1 ? <Text style={s.weekDotText}>✓</Text> : null}
+              {d === 1 ? <Text style={s.weekDotText}>✓</Text> : <View style={s.weekDotEmpty} />}
             </View>
           ))}
           <View style={{ flex: 1 }} />
@@ -83,7 +83,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
           </View>
           <ChevronLeft size={18} color={colors.faint} />
         </View>
-        <View style={{ marginTop: 14 }}>
+        <View style={{}}>
           <Progress value={todayWorkout.done / todayWorkout.total} />
         </View>
       </Card>
@@ -137,8 +137,9 @@ const s = StyleSheet.create({
   heroTitle: { fontFamily: fonts.display, fontSize: 24, color: '#fff', textAlign: 'right', marginTop: 10 },
   heroSub: { fontFamily: fonts.body, fontSize: size.small, color: 'rgba(255,255,255,0.82)', textAlign: 'right', marginTop: 6 },
   weekRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
-  weekDot: { width: 26, height: 26, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
-  weekDotText: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
+  weekDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  weekDotText: { fontFamily: fonts.bold, fontSize: 13, color: colors.primary },
+  weekDotEmpty: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 26, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.18)' },
   streakText: { fontFamily: fonts.medium, fontSize: 10, color: '#fff' },
   quickRow: { flexDirection: 'row', gap: 10, marginTop: 14 },

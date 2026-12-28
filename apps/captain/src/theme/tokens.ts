@@ -59,7 +59,7 @@ export const size = {
 
 export const radius = { xs: 10, sm: 12, md: 16, lg: 20, xl: 26, pill: 999 };
 
-export const space = { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x7: 32, screenX: 18, navH: 74 };
+export const space = { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x7: 32, screenX: 20, navH: 74 };
 
 export const cardShadow = Platform.select({
   ios: {

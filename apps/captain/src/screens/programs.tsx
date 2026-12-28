@@ -73,7 +73,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => (
       </View>
     </Card>
 
-    <View style={{ marginTop: 18 }}>
+    <View style={{}}>
       <Btn label="أضف تمرين للمكتبة" variant="soft" onPress={() => navigation?.navigate?.('AddExercise')} />
     </View>
   </Screen>

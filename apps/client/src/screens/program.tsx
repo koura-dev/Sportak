@@ -22,7 +22,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => (
       <View style={{ width: 42 }} />
     </View>
 
-    <Card style={{ marginTop: 16 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Avatar name="أحمد سامي" size={42} />
         <View style={{ flex: 1 }}>
@@ -31,7 +31,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => (
         </View>
         <Pill label="الأسبوع 3" tone="primary" />
       </View>
-      <View style={{ marginTop: 14 }}>
+      <View style={{}}>
         <Progress value={3 / 12} />
         <Text style={s.hint}>3 من 12 أسبوع · بيخلص بعد 46 يوم</Text>
       </View>

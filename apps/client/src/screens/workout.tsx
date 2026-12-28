@@ -23,7 +23,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
         <View style={s.heroChip}><Clock size={13} color="#fff" /><Text style={s.heroChipText}>{todayWorkout.minutes} دقيقة</Text></View>
         <View style={s.heroChip}><Dumbbell size={13} color="#fff" /><Text style={s.heroChipText}>{todayWorkout.total} تمارين</Text></View>
       </View>
-      <View style={{ marginTop: 16 }}>
+      <View style={{}}>
         <Progress value={todayWorkout.done / todayWorkout.total} tone="#fff" track="rgba(255,255,255,0.28)" height={8} />
         <Text style={s.heroProgress}>{todayWorkout.done} من {todayWorkout.total} خلصتهم</Text>
       </View>
@@ -48,7 +48,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </View>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={s.timerIcon}><Timer size={18} color={colors.amber} /></View>
         <View style={{ flex: 1 }}>
@@ -59,7 +59,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
       </View>
     </Card>
 
-    <View style={{ marginTop: 16 }}>
+    <View style={{}}>
       <Btn label="افتح مؤقت التمرين" variant="soft" onPress={() => {}} />
     </View>
   </Screen>

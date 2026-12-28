@@ -15,7 +15,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.sportak.captain"
+      "bundleIdentifier": "com.sportak.captain",
+      "infoPlist": {
+        "ExpoLocalization_forcesRTL": true,
+        "CFBundleLocalizations": [
+          "ar"
+        ]
+      }
     },
     "android": {
       "package": "com.sportak.captain",
@@ -36,9 +42,19 @@
         {
           "supportsRTL": true,
           "forcesRTL": true,
-          "supportedLocales": ["ar"]
+          "supportedLocales": [
+            "ar"
+          ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true,
+      "eas": {
+        "projectId": "599d06e7-00bc-4074-bc77-d1545851ab30"
+      }
+    },
+    "owner": "qoura.x"
   }
 }

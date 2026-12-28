@@ -15,7 +15,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => (
       <Pressable style={s.iconBtn}><PenSquare size={18} color={colors.primary} /></Pressable>
     </View>
 
-    <Field placeholder="ابحث في المحادثات" icon={<Search size={18} color={colors.faint} />} style={{ marginTop: 16 }} />
+    <Field placeholder="ابحث في المحادثات" icon={<Search size={18} color={colors.faint} />} style={{}} />
 
     <View style={{ gap: 10, marginTop: 16 }}>
       {chats.map((c) => (
