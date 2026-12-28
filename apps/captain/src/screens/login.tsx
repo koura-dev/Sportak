@@ -21,8 +21,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     if (busy) return;
     setError(null);
     if (!isApiConfigured) {
-      // A build with no server configured still opens the demo.
-      navigation?.navigate?.('Otp');
+      setError('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول');
       return;
     }
     if (!phone.trim() || !password) {

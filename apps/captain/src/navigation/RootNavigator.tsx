@@ -17,7 +17,6 @@ import {
   MealPlanScreen,
   NotificationsScreen,
   OnboardingScreen,
-  OtpScreen,
   PlansScreen,
   ProgramBuilderScreen,
   ProgramsScreen,
@@ -71,7 +70,6 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Splash" component={SplashScreen} initialParams={SHOT_PARAMS.Splash} />
     <Stack.Screen name="Onboarding" component={OnboardingScreen} initialParams={SHOT_PARAMS.Onboarding} />
     <Stack.Screen name="Login" component={LoginScreen} />
-    <Stack.Screen name="Otp" component={OtpScreen} />
     <Stack.Screen name="SignupBasic" component={SignupBasicScreen} />
     <Stack.Screen name="SignupProfile" component={SignupProfileScreen} />
     <Stack.Screen name="Verification" component={VerificationScreen} />

@@ -8,7 +8,6 @@ export { ChatThreadScreen } from './chat_thread';
 export { AccountScreen } from './account';
 export { OnboardingScreen } from './onboarding';
 export { LoginScreen } from './login';
-export { OtpScreen } from './otp';
 export { SignupScreen } from './signup';
 export { CheckoutScreen } from './checkout';
 export { PaymentScreen } from './payment';

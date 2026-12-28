@@ -1,71 +1,87 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, CheckCircle2, FileText, IdCard, ImagePlus, Upload } from 'lucide-react-native';
-import { Btn, Pill, Screen } from '../components/ui';
+import { ArrowRight, BadgeCheck, Mail, ShieldCheck } from 'lucide-react-native';
+import { Btn, Card, Screen } from '../components/ui';
+import { captains } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 
-const docs = [
-  { id: 'd1', title: 'بطاقة الرقم القومي', hint: 'وش وضهر — واضحة', done: true, icon: <IdCard size={18} color={colors.success} /> },
-  { id: 'd2', title: 'شهادة التدريب', hint: 'ISSA / أي شهادة معتمدة', done: true, icon: <FileText size={18} color={colors.success} /> },
-  { id: 'd3', title: 'صور نتايج قبل وبعد', hint: 'اختياري — بترفع ثقة المتدرب', done: false, icon: <ImagePlus size={18} color={colors.textFaint} /> },
-];
+/**
+ * Post-signup step. Nothing here is uploaded from the app: the backend has no
+ * document upload, and verification is done by the team after review, so the
+ * screen explains that instead of showing invented upload progress.
+ */
+export const VerificationScreen: React.FC<any> = ({ navigation }) => {
+  const me = useApiResource<{ user: { name: string; email: string | null; verified: boolean; emailVerified: boolean } } | null>(
+    () => captains.me() as any,
+    null
+  );
 
-export const VerificationScreen: React.FC<any> = ({ navigation }) => (
-  <Screen scroll bottomPad={40}>
-    <View style={s.top}>
-      <Pressable onPress={() => navigation?.goBack?.()} style={s.back}>
-        <ArrowRight size={20} color={colors.textDim} />
-      </Pressable>
-      <Text style={s.step}>3 / 3</Text>
-    </View>
+  const user = me.data?.user;
 
-    <Text style={s.title}>توثيق حسابك</Text>
-    <Text style={s.sub}>
-      التوثيق بيخلي علامة «موثّق» تظهر جنب اسمك، وبيزوّد قبول المتدربين ليك.
-    </Text>
+  return (
+    <Screen scroll bottomPad={40}>
+      <View style={s.top}>
+        <Pressable onPress={() => navigation?.goBack?.()} style={s.back}>
+          <ArrowRight size={20} color={colors.textDim} />
+        </Pressable>
+        <Text style={s.step}>3 / 3</Text>
+      </View>
 
-    <View style={{ marginTop: 22, gap: 12 }}>
-      {docs.map((d) => (
-        <View key={d.id} style={[s.doc, d.done && { borderColor: 'rgba(34,211,154,0.28)' }]}>
-          <View style={s.docIcon}>{d.icon}</View>
-          <View style={{ flex: 1 }}>
-            <Text style={s.docTitle}>{d.title}</Text>
-            <Text style={s.docHint}>{d.hint}</Text>
-          </View>
-          {d.done ? <Pill label="تم الرفع" tone="success" icon={<CheckCircle2 size={12} color={colors.success} />} /> : (
-            <View style={s.upload}>
-              <Upload size={14} color={colors.accent} />
-              <Text style={s.uploadText}>ارفع</Text>
+      <Text style={s.title}>توثيق حسابك</Text>
+      <Text style={s.sub}>التوثيق بيخلي علامة «موثّق» تظهر جنب اسمك للمتدربين. بيتم من فريق سبورتك بعد مراجعة بياناتك.</Text>
+
+      <View style={{ marginTop: 22, gap: 12 }}>
+        <Card>
+          <View style={s.row}>
+            <View style={s.icon}><Mail size={18} color={colors.info} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.rowTitle}>تأكيد الإيميل</Text>
+              <Text style={s.rowHint}>
+                {user ? (user.emailVerified ? `متأكد: ${user.email ?? ''}` : user.email ? `لسه متأكدش: ${user.email}` : 'مفيش إيميل مسجل') : 'بنجيب بياناتك'}
+              </Text>
             </View>
-          )}
-        </View>
-      ))}
-    </View>
+            {user?.emailVerified ? <BadgeCheck size={18} color={colors.success} /> : null}
+          </View>
+        </Card>
 
-    <View style={s.note}>
-      <Text style={s.noteText}>
-        المراجعة بتاخد من 24 لـ 48 ساعة. تقدر تشتغل على حسابك عادي، والمتدربين بيشوفوا إن حسابك «قيد التوثيق».
-      </Text>
-    </View>
+        <Card>
+          <View style={s.row}>
+            <View style={[s.icon, { backgroundColor: colors.warnSoft }]}><ShieldCheck size={18} color={colors.warn} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.rowTitle}>توثيق الكابتن</Text>
+              <Text style={s.rowHint}>
+                {user?.verified ? 'حسابك موثّق' : 'بيتم بمراجعة بياناتك وشهاداتك من فريق سبورتك — رفع الشهادات من التطبيق لسه مش متاح'}
+              </Text>
+            </View>
+            {user?.verified ? <BadgeCheck size={18} color={colors.success} /> : null}
+          </View>
+        </Card>
+      </View>
 
-    <View style={{ marginTop: 24 }}>
-      <Btn label="ابعت للتوثيق" onPress={() => navigation?.replace?.('Welcome')} />
-    </View>
-  </Screen>
-);
+      <View style={s.note}>
+        <Text style={s.noteText}>
+          عشان التوثيق يمشي أسرع، كمّل بروفايلك (نبذة، تخصصات، باقات) — الكابتن اللي بروفايله كامل بيتوثق أسرع.
+        </Text>
+      </View>
+
+      <View style={{ marginTop: 26 }}>
+        <Btn label="ابدأ استخدام سبورتك" full onPress={() => navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] })} />
+      </View>
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  step: { fontFamily: fonts.kufi, fontSize: size.small, color: colors.textFaint, letterSpacing: 1 },
-  title: { fontFamily: fonts.display, fontSize: 25, color: colors.text, textAlign: 'right', marginTop: 22 },
-  sub: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim, textAlign: 'right', marginTop: 8, lineHeight: 20 },
-  doc: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: space.x3 },
-  docIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surfaceUp, alignItems: 'center', justifyContent: 'center' },
-  docTitle: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
-  docHint: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
-  upload: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 30, borderRadius: 9, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine },
-  uploadText: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.accent },
-  note: { marginTop: 18, padding: 12, borderRadius: radius.md, backgroundColor: colors.surfaceDown, borderWidth: 1, borderColor: colors.lineSoft },
-  noteText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', lineHeight: 18 },
+  step: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.textDim },
+  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.text, textAlign: 'right', marginTop: 22 },
+  sub: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim, textAlign: 'right', marginTop: 8, lineHeight: 22 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.infoSoft, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
+  rowHint: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 3, lineHeight: 19 },
+  note: { marginTop: 18, padding: 14, borderRadius: radius.md, backgroundColor: colors.surfaceUp },
+  noteText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', lineHeight: 20 },
 });

@@ -21,7 +21,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     if (busy) return;
     setError(null);
     if (!isApiConfigured) {
-      navigation?.navigate?.('Otp');
+      setError('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول');
       return;
     }
     if (!phone.trim() || !password) {

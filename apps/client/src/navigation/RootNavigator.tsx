@@ -5,7 +5,7 @@ import { TabBar } from './TabBar';
 import { colors } from '../theme/tokens';
 import {
   AccountScreen, CaptainProfileScreen, ChatListScreen, ChatThreadScreen, CheckoutScreen, ExploreScreen, HomeScreen,
-  LogMeasurementScreen, LoginScreen, MealPlanScreen, NotificationsScreen, OnboardingScreen, OtpScreen, PaymentPendingScreen,
+  LogMeasurementScreen, LoginScreen, MealPlanScreen, NotificationsScreen, OnboardingScreen, PaymentPendingScreen,
   PaymentScreen, ProgramScreen, ProgressScreen, RateCoachScreen, SettingsScreen, SignupScreen, SubscriptionDoneScreen,
   SubscriptionsScreen, WorkoutScreen,
   AboutScreen,
@@ -35,7 +35,6 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Workout" component={WorkoutScreen} />
     <Stack.Screen name="Onboarding" component={OnboardingScreen} initialParams={{ index: 0 }} />
     <Stack.Screen name="Login" component={LoginScreen} />
-    <Stack.Screen name="Otp" component={OtpScreen} />
     <Stack.Screen name="Signup" component={SignupScreen} />
     <Stack.Screen name="ChatThread" component={ChatThreadScreen} initialParams={{ chatId: 'c1' }} />
     <Stack.Screen name="Checkout" component={CheckoutScreen} initialParams={{ planId: 'p1' }} />

@@ -1,7 +1,6 @@
 export { SplashScreen } from './splash';
 export { OnboardingScreen } from './onboarding';
 export { LoginScreen } from './login';
-export { OtpScreen } from './otp';
 export { SignupBasicScreen } from './signup_basic';
 export { SignupProfileScreen } from './signup_profile';
 export { VerificationScreen } from './verification';
