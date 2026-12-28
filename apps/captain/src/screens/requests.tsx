@@ -1,12 +1,64 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, CheckCircle2, Receipt, XCircle } from 'lucide-react-native';
 import { Avatar, Btn, Card, Chip, Pill, Screen } from '../components/ui';
-import { requests } from '../data/mock';
+import { requests as demoRequests } from '../data/mock';
+import { subscriptions, type Subscription } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 
+const METHOD_LABEL: Record<string, string> = {
+  vodafone_cash: 'فودافون كاش',
+  orange_cash: 'أورنج كاش',
+  etisalat_cash: 'اتصالات كاش',
+  instapay: 'إنستاباي',
+};
+
+const TABS = [
+  { key: 'pending', label: 'جديدة' },
+  { key: 'active', label: 'مقبولة' },
+  { key: 'rejected', label: 'مرفوضة' },
+];
+
+const demo: Subscription[] = (demoRequests as any[]).map((r, i) => ({
+  id: r.id ?? `demo-${i}`,
+  traineeId: r.traineeId ?? `t${i}`,
+  captainId: '',
+  planId: '',
+  status: 'pending',
+  price: r.price ?? 0,
+  period: 'monthly',
+  startDate: null,
+  endDate: null,
+  paymentMethod: 'vodafone_cash',
+  receiptUrl: null,
+  note: r.note ?? '',
+  createdAt: new Date().toISOString(),
+  traineeName: r.name ?? r.traineeName ?? 'متدرب',
+  planName: r.plan ?? '',
+}));
+
 export const RequestsScreen: React.FC<any> = ({ navigation }) => {
-  const [tab, setTab] = useState('جديدة');
+  const [tab, setTab] = useState('pending');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const { data, live, refresh } = useApiResource(() => subscriptions.list(tab), { subscriptions: demo }, [tab]);
+
+  const list = data.subscriptions ?? [];
+
+  const act = async (id: string, action: 'approve' | 'reject') => {
+    if (busyId) return;
+    setBusyId(id);
+    try {
+      if (action === 'approve') await subscriptions.approve(id);
+      else await subscriptions.reject(id);
+      await refresh();
+    } catch {
+      /* the list keeps the previous state; the captain can retry */
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <Screen scroll>
       <View style={s.top}>
@@ -18,63 +70,79 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       <View style={s.chips}>
-        {['جديدة', 'مقبولة', 'مرفوضة'].map((x) => (
-          <Chip key={x} label={x} active={tab === x} onPress={() => setTab(x)} />
+        {TABS.map((t) => (
+          <Chip key={t.key} label={t.label} active={tab === t.key} onPress={() => setTab(t.key)} />
         ))}
       </View>
 
+      {!live ? <Text style={s.demoNote}>نسخة تجريبية — مفيش طلبات من السيرفر</Text> : null}
+
       <View style={{ gap: 12, marginTop: 16 }}>
-        {tab !== 'جديدة' ? (
+        {list.length === 0 ? (
           <Card style={{ alignItems: 'center', paddingVertical: 30 }}>
             <Text style={s.empty}>مفيش طلبات في القسم ده</Text>
           </Card>
-        ) : (
-          requests.map((r) => (
-            <Card key={r.id}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-                <Avatar name={r.name} size={42} />
-                <View style={{ flex: 1 }}>
-                  <Text style={s.name}>{r.name}</Text>
-                  <Text style={s.plan}>{r.plan}</Text>
-                </View>
-                <Text style={s.when}>{r.when}</Text>
-              </View>
+        ) : null}
 
-              <Text style={s.note}>{r.note}</Text>
-
-              <View style={s.metaRow}>
-                <View style={s.receipt}>
-                  <Receipt size={15} color={colors.info} />
-                  <Text style={s.receiptText}>إيصال {r.method}</Text>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><Text style={s.price}>{r.price.toLocaleString('en-US')}</Text><Text style={s.priceCur}>ج.م</Text></View>
+        {list.map((item) => (
+          <Card key={item.id} style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Avatar name={item.traineeName ?? 'متدرب'} size={40} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.name}>{item.traineeName ?? 'متدرب'}</Text>
+                <Text style={s.meta}>{item.planName ?? 'باقة'} · {item.price} ج.م</Text>
               </View>
+              <Pill label={METHOD_LABEL[item.paymentMethod] ?? item.paymentMethod} tone="primary" />
+            </View>
 
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-                <Btn label="قبول الاشتراك" small style={{ flex: 1 }} icon={<CheckCircle2 size={15} color="#fff" />} />
-                <Btn label="رفض" small variant="danger" style={{ width: 92 }} icon={<XCircle size={15} color={colors.danger} />} />
+            {item.note ? (
+              <View style={s.proofRow}>
+                <Receipt size={15} color={colors.textDim} />
+                <Text style={s.proofText} numberOfLines={2}>{item.note}</Text>
               </View>
-            </Card>
-          ))
-        )}
+            ) : null}
+
+            {item.receiptUrl ? (
+              <Image source={{ uri: item.receiptUrl }} style={s.receipt} resizeMode="cover" />
+            ) : null}
+
+            {tab === 'pending' ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Btn
+                  label={busyId === item.id ? '…' : 'تأكيد الدفع'}
+                  icon={<CheckCircle2 size={16} color="#fff" />}
+                  onPress={() => act(item.id, 'approve')}
+                  full
+                />
+                <Btn
+                  label="رفض"
+                  variant="ghost"
+                  icon={<XCircle size={16} color={colors.textDim} />}
+                  onPress={() => act(item.id, 'reject')}
+                  full
+                />
+              </View>
+            ) : (
+              <Text style={s.status}>{item.status === 'active' ? 'مقبول ومفعّل' : 'مرفوض'}</Text>
+            )}
+          </Card>
+        ))}
       </View>
     </Screen>
   );
 };
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   back: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.text },
-  chips: { flexDirection: 'row', gap: 8, marginTop: 16 },
-  name: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
-  plan: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
-  when: { fontFamily: fonts.body, fontSize: 10, color: colors.textFaint },
-  note: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim, textAlign: 'right', marginTop: 12, lineHeight: 20, backgroundColor: colors.surfaceDown, borderRadius: radius.sm, padding: 10 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  receipt: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, height: 28, borderRadius: 9, backgroundColor: colors.infoSoft },
-  receiptText: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.info },
-  priceCur: { fontFamily: fonts.medium, fontSize: 10, color: colors.dim },
-  price: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
+  title: { fontFamily: fonts.display, fontSize: 22, color: colors.text, textAlign: 'right' },
+  chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  demoNote: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint, textAlign: 'right', marginTop: 10 },
   empty: { fontFamily: fonts.body, fontSize: size.small, color: colors.textFaint },
+  name: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
+  meta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
+  proofRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surfaceDown, borderRadius: radius.md, padding: 10 },
+  proofText: { flex: 1, fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
+  receipt: { width: '100%', height: 150, borderRadius: radius.md, backgroundColor: colors.surfaceDown },
+  status: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
 });

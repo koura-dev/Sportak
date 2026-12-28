@@ -32,6 +32,7 @@ import {
   TraineeProgressScreen,
   TraineesScreen,
   VerificationScreen,
+  PaymentMethodsScreen,
   WelcomeScreen,
 } from '../screens';
 
@@ -87,6 +88,7 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="AddPlan" component={AddPlanScreen} />
     <Stack.Screen name="Reviews" component={ReviewsScreen} />
     <Stack.Screen name="Notifications" component={NotificationsScreen} />
+    <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
     <Stack.Screen name="Settings" component={SettingsScreen} />
     <Stack.Screen name="EditProfile" component={EditProfileScreen} />
     <Stack.Screen name="Certificates" component={CertificatesScreen} />

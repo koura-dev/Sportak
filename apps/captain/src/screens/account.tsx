@@ -33,7 +33,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
       items: [
         { id: 'i5', label: 'تعديل البروفايل', icon: <User size={18} color={colors.textDim} />, go: 'EditProfile' },
         { id: 'i6', label: 'الإعدادات والإشعارات', icon: <SettingsIcon size={18} color={colors.textDim} />, go: 'Settings' },
-        { id: 'i7', label: 'طرق استلام الأرباح', icon: <CreditCard size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i7', label: 'طرق استلام الأرباح', icon: <CreditCard size={18} color={colors.textDim} />, go: 'PaymentMethods' },
         { id: 'i8', label: 'المساعدة', icon: <HelpCircle size={18} color={colors.textDim} />, go: 'Settings' },
       ],
     },

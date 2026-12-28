@@ -27,3 +27,4 @@ export { SettingsScreen } from './settings';
 export { EditProfileScreen } from './edit_profile';
 export { CertificatesScreen } from './certificates';
 export { MealPlanScreen } from './meal_plan';
+export { PaymentMethodsScreen } from './payment_methods';
