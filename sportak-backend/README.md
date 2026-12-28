@@ -160,8 +160,13 @@ traffic: no backups, sleeping instances and no SLA.
   until the app is published.
 - Web client id (the backend audience, and the `webClientId` the apps pass to Google):
   `403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com`
-- Android clients are created per package name with the SHA-1 of the EAS keystore; they are
-  only needed for the app side, not for the backend.
+- Android clients, created against the SHA-1 of the EAS keystore that signs the APKs:
+  - `com.sportak.captain` — SHA-1 `43:85:33:90:9F:F3:18:BB:46:E1:BA:B8:BA:8A:4B:AC:48:66:50:C1`
+    → `403919180497-n4hn045msepk8n026757c6634hk944jk.apps.googleusercontent.com`
+  - `com.sportak.client` — SHA-1 `C0:C4:3E:9F:68:80:DD:44:46:88:8A:1D:D4:03:77:6F:11:41:7C:53`
+    → `403919180497-v0sdqnj7nfmv07j1748kmdjf4jnoaejg.apps.googleusercontent.com`
+- The consent screen is published (In production), so any Google account can sign in; no
+  test-user list and no verification review, because only email, profile and openid are used.
 
 The client secret is not used: the backend verifies ID tokens, it never exchanges a code.
 

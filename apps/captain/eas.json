@@ -1,7 +1,27 @@
 {
-  "cli": { "version": ">= 12.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 12.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
-    "preview": { "android": { "buildType": "apk" }, "distribution": "internal" },
-    "production": { "android": { "buildType": "apk" } }
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com",
+        "EXPO_PUBLIC_API_URL": ""
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com",
+        "EXPO_PUBLIC_API_URL": ""
+      }
+    }
   }
 }
