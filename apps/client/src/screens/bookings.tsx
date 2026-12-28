@@ -81,7 +81,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                   <Pill label={p.label} tone={p.tone} />
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-                  <Btn label={t('كلّم الكابتن')} small variant="ghost" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Chat')} />
+                  <Btn label={t('كلّم الكابتن')} small variant="ghost" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Tabs', { screen: 'Chat' })} />
                   <Btn label={t('إلغاء الحصة')} small variant="ghost" style={{ flex: 1 }} onPress={() => doCancel(b.id)} />
                 </View>
               </Card>
