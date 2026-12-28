@@ -44,13 +44,11 @@ connection string — including `?sslmode=require` — in `DATABASE_URL`.
 
 ### Demo accounts (from the seed)
 
-| role    | phone       | email               | password     |
-|---------|-------------|---------------------|--------------|
-| captain | 01000000001 | ahmed@sportak.app   | `Sportak123!` |
-| trainee | 01000000002 | mahmoud@sportak.app | `Sportak123!` |
+The seed creates a demo captain and a demo trainee. Their sign-in details are not published here:
+the seed reads `SEED_PASSWORD` from your environment, and the accounts on any hosted environment
+have their own passwords. Set `SEED_PASSWORD` before seeding anything that is not throwaway.
 
-Login accepts either the phone number or the email. Change `SEED_PASSWORD` before seeding
-anything that is not throwaway.
+Login accepts either the phone number or the email.
 
 ## Tests
 
