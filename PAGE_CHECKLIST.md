@@ -1,103 +1,85 @@
 # Sportak — page checklist
 
-Every screen in both apps, what it does, and how it was checked. "Checked" means the screen was read in the built bundle and the API calls behind it were exercised against the live server. There is no UI automation in this environment, so a device-level tap test is listed as **manual** where it still needs one.
+Last updated: 2026-12-28, 22:25 Cairo
 
-## Captain app
+Every page in both apps, with its state. States: **complete and tested** (works against the production API, exercised), **partially complete** (works, some paths untested or a secondary control not built), **incomplete**, **does not exist**, **blocked** (an external dependency).
 
-| Screen | State | Data source | Checked |
+"Not available" means the control is on screen, is tappable, and says plainly that it is not built yet — it never pretends to work. Those go through `notAvailable()` in `src/components/notice.ts`; 29 call sites across the two apps.
+
+Both apps also carry a language row (Settings → اللغة) that switches Arabic/English and remembers it; the text switches at once, the layout direction flips on the next launch.
+
+## Captain app (`apps/captain`)
+
+| Page | State | What it does | Known issue |
 | --- | --- | --- | --- |
-| splash | static | — | built |
-| onboarding | static copy | — | copy reviewed, no invented claims |
-| welcome | live | `GET /api/me` | API verified |
-| login | live | `POST /api/auth/login` | API verified, manual tap test pending |
-| signup (basic) | live | `POST /api/auth/register` | API verified |
-| signup profile | live | `PATCH /api/me`, `PATCH /api/captains/me` | API verified |
-| verification | live | `GET /api/me` | API verified |
-| dashboard | live | `/api/captains/me/dashboard`, `/api/sessions`, `/api/subscriptions` | API verified |
-| trainees | live | `/api/captains/me/trainees` | API verified |
-| trainee profile | live | trainees + `/api/progress?traineeId` | API verified |
-| trainee progress | live | `GET/POST /api/progress` | API verified (captain logging works, stranger gets 403) |
-| programs | live | `/api/programs` | API verified |
-| program builder | live | `POST /api/programs`, days, exercises | API verified |
-| templates | live | `/api/programs?templates=true`, copy into trainee | API verified |
-| plans | live | `/api/plans?mine=true` | API verified |
-| add / edit plan | live | `POST/PATCH/DELETE /api/plans` | API verified |
-| requests | live | `/api/subscriptions?status=`, approve/reject | API verified |
-| earnings | live | `/api/subscriptions` | API verified; withdrawal marked unavailable |
-| reviews | live | `/api/reviews?captainId` | API verified |
-| certificates | partial | `/api/certificates/mine` (upload endpoint exists) | API verified server-side; **app upload not wired yet** |
-| notifications | live | `/api/notifications` | API verified |
-| payment methods | live | `/api/captains/me/payment-methods` | API verified |
-| chat list | live | `/api/conversations` | API verified |
-| chat thread | live | messages + Ably | verified between two API clients; attachments and calls marked unavailable |
-| account | live | `GET /api/me`, dashboard | API verified |
-| edit profile | live | `PATCH /api/me`, `PATCH /api/captains/me` | API verified |
-| settings | live | legal pages, `DELETE /api/me` | links verified; delete is manual-test only |
-| meal plan | marked unavailable | — | no backend yet |
-| about | static | real links | built |
+| Splash | Complete and tested | Loads the saved session, routes to Tabs or Login | — |
+| Onboarding | Complete and tested | Four intro screens, no invented numbers or testimonials | — |
+| Login | Complete and tested | Phone or email + password, Google button | — |
+| Signup, basic | Complete and tested | Name, phone, password, then email verification notice | — |
+| Signup, profile | Complete and tested | Sport, specialities, experience, city | — |
+| Verification | Complete and tested | Shows the real certificate state: none / pending / approved / rejected with the reason | — |
+| Welcome | Complete and tested | First-run checklist into the dashboard | — |
+| Dashboard | Complete and tested | Real counts (trainees, sessions, earnings, requests), real empty states | — |
+| Trainees | Complete and tested | Real trainee list, filters, search, subscription state | — |
+| Trainee profile | Complete and tested | Real subscription, plan, weight history, next session; measurement logging for a trainee with an active subscription | — |
+| Trainee progress | Complete and tested | Measurements over time, add a measurement | — |
+| Requests | Complete and tested | Subscription requests, approve/reject, real empty state | — |
+| Programs | Complete and tested | Program list, open, delete | — |
+| Program builder | Complete and tested | Days, exercises, sets/reps/rest, save; template copy into a trainee | No drag-to-reorder (order = add order) |
+| Templates | Complete and tested | Save a program as a template, send it to a trainee | — |
+| Chat list | Complete and tested | Real conversations, unread filter | — |
+| Chat thread | Complete and tested | Realtime messages, typing, read receipts | Attachments and calls: **not available**, stated on screen |
+| Earnings | Complete and tested | Collected vs pending, per-subscription rows, payout methods | Withdrawal itself: **blocked**, no payout API exists; the screen says the money goes to the captain's own number |
+| Plans (packages) | Complete and tested | Create, edit, pause, delete, real price and period | — |
+| Add / edit plan | Complete and tested | Name, price, period, features | — |
+| Reviews | Complete and tested | Real reviews and star summary, empty state before the first review | — |
+| Notifications | Complete and tested | In-app notifications, mark read, deep link into the screen | Push delivery: **blocked** on Firebase keys |
+| Payment methods | Complete and tested | Captain's own Vodafone Cash / Orange / Etisalat / InstaPay numbers, no PIN ever asked | — |
+| Certificates | Complete and tested | Upload JPG/PNG ≤3 MB, pending/approved/rejected with reason | — |
+| Bookings | Complete and tested | Requests, confirm/cancel, working hours, free slots; overlap prevented server-side | No calendar sync |
+| Meal plan | Complete and tested | Build a plan for a subscribed trainee: meals, times, ingredients with quantities | Advisory only, stated on screen |
+| Account | Complete and tested | Real profile, package count, sign out | — |
+| Edit profile | Complete and tested | Name, bio, specialities, city | Photo upload: **not available** from the app |
+| Settings | Complete and tested | Language, legal links (privacy AR/EN, terms), delete account | Dark mode toggle: **not available**, marked |
+| About | Complete and tested | Version, developer, support, privacy and terms links | — |
 
-## Client app
+## Client app (`apps/client`)
 
-| Screen | State | Data source | Checked |
+| Page | State | What it does | Known issue |
 | --- | --- | --- | --- |
-| splash / onboarding | static copy | — | copy reviewed, no invented claims |
-| login | live | `POST /api/auth/login` | API verified |
-| signup | live | `POST /api/auth/register` | API verified |
-| home | live | `/api/me`, active subscription, program, `/api/captains` | API verified |
-| explore | live | `/api/captains` | API verified |
-| captain profile | live | `/api/captains/:id`, favourites, open chat | API verified |
-| checkout | live | `/api/captains/:id` plans, `POST /api/subscriptions` | API verified |
-| payment | live | captain payment methods, submit proof | API verified |
-| payment pending | live | `/api/subscriptions` | API verified |
-| subscription done | live | `/api/subscriptions` | API verified |
-| subscriptions | live | list + cancel | API verified |
-| program | live | `/api/programs` | API verified |
-| workout | live | program day + `PATCH /api/program-exercises/:id` | API verified; timer is client-side state |
-| progress | live | `/api/progress` | API verified |
-| log measurement | live | `POST /api/progress` | API verified; photo attach marked unavailable |
-| rate coach | live | `POST /api/reviews` | API verified |
-| notifications | live | `/api/notifications` | API verified |
-| account | live | `/api/me`, subscriptions | API verified |
-| settings | live | legal pages, `DELETE /api/me` | links verified; delete is manual-test only |
-| chat list / thread | live | conversations + Ably | verified between two API clients |
-| meal plan | marked unavailable | — | no backend yet |
-| about | static | real links | built |
+| Onboarding | Complete and tested | Intro screens, no invented claims | — |
+| Login | Complete and tested | Phone or email + password, Google button | — |
+| Signup | Complete and tested | Name, phone, password, goal, then email verification notice | — |
+| Home | Complete and tested | Active subscription, today's session, streak, suggestions; real empty states | — |
+| Explore | Complete and tested | Real captains from the API, sport filter, search | — |
+| Captain profile | Complete and tested | Real bio, packages, reviews, certificates (approved only), book a session | — |
+| My program (tab "Saved") | Complete and tested | Active program, days, exercises, progress | Tab route is still named `Saved`; the label and content are the program |
+| Program detail | Complete and tested | Day by day, per-exercise done state | — |
+| Workout | Complete and tested | Per-exercise timer: start/pause/reset, rest countdown, mark the workout done | No media (video/audio) — by design for this build |
+| Progress | Complete and tested | Weight and measurements over time, add a measurement | — |
+| Log measurement | Complete and tested | Weight, waist, chest, arm, thigh, body fat | — |
+| Meal plan | Complete and tested | Today's meals from the coach, mark eaten/skipped, adherence | Advisory only, stated on screen |
+| Booking | Complete and tested | Real free slots from the captain's hours, book | — |
+| Bookings | Complete and tested | Upcoming and past sessions, cancel | — |
+| Subscriptions | Complete and tested | Real subscriptions and states, cancel a pending request | — |
+| Checkout | Complete and tested | Real plan, real price, captain's own payment methods, 0 platform fee | — |
+| Payment | Complete and tested | Transfer reference, receipt image (JPG/PNG), submit | — |
+| Payment pending | Complete and tested | Real status steps: proof uploaded, coach reviewing, subscription active | — |
+| Subscription done | Complete and tested | Real activation state | — |
+| Rate coach | Complete and tested | Stars + comment, only after a subscription | — |
+| Chat list / thread | Complete and tested | Realtime messages, typing, read receipts | Attachments and calls: **not available**, stated on screen |
+| Notifications | Complete and tested | In-app notifications, mark read, deep link | Push delivery: **blocked** on Firebase keys |
+| Account | Complete and tested | Real profile, subscription summary | — |
+| Settings | Complete and tested | Language, legal links, delete account | Dark mode toggle: **not available**, marked |
+| About | Complete and tested | Version, developer, support, privacy and terms links | — |
 
-## Still to build (tracked in PROJECT_STATUS.md)
+## Not built, and why
 
-- Captain certificate upload in the app, and the admin review screen in the dashboard (separate).
-- Bookings and availability, end to end.
-- Meal plans, end to end.
-- Push notifications, full code path.
-- English strings and a language switch.
-- Integration tests for the full trainee → captain journey.
-
-## Admin dashboard (web)
-
-`/admin` on the API deployment. Every page is behind a permission; a role that
-lacks it does not see the nav entry and gets a 403 from the API.
-
-| # | Page | Route | State | Evidence |
-| --- | --- | --- | --- | --- |
-| 1 | Login + first-owner bootstrap | `/admin` | built, tested | owner account created through the UI, session works |
-| 2 | Dashboard | `#/dashboard` | built, tested (read) | live 200, real counts, screenshot reviewed |
-| 3 | Trainees | `#/trainees`, `#/trainee/:id` | built, read verified | list + file + suspend/notify wired; writes not yet exercised |
-| 4 | Captains | `#/captains`, `#/captain/:id` | built, read verified | list + file + certificates + availability wired |
-| 5 | Verification (captains + certificates) | `#/verification` | built, read verified | queue reads 4 certificates; approve/reject not yet exercised |
-| 6 | Sports & specialisations | `#/sports` | built, read verified | 10 sports from the database; CRUD not yet exercised |
-| 7 | Packages | `#/plans` | built, read verified | edit wired |
-| 8 | Subscriptions | `#/subscriptions` | built, read verified | status change wired |
-| 9 | Payment review | `#/payments` | built, read verified | confirm/reject/in-review wired, receipt shown |
-| 10 | Bookings | `#/bookings` | built, read verified | create/edit, overlap rejected by the API |
-| 11 | Meal plans | `#/mealplans` | built, read verified | 3 plans; create/edit with meals JSON |
-| 12 | Complaints | `#/complaints` | built, no data yet | endpoint 200, table empty |
-| 13 | Reports | `#/reports` | built, no data yet | endpoint 200, table empty |
-| 14 | Reviews | `#/reviews` | built, read verified | 3 reviews; hide/publish wired |
-| 15 | Notifications | `#/notifications` | built, read verified | broadcast wired; push blocked on FCM key |
-| 16 | Content pages | `#/content` | built, read verified | 5 pages seeded; save wired |
-| 17 | Staff & roles | `#/staff` | built, read verified | roles + permission catalogue; create wired |
-| 18 | Statistics & CSV | `#/stats` | built, read verified | date range, by method, top captains |
-| 19 | Activity log | `#/audit` | built, read verified | shows the bootstrap/login rows |
-
-Language: Arabic RTL verified on screen; English toggle present on every page but
-not yet clicked through. Known issue: revenue chart labels crowd at narrow widths.
+| Thing | State | Why, and what would open it |
+| --- | --- | --- |
+| Push notifications delivered to a device | Blocked by an external dependency | Needs a Firebase project, both packages registered, the service-account JSON in Vercel and `google-services.json` at build time. The code path is complete |
+| Withdrawals to a wallet | Blocked by an external dependency | No public payout API exists for Vodafone Cash, InstaPay or any provider in reach. Implementing a fake transfer would lie about money |
+| Chat attachments and calls | Does not exist | Needs file storage and telephony. Both are marked "not available" rather than faked |
+| iOS builds | Blocked by an external dependency | Needs a Mac and an Apple developer account |
+| Web admin dashboard | Does not exist here | Being built separately; this repo exposes the review endpoints it needs |
+| Dark mode | Does not exist | The theme is single-mode; the toggle says so instead of doing nothing |

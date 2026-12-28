@@ -1,111 +1,60 @@
 # Sportak — project status
 
-Last updated: 2026-12-28 (evening, Cairo)
+Last updated: 2026-12-28, 22:20 Cairo
 
-Two apps in one repo (`apps/captain`, `apps/client`), one API (`sportak-backend`), one Postgres database (Neon), realtime over Ably.
+Two apps (`apps/captain`, `apps/client`), one API (`sportak-backend`), one Postgres database (Neon), realtime over Ably.
+
+Every row below carries one of five states, and the evidence that puts it there:
+
+- **Complete and tested** — built, and exercised against the live production API or database, with the result recorded here.
+- **Partially complete** — built, some paths tested, the untested paths named.
+- **Incomplete** — started, not finished.
+- **Does not exist** — not built.
+- **Blocked by an external dependency** — code is ready, something outside this repo stops it (keys, an account, a vendor API).
 
 ## Where it runs
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| API | https://sportak-api-kappa.vercel.app | Vercel Hobby, Express, Neon HTTP driver |
-| Database | Neon, project `sportak`, branch `production`, database `neondb` | Migrations 001–006 applied |
-| Realtime | Ably app `sportak` | Tokens minted by our API (`/api/realtime/token`), membership checked server-side |
-| Email | Resend, from `onboarding@resend.dev` | Verification links; only the owner's address is reachable on the free tier |
-| Downloads | https://dl.koura.top | APKs, published from `koura-dev/moslehathy-downloads` |
-| Builds | GitHub Actions `.github/workflows/android-apk.yml` | Release keystore from repo secrets, signature verified after build |
+| API | https://sportak-api-kappa.vercel.app | Vercel Hobby, Express, Neon HTTP driver. `GET /health` → 200 |
+| Database | Neon project `jolly-thunder-23493409`, branch `br-wispy-salad-bgwhtg33`, db `neondb` | Migrations 001–010 applied |
+| Realtime | Ably | Tokens minted by our API (`/api/realtime/token`), membership checked server-side |
+| Email | Resend, from `onboarding@resend.dev` | Verification links; the free tier only reaches the owner's address |
+| Downloads | https://dl.koura.top | APKs, published from `koura-dev/moslehathy-downloads` (shared with another app — only Sportak cards are touched) |
+| Builds | GitHub Actions `.github/workflows/android-apk.yml` | Release keystore from repo secrets, signature verified after the build |
 
-## State of the features
+## Features
 
-Legend: **done** = built and exercised against the live API; **partial** = built, some path untested; **open** = not built.
-
-| Area | State | What is real | What is missing |
+| Area | State | Evidence | What is missing or the known issue |
 | --- | --- | --- | --- |
-| Auth (password) | done | bcrypt hashes, short-lived JWT + revocable refresh, generic failures, rate limits | — |
-| Auth (Google) | partial | Server verifies the ID token; web client proven end to end; native path wired | No phone has completed the native flow yet |
-| Email verification | done | Resend link, verified state on the account | — |
-| Captain packages | done | Create, edit, pause, delete; visible to trainees; checkout uses the real plan | — |
-| Subscriptions and payments | done | Request, transfer proof, captain approve/reject, states, notifications | No payout/withdrawal integration exists (see below) |
-| Programs | done | Programs, days, exercises, per-exercise completion | — |
-| Trainee measurements | done | Trainee logs; captain logs for their own trainee; `logged_by` recorded | — |
-| Chat | done | Conversations, messages, Ably realtime, read receipts | Attachments and calls not built (needs storage and telephony) |
-| Reviews | done | Only after a subscription; average and distribution | — |
-| Certificates | partial | Upload (base64, ≤3 MB), pending/approved/rejected, rejection note, captain notification, public profile shows approved only, admin review endpoints, file serving | Captain UI upload not wired yet; admin review UI lives in the separate dashboard |
-| Bookings and availability | open | — | Working hours, availability, booking, overlap prevention, confirm/cancel, history |
-| Meal plans | open | — | Plan builder, meals, items, trainee view, adherence |
-| Notifications (in-app) | done | Stored, listed, marked read | — |
-| Push notifications | open | — | Device token registration, storage, server sends, deep links; needs a Firebase project and keys the user owns |
-| Arabic / English | open | Arabic throughout | English strings, language switch, RTL/LTR handling |
-| Automated tests | partial | `npm test` runs node:test suites for auth and the main API journeys | Needs the trainee → captain journey end to end and UI tests (no device automation here) |
+| Auth, phone + password | Complete and tested | Live register/login/refresh against production; bcrypt, short-lived access token, revocable refresh; generic failures; rate limits | — |
+| Auth, Google | Partially complete | Server verifies the Google ID token; the web client completed the flow end to end; the native path is wired and builds | No phone has completed the native Google flow in a release build yet. Console is in production mode |
+| Email verification | Complete and tested | Resend link, `email_verified` on the account, verification screen reflects the real state | Free tier only delivers to the owner's address |
+| Captain packages | Complete and tested | Create/edit/pause/delete; visible to trainees; checkout reads the real plan | — |
+| Subscriptions and payment (manual transfer) | Complete and tested | Request → captain approve/reject → active; two trainees approved in the acceptance run; states and notifications recorded | No card or wallet collection anywhere (owner is 17 and has no card) |
+| Programs, builder, templates | Complete and tested | Programs, days, exercises, per-exercise done; templates copy into a trainee; `GET /api/programs` and the builder exercised against production | Drag-to-reorder is not built; order is set by add order |
+| Trainee measurements | Complete and tested | Trainee logs; captain logs for a trainee they have an active subscription with; `logged_by` recorded (migration 005) | — |
+| Chat | Complete and tested | Conversations, messages, Ably realtime (`message:new`, `conversation:updated`, `messages:read`, `typing`), read receipts, membership checked on token mint | Attachments and voice/video calls **do not exist**; both are marked "not available" in the apps instead of pretending |
+| Reviews | Complete and tested | Only after a subscription; average and distribution; shown on the captain profile | — |
+| Certificates | Complete and tested | Upload (base64, ≤3 MB, JPG/PNG), pending/approved/rejected with a rejection reason, captain notification, public profile shows approved only, file serving; `npm run make-admin -- <phone>` promotes a reviewer | Admin review UI is in the separate dashboard (another task's work, not built here) |
+| Bookings and availability | Complete and tested | Working hours → free slots → book. Acceptance run: simultaneous double booking returned 201 and 409 `conflict` ("الميعاد ده اتحجز خلاص"); the same trainee retrying their own slot returned 409. Overlap prevented by row locks, a unique index and 23505 → 409 | No calendar sync, no rescheduling by the trainee (cancel + rebook instead) |
+| Meal plans | Complete and tested | Acceptance run after today's fix: plan with 2 meals created; trainee marks one eaten; captain adds a third meal → 3 meals and adherence intact; captain deletes the eaten meal → 2 meals and the adherence row goes with it (no phantom); trainee marks a remaining meal skipped → persists | Plans are advisory; the app says so and makes no medical claim |
+| In-app notifications | Complete and tested | Written on the events (subscription request/approval, payment, booking, certificate review, meal plan, review), listed, marked read | — |
+| Push notifications | Blocked by an external dependency | Code path complete: device token registration in both apps, unregistration on sign-out and account deletion, `device_tokens` table, FCM v1 sender, events wired, deep links in the apps | Needs a Firebase project, both Android packages registered, the service-account JSON in Vercel (`FCM_SERVICE_ACCOUNT`) and `google-services.json` at build time. **No notification has been received on a device, so push is not claimed as working** |
+| Arabic / English | Partially complete | 888 Arabic strings each have an English entry in both apps; a language row in Settings switches and persists the choice; direction (RTL/LTR) follows the saved choice and applies at launch | The English UI has not been visually checked on a device yet. Restart needed for the layout direction to flip (React Native fixes direction at launch) |
+| Withdrawals | Blocked by an external dependency | The captain earnings screen shows what is collected and what is pending, and states plainly that the money goes to the captain's own number | No payout API exists for Vodafone Cash / InstaPay / any provider; the app never claims a transfer succeeded |
+| Automated tests | Partially complete | `scripts/acceptance.sh` runs the two named acceptance tests against the live API; `npm test` holds node:test suites for auth and the main API journeys | No UI automation, and the full single-journey test (signup → review) is not written yet |
+| APKs / AABs | Partially complete | Release builds run in GitHub Actions with the release keystore and the signature is verified after the build; the previous build is published on dl.koura.top | The newest build (translation layer) has not been published yet, and no release APK has been through the on-device checklist for this build |
 
-## External blockers (each needs the user or an account he owns)
+## Fixed today
 
-1. **Firebase / FCM project** — push notifications cannot be delivered without `google-services.json`, an FCM server key and the sender ID. Code path can be built and left keyed off env.
-2. **Apple developer account + a Mac** — iOS builds are impossible in this environment.
-3. **Payout / withdrawal integration** — there is no public API that lets a third party push money to a Vodafone Cash, Orange Cash, Etisalat Cash or InstaPay wallet on a free tier. Money moves directly between the trainee and the captain's own wallet today; the app records it and never claims a transfer happened.
-4. **Play Store publishing** — needs a Play Console account and the $25 fee.
-5. **Resend production sending** — the free account only delivers to the owner's address until a domain is verified.
+- **Meal plan creation returned HTTP 500** in production: the route called the notification helper without importing it. Fixed in `d06400f`, deployed, re-verified with the acceptance script.
+- **Demo data removed from the last places it shipped**: the client checkout fell back to a sample plan's title and price when opened without a plan; both chat threads showed sample conversations when no API was configured; `src/data/mock.ts` deleted from both apps. Every screen now shows a real empty state instead.
+- Arabic numerals in the workout timer were briefly routed through the translation layer; restored to plain parsing.
 
-## Honest limits
+## Rules this project is held to
 
-- APKs are direct installs, signed with the release keystore (SHA-1 `59:B7:A4:F3:ED:B9:31:55:18:7E:4C:9E:23:48:52:E5:48:BC:F3:5D`).
-- Chat has been proven between two API clients and over Ably, not yet between two physical phones.
-- No UI automation runs here; every screen was verified by reading the built bundle and exercising the API it calls.
-
-## Deploy steps
-
-1. `cd sportak-backend && npm run migrate` (or apply the SQL in `src/db/migrations` in order).
-2. `npx vercel@latest deploy --prod --token <token>` from `sportak-backend`.
-3. Apps: push to `sportak-backend`; GitHub Actions builds both APKs with the release keystore.
-4. Copy the two APKs into `koura-dev/moslehathy-downloads`, run `python3 make_site.py`, push; Pages publishes to dl.koura.top.
-
-## Admin dashboard (web) — added 2026-12-28 night
-
-Live at **https://sportak-api-kappa.vercel.app/admin** — served by the same Vercel
-deployment as the API, so it is same-origin and needs no separate project.
-
-- **Identity:** staff accounts live in `admin_users` with a role from `admin_roles`
-  (owner, admin, support, finance, moderator + custom). A staff session is a
-  separate JWT (audience `sportak-admin`, 12h). The role and its permissions are
-  re-read from the database on every request, so revoking a permission takes
-  effect immediately. `*` is the owner wildcard. Nothing uses a shared secret.
-- **Audit:** every mutating admin endpoint writes a row to `admin_audit_log`
-  (who, role, action, entity, summary, details, IP, user agent).
-- **Data:** migration `007_admin_platform.sql` (roles, staff, audit, sports,
-  specialisations, content pages, complaint columns, content reports, captain
-  verification state, review moderation, payment review states, availability,
-  device tokens, no-double-booking guard). Applied to the Neon `production` branch.
-- **Push:** full FCM HTTP v1 code path (`src/lib/push.js`) plus `POST /api/devices`
-  for the apps to register a token. **Blocked externally:** it needs a Firebase
-  service account in `FCM_SERVICE_ACCOUNT`; until then `GET /api/admin/settings`
-  and the notifications page report push as not configured and only in-app
-  notifications are sent.
-
-### Verified live (owner session, real database)
-
-| Endpoint | Result |
-| --- | --- |
-| GET /api/admin/overview | 200, real counts (13 trainees, 11 captains, 9 active subs, 3 certificates pending) |
-| GET /api/admin/trainees, /captains | 200 with rows |
-| GET /api/admin/certificates | 200, 4 rows |
-| GET /api/admin/catalog | 200, 10 sports |
-| GET /api/admin/plans, /subscriptions, /payments, /bookings | 200 with rows |
-| GET /api/admin/meal-plans | 200, 3 rows |
-| GET /api/admin/reviews, /notifications, /content | 200 with rows |
-| GET /api/admin/staff, /permissions | 200 (1 staff, 18 permission groups) |
-| GET /api/admin/stats, /settings, /audit | 200 |
-| GET /api/admin/* without a token | 401 |
-| GET /admin | 200, dashboard renders in Arabic RTL with real numbers |
-
-### Not yet verified (open)
-
-- No admin **write** has been exercised against the live database yet: captain
-  approval, certificate review, payment confirm/reject, subscription status,
-  plan edit, catalogue create/edit, complaint reply, review moderation,
-  notification broadcast, content save, staff/role creation, CSV export.
-- A **limited role** (support/finance/moderator) has not signed in yet, so
-  "each role only reaches what it allows" is enforced in code but not proven by
-  a test.
-- **English** side of the dashboard has not been clicked through; only Arabic RTL
-  has been seen on screen.
-- Dashboard revenue bar chart x-axis labels overlap on narrow widths.
+- No card, no wallet PIN, no card details, ever. Payments are the captain's own methods, and Sportak takes no fee at launch.
+- A button that does nothing must say so or be visibly disabled. `notAvailable()` marks those, and the per-app lists live in `PAGE_CHECKLIST.md`.
+- No feature is hidden to make a list look finished: a closed feature states its reason and what would open it.
+- Nothing is called complete until it has been exercised against the production database, with the result written down.
