@@ -1,72 +1,100 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, ChevronLeft, Globe, Lock, Moon } from 'lucide-react-native';
+import React from 'react';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowRight, ChevronLeft, Globe, Moon } from 'lucide-react-native';
 import { Card, Pill, Screen, Section } from '../components/ui';
+import { auth } from '../data/store';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
 
-const Toggle: React.FC<{ on: boolean; onChange: () => void }> = ({ on, onChange }) => (
-  <Pressable onPress={onChange} style={[s.toggle, on && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-    <View style={[s.knob, { alignSelf: on ? 'flex-start' : 'flex-end' }]} />
-  </Pressable>
-);
+const LEGAL = 'https://sportak-api-kappa.vercel.app';
+
+const open = (url: string) => Linking.openURL(url).catch(() => notAvailable('فتح الصفحة'));
 
 export const SettingsScreen: React.FC<any> = ({ navigation }) => {
-  const [push, setPush] = useState(true);
-  const [reminders, setReminders] = useState(true);
-  const [marketing, setMarketing] = useState(false);
+  const confirmDelete = () => {
+    Alert.alert(
+      'تحذف حسابك؟',
+      'ده هيمسح حسابك وبياناتك وقياساتك واشتراكاتك نهائي، ومش هتقدر ترجعهم.',
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'استمرار',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert('تأكيد أخير', 'متأكد إنك عايز تمسح الحساب خلاص؟', [
+              { text: 'رجوع', style: 'cancel' },
+              {
+                text: 'امسح الحساب',
+                style: 'destructive',
+                onPress: async () => {
+                  try {
+                    await auth.deleteAccount();
+                    navigation?.reset?.({ index: 0, routes: [{ name: 'Login' }] });
+                  } catch (err: any) {
+                    Alert.alert('مش عارفين نمسح الحساب', err?.message ?? 'حاول تاني');
+                  }
+                },
+              },
+            ]);
+          },
+        },
+      ]
+    );
+  };
 
   return (
-    <Screen>
+    <Screen scroll>
       <View style={s.top}>
-        <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
+        <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
+          <ArrowRight size={20} color={colors.ink2} />
+        </Pressable>
         <Text style={s.title}>الإعدادات</Text>
         <View style={{ width: 42 }} />
       </View>
 
       <Section title="الإشعارات" />
-      <Card padded={false} style={{ overflow: 'hidden' }}>
-        {[
-          { id: 't1', label: 'إشعارات التمرين والرسايل', sub: 'أول ما الكابتن يبعتلك', on: push, set: () => setPush(!push) },
-          { id: 't2', label: 'تنبيهات القياس الأسبوعي', sub: 'كل يوم جمعة الصبح', on: reminders, set: () => setReminders(!reminders) },
-          { id: 't3', label: 'عروض ورسايل ترويجية', sub: '', on: marketing, set: () => setMarketing(!marketing) },
-        ].map((t, i, arr) => (
-          <View key={t.id} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.label}>{t.label}</Text>
-              {t.sub ? <Text style={s.sub}>{t.sub}</Text> : null}
-            </View>
-            <Toggle on={t.on} onChange={t.set} />
-          </View>
-        ))}
+      <Card>
+        <Text style={s.note}>
+          إشعارات الكابتن والاشتراك بتوصلك جوه التطبيق في شاشة الإشعارات. الإشعارات الخارجية (push) لسه مش متاحة في النسخة دي.
+        </Text>
       </Card>
 
       <Section title="عام" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
-        {[
-          { id: 'g1', label: 'اللغة', value: 'العربية', icon: <Globe size={17} color={colors.ink2} /> },
-          { id: 'g2', label: 'المظهر', value: 'فاتح', icon: <Moon size={17} color={colors.ink2} /> },
-          { id: 'g3', label: 'الخصوصية', value: 'من يشوف بياناتي', icon: <Lock size={17} color={colors.ink2} /> },
-        ].map((r, i, arr) => (
-          <Pressable key={r.id} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
-            <View style={s.rowIcon}>{r.icon}</View>
-            <Text style={s.label}>{r.label}</Text>
-            <Pill label={r.value} tone="neutral" />
-            <ChevronLeft size={15} color={colors.faint} />
-          </Pressable>
-        ))}
+        <View style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+          <View style={s.rowIcon}><Globe size={17} color={colors.ink2} /></View>
+          <Text style={s.label}>اللغة</Text>
+          <View style={{ flex: 1 }} />
+          <Pill label="العربية" tone="neutral" />
+        </View>
+        <View style={s.row}>
+          <View style={s.rowIcon}><Moon size={17} color={colors.ink2} /></View>
+          <Text style={s.label}>المظهر</Text>
+          <View style={{ flex: 1 }} />
+          <Pill label="فاتح" tone="neutral" />
+        </View>
       </Card>
 
       <Section title="الحساب" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
-        {['حذف الحساب', 'الشروط والأحكام', 'سياسة الخصوصية'].map((x, i, arr) => (
-          <Pressable key={x} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
-            <Text style={[s.label, x === 'حذف الحساب' && { color: colors.rose }]}>{x}</Text>
-            <ChevronLeft size={15} color={colors.faint} />
-          </Pressable>
-        ))}
+        <Pressable style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => open(`${LEGAL}/terms/client`)}>
+          <Text style={s.label}>الشروط والأحكام</Text>
+          <View style={{ flex: 1 }} />
+          <ChevronLeft size={15} color={colors.faint} />
+        </Pressable>
+        <Pressable style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => open(`${LEGAL}/privacy/client`)}>
+          <Text style={s.label}>سياسة الخصوصية</Text>
+          <View style={{ flex: 1 }} />
+          <ChevronLeft size={15} color={colors.faint} />
+        </Pressable>
+        <Pressable style={s.row} onPress={confirmDelete}>
+          <Text style={[s.label, { color: colors.rose }]}>حذف الحساب</Text>
+          <View style={{ flex: 1 }} />
+          <ChevronLeft size={15} color={colors.faint} />
+        </Pressable>
       </Card>
-      <Text style={s.version}>سبورتاك · 1.0.0 (بناء 12)</Text>
+
+      <Text style={s.version}>سبورتاك · الإصدار 1.0.0 · KOURA</Text>
     </Screen>
   );
 };
@@ -74,12 +102,10 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 15 },
-  rowIcon: { width: 32, height: 32, borderRadius: 11, backgroundColor: colors.bgTint, alignItems: 'center', justifyContent: 'center' },
-  label: { flex: 1, fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
-  sub: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 2 },
-  toggle: { width: 46, height: 28, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.lineSoft, padding: 2, justifyContent: 'center' },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, ...softShadow },
+  title: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
+  note: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, textAlign: 'right', lineHeight: 21 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: space.x3, paddingVertical: 15 },
+  rowIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.bgTint, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
   version: { fontFamily: fonts.body, fontSize: 10, color: colors.faint, textAlign: 'center', marginTop: 18 },
 });

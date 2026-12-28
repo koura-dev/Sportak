@@ -7,9 +7,9 @@ import { Btn, Pill } from '../components/ui';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
 
 const slides = [
-  { step: '01', kicker: 'اختار كابتنك', title: 'كابتن واحد\nيفهم هدفك', body: 'شوف بروفايلات الكباتن، تقييماتهم ونتايج متدربينهم، واختار اللي يناسب هدفك وميزانيتك.', icon: <Sparkles size={14} color={colors.primary} />, points: ['بروفايل CV لكل كابتن', 'تقييم من مشتركين حقيقيين', 'أسعار واضحة من الأول'] },
-  { step: '02', kicker: 'برنامجك الشخصي', title: 'تمرين وأكل\nمتظبطين عليك', body: 'الكابتن يبني لك برنامج تمرين وخطة أكل على وزنك وهدفك، وتلاقيهم في التطبيق كل يوم.', icon: <CalendarCheck size={14} color={colors.primary} />, points: ['تمرين كل يوم بخطوات', 'خطة أكل بالسعرات', 'متابعة وزن وقياسات'] },
-  { step: '03', kicker: 'متابعة مستمرة', title: 'كابتنك معاك\nعلى الشات', body: 'اسأل، ابعت صور القياس، وخد تعديلات على البرنامج في أي وقت — كله موثق في مكان واحد.', icon: <MessageCircle size={14} color={colors.primary} />, points: ['شات مباشر مع الكابتن', 'تنبيهات التمرين', 'سجل كامل لتقدمك'] },
+  { step: '01', kicker: 'اختار كابتنك', title: 'كابتن واحد\nيفهم هدفك', body: 'شوف بروفايلات الكباتن وتقييماتهم وباقاتهم، واختار اللي يناسب هدفك وميزانيتك.', icon: <Sparkles size={14} color={colors.primary} />, points: ['بروفايل كامل لكل كابتن', 'تقييم من مشتركين حقيقيين', 'أسعار الباقات واضحة من الأول'] },
+  { step: '02', kicker: 'برنامجك الشخصي', title: 'تمرين وأكل\nمتظبطين عليك', body: 'الكابتن يبني لك برنامج تمرين على هدفك، وتلاقي أيام التمارين ومجموعاتها في التطبيق.', icon: <CalendarCheck size={14} color={colors.primary} />, points: ['برنامج تمرين من كابتنك', 'مؤقت لكل تمرين', 'متابعة وزن وقياسات'] },
+  { step: '03', kicker: 'متابعة مستمرة', title: 'كابتنك معاك\nعلى الشات', body: 'اسأل كابتنك وخد تعديلات على البرنامج في أي وقت، وكل قياساتك محفوظة في مكان واحد.', icon: <MessageCircle size={14} color={colors.primary} />, points: ['شات مباشر مع الكابتن', 'سجل كامل لقياساتك', 'اشتراكك وحالته واضحة'] },
 ];
 
 export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {

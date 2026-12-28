@@ -221,6 +221,12 @@ export const auth = {
     }
   },
 
+  /** Deletes the account and everything on it, then clears the local session. */
+  async deleteAccount() {
+    await api.delete<{ ok: boolean }>('/api/me');
+    await clearSession();
+  },
+
   session: loadSession,
 };
 
