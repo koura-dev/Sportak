@@ -467,13 +467,9 @@ function onRouteChange() {
 }
 
 function renderShell() {
-  var root = document.getElementById('root');
-  if (!root.querySelector('.shell')) {
-    root.innerHTML = shellHtml();
-  } else {
-    var nav = root.querySelector('.nav');
-    if (nav) nav.innerHTML = navHtml();
-  }
+  // Rebuilt whole on every render so a language switch also updates the topbar,
+  // the user block and the footer, not just the sidebar.
+  document.getElementById('root').innerHTML = shellHtml();
   renderView();
 }
 
