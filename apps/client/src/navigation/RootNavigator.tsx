@@ -8,6 +8,7 @@ import {
   LogMeasurementScreen, LoginScreen, MealPlanScreen, NotificationsScreen, OnboardingScreen, OtpScreen, PaymentPendingScreen,
   PaymentScreen, ProgramScreen, ProgressScreen, RateCoachScreen, SettingsScreen, SignupScreen, SubscriptionDoneScreen,
   SubscriptionsScreen, WorkoutScreen,
+  AboutScreen,
 } from '../screens';
 
 const Stack = createNativeStackNavigator();
@@ -47,6 +48,7 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
     <Stack.Screen name="RateCoach" component={RateCoachScreen} />
     <Stack.Screen name="Notifications" component={NotificationsScreen} />
+    <Stack.Screen name="About" component={AboutScreen} />
     <Stack.Screen name="Settings" component={SettingsScreen} />
     <Stack.Screen name="Program" component={ProgramScreen} />
   </Stack.Navigator>

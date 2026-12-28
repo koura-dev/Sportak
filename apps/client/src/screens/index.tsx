@@ -21,3 +21,4 @@ export { SubscriptionsScreen } from './subscriptions';
 export { RateCoachScreen } from './rate_coach';
 export { NotificationsScreen } from './notifications';
 export { SettingsScreen } from './settings';
+export { AboutScreen } from './about';

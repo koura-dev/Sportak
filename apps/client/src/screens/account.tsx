@@ -43,6 +43,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => (
         { id: 'a3', label: 'تعديل البيانات', icon: <User size={17} color={colors.ink2} />, go: 'Settings' },
         { id: 'a4', label: 'الخصوصية والأمان', icon: <Shield size={17} color={colors.ink2} />, go: 'Settings' },
         { id: 'a5', label: 'المساعدة', icon: <HelpCircle size={17} color={colors.ink2} />, go: 'Settings' },
+        { id: 'a6', label: 'عن التطبيق', icon: <Shield size={17} color={colors.ink2} />, go: 'About' },
       ].map((it, i, arr) => (
         <Pressable key={it.id} onPress={() => navigation?.navigate?.(it.go)} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
           <View style={s.rowIcon}>{it.icon}</View>
@@ -57,6 +58,9 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => (
       <Text style={s.logoutText}>تسجيل الخروج</Text>
     </Pressable>
     <Text style={s.version}>سبورتاك · الإصدار 1.0.0</Text>
+    <Pressable onPress={() => navigation?.navigate?.('About')}>
+      <Text style={[s.version, { color: colors.primary, marginTop: 4 }]}>تم التطوير بواسطة KOURA</Text>
+    </Pressable>
   </Screen>
 );
 

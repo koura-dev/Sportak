@@ -35,6 +35,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         { id: 'i6', label: 'الإعدادات والإشعارات', icon: <SettingsIcon size={18} color={colors.textDim} />, go: 'Settings' },
         { id: 'i7', label: 'طرق استلام الأرباح', icon: <CreditCard size={18} color={colors.textDim} />, go: 'PaymentMethods' },
         { id: 'i8', label: 'المساعدة', icon: <HelpCircle size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i9', label: 'عن التطبيق', icon: <ShieldCheck size={18} color={colors.textDim} />, go: 'About' },
       ],
     },
   ];
@@ -103,6 +104,9 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         <Text style={s.logoutText}>تسجيل الخروج</Text>
       </Pressable>
       <Text style={s.version}>سبورتاك كابتن · الإصدار 1.0.0</Text>
+      <Pressable onPress={() => navigation?.navigate?.('About')}>
+        <Text style={[s.version, { color: colors.accent, marginTop: 4 }]}>تم التطوير بواسطة KOURA</Text>
+      </Pressable>
     </Screen>
   );
 };
