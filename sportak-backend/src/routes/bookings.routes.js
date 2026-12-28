@@ -6,6 +6,7 @@ const { requireAuth, requireRole } = require('../auth/middleware');
 const { asyncHandler, assertUuid, toInt } = require('../lib/http');
 const { badRequest, notFound, forbidden, conflict } = require('../lib/errors');
 const serialize = require('../lib/serialize');
+const { notify } = require('../lib/notify');
 
 const router = express.Router();
 
@@ -169,18 +170,26 @@ router.post(
       );
       if (traineeClash.rows[0]) throw conflict('عندك حصة في نفس الميعاد');
 
-      const inserted = await client.query(
-        `INSERT INTO sessions (captain_id, trainee_id, title, scheduled_at, duration_minutes, status, notes)
-         VALUES ($1, $2, $3, $4, $5, 'pending', $6) RETURNING *`,
-        [captainId, req.user.id, body.title || 'حصة تدريب', startsAt.toISOString(), SLOT_MINUTES, body.notes || '']
-      );
-      return inserted.rows[0];
+      try {
+        const inserted = await client.query(
+          `INSERT INTO sessions (captain_id, trainee_id, title, scheduled_at, duration_minutes, status, notes)
+           VALUES ($1, $2, $3, $4, $5, 'pending', $6) RETURNING *`,
+          [captainId, req.user.id, body.title || 'حصة تدريب', startsAt.toISOString(), SLOT_MINUTES, body.notes || '']
+        );
+        return inserted.rows[0];
+      } catch (err) {
+        // Two people can pass the lock check at once; the unique index is the final word.
+        if (err.code === '23505') throw conflict('الميعاد ده اتحجز خلاص');
+        throw err;
+      }
     });
 
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, 'طلب حجز جديد', $2, 'session')`,
-      [captainId, `متدرب طلب حصة يوم ${startsAt.toLocaleDateString('ar-EG')}`]
-    );
+    await notify(captainId, {
+      title: 'طلب حجز جديد',
+      body: `متدرب طلب حصة يوم ${startsAt.toLocaleDateString('ar-EG')}`,
+      type: 'session',
+      data: { screen: 'Bookings', id: created.id },
+    });
 
     const full = await query(
       `SELECT s.*, t.name AS trainee_name, c.name AS captain_name
@@ -229,10 +238,12 @@ router.post(
     if (!['pending', 'scheduled'].includes(session.status)) throw conflict('الحجز مش في حالة انتظار');
 
     const updated = await query("UPDATE sessions SET status = 'confirmed' WHERE id = $1 RETURNING *", [session.id]);
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, 'الحصة اتأكدت', $2, 'session')`,
-      [session.trainee_id, `الكابتن أكد حصتك يوم ${new Date(session.scheduled_at).toLocaleDateString('ar-EG')}`]
-    );
+    await notify(session.trainee_id, {
+      title: 'الحصة اتأكدت',
+      body: `الكابتن أكد حصتك يوم ${new Date(session.scheduled_at).toLocaleDateString('ar-EG')}`,
+      type: 'session',
+      data: { screen: 'Bookings', id: session.id },
+    });
     res.json({ session: serialize.session(updated.rows[0]) });
   })
 );
@@ -251,10 +262,12 @@ router.post(
 
     const updated = await query("UPDATE sessions SET status = 'cancelled' WHERE id = $1 RETURNING *", [session.id]);
     const other = session.captain_id === req.user.id ? session.trainee_id : session.captain_id;
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, 'حصة اتلغت', $2, 'session')`,
-      [other, `حصة يوم ${new Date(session.scheduled_at).toLocaleDateString('ar-EG')} اتلغت`]
-    );
+    await notify(other, {
+      title: 'حصة اتلغت',
+      body: `حصة يوم ${new Date(session.scheduled_at).toLocaleDateString('ar-EG')} اتلغت`,
+      type: 'session',
+      data: { screen: 'Bookings', id: session.id },
+    });
     res.json({ session: serialize.session(updated.rows[0]) });
   })
 );

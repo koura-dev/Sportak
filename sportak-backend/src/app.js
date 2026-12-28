@@ -20,6 +20,7 @@ const reviewsRoutes = require('./routes/reviews.routes');
 const certificatesRoutes = require('./routes/certificates.routes');
 const bookingsRoutes = require('./routes/bookings.routes');
 const mealPlansRoutes = require('./routes/meal-plans.routes');
+const devicesRoutes = require('./routes/devices.routes');
 const miscRoutes = require('./routes/misc.routes');
 const legal = require('./routes/legal.routes');
 const adminRoutes = require('./routes/admin.routes');
@@ -88,6 +89,7 @@ function createApp() {
   app.use('/api/certificates', certificatesRoutes);
   app.use('/api', bookingsRoutes);
   app.use('/api', mealPlansRoutes);
+  app.use('/api', devicesRoutes);
   app.use('/api', miscRoutes);
   app.use('/api', programsRoutes);
 

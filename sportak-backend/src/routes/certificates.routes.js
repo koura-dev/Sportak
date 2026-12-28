@@ -5,6 +5,7 @@ const { query } = require('../db/pool');
 const { requireAuth, requireRole } = require('../auth/middleware');
 const { asyncHandler, assertUuid } = require('../lib/http');
 const { badRequest, notFound, forbidden } = require('../lib/errors');
+const { notify } = require('../lib/notify');
 
 const router = express.Router();
 
@@ -132,14 +133,12 @@ router.post(
       [certificate.id, status, note, req.user.id]
     );
 
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, $2, $3, 'info')`,
-      [
-        certificate.captain_id,
-        status === 'approved' ? 'شهادتك اتقبلت' : 'شهادتك اترفضت',
-        note || (status === 'approved' ? 'الشهادة ظهرت في بروفايلك' : 'راجع الشهادة وارفعها تاني'),
-      ]
-    );
+    await notify(certificate.captain_id, {
+      title: status === 'approved' ? 'شهادتك اتقبلت' : 'شهادتك اترفضت',
+      body: note || (status === 'approved' ? 'الشهادة ظهرت في بروفايلك' : 'راجع الشهادة وارفعها تاني'),
+      type: 'info',
+      data: { screen: 'Certificates', id: certificate.id },
+    });
 
     res.json({ certificate: serialize(updated.rows[0]) });
   })

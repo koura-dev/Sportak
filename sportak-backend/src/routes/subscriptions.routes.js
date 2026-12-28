@@ -7,6 +7,7 @@ const { asyncHandler, assertUuid } = require('../lib/http');
 const { badRequest, notFound, forbidden, conflict } = require('../lib/errors');
 const { subscriptionWindow } = require('../lib/period');
 const serialize = require('../lib/serialize');
+const { pushToUser } = require('../lib/push');
 
 const router = express.Router();
 
@@ -62,6 +63,7 @@ router.post(
     );
     if (already.rows[0]) throw conflict('عندك طلب أو اشتراك شغال على الباقة دي');
 
+    const pushAfterCommit = [];
     const subscription = await transaction(async (client) => {
       const inserted = await client.query(
         `INSERT INTO subscriptions (trainee_id, captain_id, plan_id, status, price, period, payment_method, receipt_url, note)
@@ -97,9 +99,19 @@ router.post(
          VALUES ($1, $2, $3, 'subscription')`,
         [plan.captain_id, 'طلب اشتراك جديد', `عندك طلب جديد على ${plan.name}`]
       );
+      pushAfterCommit.push({
+        userId: plan.captain_id,
+        title: 'طلب اشتراك جديد',
+        body: `عندك طلب جديد على ${plan.name}`,
+        data: { screen: 'Requests', id: plan.id },
+      });
 
       return inserted.rows[0];
     });
+
+    for (const message of pushAfterCommit) {
+      pushToUser(message.userId, message.title, message.body, message.data).catch(() => {});
+    }
 
     const { rows } = await query(`${SUB_SELECT} WHERE s.id = $1`, [subscription.id]);
     res.status(201).json({ subscription: serialize.subscription(rows[0]) });
@@ -153,6 +165,7 @@ router.post(
     if (!sub) throw notFound('الاشتراك مش موجود');
     if (sub.captain_id !== req.user.id) throw forbidden('الاشتراك ده مش بتاعك');
     if (sub.status !== 'pending') throw conflict('الاشتراك مش في حالة انتظار');
+    const pushAfterCommit = [];
 
     const { startDate, endDate } = subscriptionWindow(sub.period);
 
@@ -173,7 +186,17 @@ router.post(
          VALUES ($1, 'تم تفعيل اشتراكك', 'الكابتن قبل طلبك، اشتراكك شغال دلوقتي', 'subscription')`,
         [sub.trainee_id]
       );
+      pushAfterCommit.push({
+        userId: sub.trainee_id,
+        title: 'تم تفعيل اشتراكك',
+        body: 'الكابتن قبل طلبك، اشتراكك شغال دلوقتي',
+        data: { screen: 'Subscriptions', id: sub.id },
+      });
     });
+
+    for (const message of pushAfterCommit) {
+      pushToUser(message.userId, message.title, message.body, message.data).catch(() => {});
+    }
 
     const fresh = await query(`${SUB_SELECT} WHERE s.id = $1`, [sub.id]);
     res.json({ subscription: serialize.subscription(fresh.rows[0]) });
@@ -192,6 +215,7 @@ router.post(
     if (!sub) throw notFound('الاشتراك مش موجود');
     if (sub.captain_id !== req.user.id) throw forbidden('الاشتراك ده مش بتاعك');
     if (sub.status !== 'pending') throw conflict('الاشتراك مش في حالة انتظار');
+    const pushAfterCommit = [];
 
     await transaction(async (client) => {
       await client.query(`UPDATE subscriptions SET status = 'rejected' WHERE id = $1`, [sub.id]);
@@ -204,7 +228,17 @@ router.post(
          VALUES ($1, 'الطلب مرفوض', $2, 'subscription')`,
         [sub.trainee_id, req.body?.reason || 'الكابتن رفض الطلب دلوقتي'],
       );
+      pushAfterCommit.push({
+        userId: sub.trainee_id,
+        title: 'الطلب مرفوض',
+        body: req.body?.reason || 'الكابتن رفض الطلب دلوقتي',
+        data: { screen: 'Subscriptions', id: sub.id },
+      });
     });
+
+    for (const message of pushAfterCommit) {
+      pushToUser(message.userId, message.title, message.body, message.data).catch(() => {});
+    }
 
     const fresh = await query(`${SUB_SELECT} WHERE s.id = $1`, [sub.id]);
     res.json({ subscription: serialize.subscription(fresh.rows[0]) });

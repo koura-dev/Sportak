@@ -8,6 +8,7 @@ const { badRequest, notFound, forbidden } = require('../lib/errors');
 const serialize = require('../lib/serialize');
 const chat = require('../lib/chat');
 const realtime = require('../lib/realtime');
+const { pushToUser } = require('../lib/push');
 
 const router = express.Router();
 
@@ -97,6 +98,13 @@ router.post(
       lastMessage: message.text.slice(0, 200),
       lastMessageAt: message.createdAt,
     });
+
+    // A push for the message, so it lands when the app is closed.
+    pushToUser(peerId, req.user.name || 'رسالة جديدة', message.text.slice(0, 140), {
+      type: 'message',
+      screen: 'ChatThread',
+      id: req.params.id,
+    }).catch((err) => console.error('[chat] push failed:', err.message));
 
     res.status(201).json({ message });
   })

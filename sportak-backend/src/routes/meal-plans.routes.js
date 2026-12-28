@@ -152,10 +152,12 @@ router.post(
       return id;
     });
 
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type) VALUES ($1, 'خطة أكل جديدة', $2, 'info')`,
-      [traineeId, `كابتنك بعتلك خطة أكل: ${title}`]
-    );
+    await notify(traineeId, {
+      title: 'خطة أكل جديدة',
+      body: `كابتنك بعتلك خطة أكل: ${title}`,
+      type: 'info',
+      data: { screen: 'MealPlan', id: planId },
+    });
 
     res.status(201).json({ plan: await loadPlan(planId) });
   })
