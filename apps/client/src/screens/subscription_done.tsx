@@ -58,7 +58,7 @@ export const SubscriptionDoneScreen: React.FC<any> = ({ navigation, route }) => 
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
             <Btn label={t('برنامجي')} style={{ flex: 1 }} icon={<CalendarCheck size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Program')} />
-            <Btn label={t('الشات')} variant="soft" style={{ flex: 1 }} icon={<MessageCircle size={16} color={colors.ink2} />} onPress={() => navigation?.navigate?.('Chat')} />
+            <Btn label={t('الشات')} variant="soft" style={{ flex: 1 }} icon={<MessageCircle size={16} color={colors.ink2} />} onPress={() => navigation?.navigate?.('Tabs', { screen: 'Chat' })} />
           </View>
         </>
       )}
