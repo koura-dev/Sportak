@@ -76,6 +76,8 @@ function createApp() {
   });
 
   app.use('/api/auth', authLimiter, authRoutes);
+  // Password reset lives under /api/auth but carries its own tighter limiter.
+  app.use('/api/auth', require('./routes/password-reset.routes').router);
   app.use('/api/admin', adminRoutes);
   app.use('/api/me', meRoutes);
   app.use('/api/captains', paymentMethods.router);

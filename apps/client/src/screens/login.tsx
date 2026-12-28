@@ -7,6 +7,7 @@ import { auth, isApiConfigured } from '../data/store';
 import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, softShadow } from '../theme/tokens';
 import { t } from '../i18n';
+import { ForgotPassword } from '../components/ForgotPassword';
 
 export const LoginScreen: React.FC<any> = ({ navigation }) => {
   const [phone, setPhone] = useState('');
@@ -95,6 +96,8 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {error ? <Text style={s.error}>{error}</Text> : null}
+
+      <ForgotPassword identifier={phone} />
 
       <View style={{ marginTop: 22, gap: 12 }}>
         <Btn label={busy ? t('لحظة…') : t('دخول')} onPress={submit} />
