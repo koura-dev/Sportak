@@ -1,131 +1,414 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Check, Copy, GripVertical, Plus, Trash2 } from 'lucide-react-native';
-import { Avatar, Btn, Card, Chip, Pill, Screen, SectionTitle } from '../components/ui';
-import { exercises, trainees } from '../data/mock';
+import React, { useMemo, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ArrowRight, Dumbbell, Plus, Trash2 } from 'lucide-react-native';
+import { Avatar, Btn, Card, Chip, Field, Pill, Screen, SectionTitle } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { captains, programs as programsApi } from '../data/store';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
-import { notAvailable } from '../components/notice';
 
-const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-const steps = ['المتدرب', 'الأيام', 'التمارين', 'المراجعة'];
+const WEEK = [
+  { key: 'sat', label: 'السبت' },
+  { key: 'sun', label: 'الأحد' },
+  { key: 'mon', label: 'الاثنين' },
+  { key: 'tue', label: 'الثلاثاء' },
+  { key: 'wed', label: 'الأربعاء' },
+  { key: 'thu', label: 'الخميس' },
+  { key: 'fri', label: 'الجمعة' },
+];
+
+type LibraryExercise = { id: string; name: string; muscleGroup: string | null };
+
+type Draft = {
+  dayKey: string;
+  label: string;
+  exercises: { exerciseId: string; name: string; sets: string; reps: number; restSeconds: number }[];
+};
+
+type Program = {
+  id: string;
+  traineeId: string | null;
+  name: string;
+  description: string;
+  isTemplate: boolean;
+  active: boolean;
+  days: {
+    id: string;
+    dayKey: string;
+    name: string;
+    workoutTitle: string;
+    exercises: { id: string; exerciseId: string; name: string; sets: string; reps: number; restSeconds: number }[];
+  }[];
+};
 
 export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
-  const tr = trainees.find((x) => x.id === route?.params?.traineeId) || trainees[0];
-  const [activeDays, setActiveDays] = useState<string[]>(['السبت', 'الاثنين', 'الأربعاء']);
-  const [day, setDay] = useState('السبت');
-  const toggle = (d: string) => setActiveDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]));
+  const programId: string | undefined = route?.params?.programId;
+
+  const trainees = useApiResource<{ trainees: { id: string; name: string; goal: string | null; planName: string }[] }>(
+    () => captains.trainees() as any,
+    { trainees: [] }
+  );
+  const library = useApiResource<{ exercises: LibraryExercise[] }>(() => programsApi.library({}), { exercises: [] });
+  const existing = useApiResource<{ program: Program } | null>(
+    () => (programId ? (programsApi.get(programId) as unknown as Promise<{ program: Program }>) : Promise.resolve(null)),
+    null,
+    [programId]
+  );
+
+  const [name, setName] = useState('');
+  const [traineeId, setTraineeId] = useState<string | null>(null);
+  const [isTemplate, setIsTemplate] = useState(false);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [activeDay, setActiveDay] = useState<string>('sat');
+  const [exerciseQuery, setExerciseQuery] = useState('');
+  const [saved, setSaved] = useState<string | null>(null);
+
+  const create = useApiAction(programsApi.create);
+  const addDay = useApiAction(programsApi.addDay);
+  const addExercise = useApiAction(programsApi.addExercise);
+  const removeExercise = useApiAction(programsApi.removeExercise);
+  const removeProgram = useApiAction(programsApi.remove);
+
+  const editing = Boolean(programId) && Boolean(existing.data?.program);
+  const program = existing.data?.program;
+
+  const traineeOptions = trainees.data.trainees || [];
+  const activeTrainee = useMemo(() => traineeOptions.find((tr) => tr.id === traineeId) || null, [traineeOptions, traineeId]);
+
+  const libraryFiltered = useMemo(() => {
+    const q = exerciseQuery.trim();
+    const rows = library.data.exercises || [];
+    return (q ? rows.filter((e) => e.name.includes(q) || (e.muscleGroup || '').includes(q)) : rows).slice(0, 40);
+  }, [library.data.exercises, exerciseQuery]);
+
+  const currentDraft = drafts.find((d) => d.dayKey === activeDay);
+
+  const toggleDay = (key: string) => {
+    setDrafts((prev) => {
+      if (prev.some((d) => d.dayKey === key)) return prev.filter((d) => d.dayKey !== key);
+      const label = WEEK.find((w) => w.key === key)?.label || key;
+      return [...prev, { dayKey: key, label, exercises: [] }];
+    });
+    setActiveDay(key);
+  };
+
+  const addToDay = (ex: LibraryExercise) => {
+    if (!currentDraft) {
+      Alert.alert('اختار يوم الأول', 'حدد يوم من أيام الأسبوع قبل ما تضيف تمرين');
+      return;
+    }
+    setDrafts((prev) =>
+      prev.map((d) =>
+        d.dayKey !== activeDay
+          ? d
+          : { ...d, exercises: [...d.exercises, { exerciseId: ex.id, name: ex.name, sets: '3', reps: 12, restSeconds: 60 }] }
+      )
+    );
+  };
+
+  const removeFromDay = (exerciseId: string, index: number) => {
+    setDrafts((prev) => prev.map((d) => (d.dayKey !== activeDay ? d : { ...d, exercises: d.exercises.filter((_, i) => i !== index) })));
+  };
+
+  const save = async () => {
+    const title = name.trim();
+    if (!title) {
+      Alert.alert('اسم البرنامج ناقص', 'اكتب اسم للبرنامج الأول');
+      return;
+    }
+    if (drafts.length === 0) {
+      Alert.alert('مفيش أيام', 'اختار يوم واحد على الأقل');
+      return;
+    }
+    const created = await create.run({
+      name: title,
+      traineeId: traineeId ?? undefined,
+      isTemplate,
+      days: drafts.map((d) => ({ dayKey: d.dayKey, name: d.label, workoutTitle: d.label })),
+    } as any);
+    if (!created) {
+      Alert.alert('مش عارفين نحفظ البرنامج', create.error || 'حاول تاني');
+      return;
+    }
+    // Push the exercises into the days the server just created.
+    const serverDays = created.program.days || [];
+    let failed = 0;
+    for (const draft of drafts) {
+      const day = serverDays.find((d) => d.dayKey === draft.dayKey);
+      if (!day) continue;
+      for (const ex of draft.exercises) {
+        const ok = await addExercise.run(day.id, { exerciseId: ex.exerciseId, sets: ex.sets, reps: ex.reps, restSeconds: ex.restSeconds });
+        if (!ok) failed += 1;
+      }
+    }
+    setSaved(created.program.id);
+    if (failed) {
+      Alert.alert('البرنامج اتحفظ', `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
+    } else {
+      Alert.alert('تم', 'البرنامج اتحفظ وكل تمارينه اتسجلت');
+    }
+    navigation?.replace?.('ProgramBuilder', { programId: created.program.id });
+  };
+
+  const removeCurrentExercise = async (id: string) => {
+    const ok = await removeExercise.run(id);
+    if (ok) existing.refresh();
+    else Alert.alert('مش عارفين نحذف التمرين', removeExercise.error || 'حاول تاني');
+  };
+
+  const addExerciseToExisting = async (ex: LibraryExercise) => {
+    const day = program?.days?.[0];
+    if (!day) {
+      Alert.alert('البرنامج مفيش فيه أيام', 'ضيف يوم الأول من الشاشة دي');
+      return;
+    }
+    const ok = await addExercise.run(day.id, { exerciseId: ex.id, sets: '3', reps: 12, restSeconds: 60 });
+    if (ok) existing.refresh();
+    else Alert.alert('مش عارفين نضيف التمرين', addExercise.error || 'حاول تاني');
+  };
+
+  const addFirstDay = async () => {
+    if (!program) return;
+    const used = new Set(program.days.map((d) => d.dayKey));
+    const next = WEEK.find((w) => !used.has(w.key));
+    if (!next) {
+      Alert.alert('كل أيام الأسبوع موجودة');
+      return;
+    }
+    const ok = await addDay.run(program.id, { dayKey: next.key, name: next.label, workoutTitle: next.label });
+    if (ok) existing.refresh();
+    else Alert.alert('مش عارفين نضيف يوم', addDay.error || 'حاول تاني');
+  };
+
+  const deleteProgram = () => {
+    if (!program) return;
+    Alert.alert('تحذف البرنامج؟', 'ده هيمسح كل أيامه وتمارينه', [
+      { text: 'إلغاء', style: 'cancel' },
+      {
+        text: 'احذف',
+        style: 'destructive',
+        onPress: async () => {
+          const ok = await removeProgram.run(program.id);
+          if (ok) navigation?.goBack?.();
+          else Alert.alert('مش عارفين نحذف', removeProgram.error || 'حاول تاني');
+        },
+      },
+    ]);
+  };
+
+  /* ------------------------------------------------------------- editing */
+
+  if (programId && existing.loading && !program) {
+    return <Screen><SectionLoading label="بنجيب البرنامج" /></Screen>;
+  }
+  if (programId && existing.error && !program) {
+    return <Screen><ErrorState message={existing.error} onRetry={existing.refresh} /></Screen>;
+  }
+
+  if (editing && program) {
+    return (
+      <Screen scroll bottomPad={130}>
+        <View style={s.top}>
+          <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
+            <ArrowRight size={20} color={colors.textDim} />
+          </Pressable>
+          <Text style={s.title}>{program.name}</Text>
+          <Pressable style={s.back} onPress={deleteProgram}>
+            <Trash2 size={17} color={colors.danger} />
+          </Pressable>
+        </View>
+
+        <Card>
+          <Text style={s.progName}>{program.name}</Text>
+          <Text style={s.progMeta}>
+            {program.isTemplate ? 'قالب' : 'برنامج متدرب'} · {program.days.length} أيام ·{' '}
+            {program.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
+          </Text>
+        </Card>
+
+        {program.days.length === 0 ? (
+          <EmptyState title="مفيش أيام في البرنامج" hint="ضيف يوم عشان تبدأ تحط تمارين" action={{ label: 'ضيف يوم', onPress: addFirstDay }} />
+        ) : (
+          program.days.map((day) => (
+            <View key={day.id}>
+              <SectionTitle title={day.name} action={`${day.exercises.length} تمرين`} />
+              {day.exercises.length === 0 ? (
+                <EmptyState title="اليوم فاضي" hint="اختار تمرين من المكتبة تحت" />
+              ) : (
+                <Card padded={false} style={{ overflow: 'hidden' }}>
+                  {day.exercises.map((ex, i) => (
+                    <View key={ex.id} style={[s.exRow, i < day.exercises.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+                      <Dumbbell size={16} color={colors.textFaint} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.exName}>{ex.name}</Text>
+                        <Text style={s.exMeta}>
+                          {ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.restSeconds} ثانية
+                        </Text>
+                      </View>
+                      <Pressable hitSlop={8} onPress={() => removeCurrentExercise(ex.id)}>
+                        <Trash2 size={15} color={colors.textFaint} />
+                      </Pressable>
+                    </View>
+                  ))}
+                </Card>
+              )}
+            </View>
+          ))
+        )}
+
+        <SectionTitle title="مكتبة التمارين" action="ضيف لأول يوم" onPress={addFirstDay} />
+        <Field placeholder="دوّر على تمرين" value={exerciseQuery} onChangeText={setExerciseQuery} />
+        <Card padded={false} style={{ overflow: 'hidden' }}>
+          {libraryFiltered.length === 0 ? (
+            <View style={{ padding: space.x3 }}>
+              <Text style={s.exMeta}>مفيش تمارين مطابقة</Text>
+            </View>
+          ) : (
+            libraryFiltered.map((ex, i) => (
+              <Pressable
+                key={ex.id}
+                onPress={() => addExerciseToExisting(ex)}
+                style={[s.exRow, i < libraryFiltered.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}
+              >
+                <Plus size={16} color={colors.accent} />
+                <View style={{ flex: 1 }}>
+                  <Text style={s.exName}>{ex.name}</Text>
+                  <Text style={s.exMeta}>{ex.muscleGroup || 'عام'}</Text>
+                </View>
+              </Pressable>
+            ))
+          )}
+        </Card>
+      </Screen>
+    );
+  }
+
+  /* ------------------------------------------------------------ creating */
 
   return (
-    <Screen scroll bottomPad={130}>
+    <Screen scroll bottomPad={140}>
       <View style={s.top}>
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.title}>برنامج جديد</Text>
-        <Pressable style={s.back} onPress={() => notAvailable()}>
-          <Copy size={17} color={colors.textDim} />
-        </Pressable>
+        <View style={{ width: 38 }} />
       </View>
 
-      <View style={s.steps}>
-        {steps.map((st, i) => (
-          <View key={st} style={s.stepItem}>
-            <View style={[s.stepDot, i <= 1 && { backgroundColor: colors.accent, borderColor: colors.accent }]}>
-              {i <= 1 ? <Check size={11} color="#fff" /> : <Text style={s.stepNum}>{i + 1}</Text>}
-            </View>
-            <Text style={[s.stepLabel, i <= 1 && { color: colors.text }]}>{st}</Text>
-            {i < steps.length - 1 && <View style={[s.stepLine, i <= 0 && { backgroundColor: colors.accent }]} />}
-          </View>
-        ))}
-      </View>
+      <Field label="اسم البرنامج" placeholder="مثال: تضخيم 4 أيام" value={name} onChangeText={setName} />
 
-      <Card style={{}}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar name={tr.name} size={42} />
-          <View style={{ flex: 1 }}>
-            <Text style={s.trName}>{tr.name}</Text>
-            <Text style={s.trMeta}>{tr.goal} · {tr.plan}</Text>
-          </View>
-          <Pill label="تغيير" tone="accent" />
-        </View>
-      </Card>
-
-      <SectionTitle title="أيام التمرين" action={`${activeDays.length} أيام`} />
+      <SectionTitle title="لمين البرنامج؟" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-        {days.map((d) => (
+        <Chip label="قالب عام" active={isTemplate} onPress={() => { setIsTemplate(true); setTraineeId(null); }} />
+        {traineeOptions.map((tr) => (
           <Chip
-            key={d}
-            label={d}
-            active={day === d}
-            onPress={() => {
-              setDay(d);
-              if (!activeDays.includes(d)) setActiveDays((p) => [...p, d]);
-            }}
+            key={tr.id}
+            label={tr.name}
+            active={traineeId === tr.id}
+            onPress={() => { setTraineeId(tr.id); setIsTemplate(false); }}
           />
         ))}
       </ScrollView>
-
-      <SectionTitle title={`تمارين ${day}`} action="+ تمرين" onPress={() => navigation?.navigate?.('AddExercise')} />
-
-      <Card padded={false} style={{ overflow: 'hidden', marginTop: 10 }}>
-        {exercises.map((ex, i) => (
-          <View key={ex.id} style={[s.exRow, i < exercises.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
-            <GripVertical size={16} color={colors.textFaint} />
+      {traineeOptions.length === 0 ? (
+        <Text style={s.hint}>لسه مفيش متدربين. تقدر تعمل قالب عام وتنزله لأي متدرب بعدين.</Text>
+      ) : activeTrainee ? (
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar name={activeTrainee.name} size={42} />
             <View style={{ flex: 1 }}>
-              <Text style={s.exName}>{ex.name}</Text>
-              <Text style={s.exMeta}>{ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.rest}</Text>
+              <Text style={s.exName}>{activeTrainee.name}</Text>
+              <Text style={s.exMeta}>{activeTrainee.goal || 'مفيش هدف'} · {activeTrainee.planName}</Text>
             </View>
-            <Pill label={ex.muscle} tone="neutral" />
-            <Pressable hitSlop={8} onPress={() => notAvailable()}><Trash2 size={15} color={colors.textFaint} /></Pressable>
+            <Pill label="مختار" tone="accent" />
           </View>
+        </Card>
+      ) : null}
+
+      <SectionTitle title="أيام التمرين" action={`${drafts.length} أيام`} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+        {WEEK.map((d) => (
+          <Chip key={d.key} label={d.label} active={drafts.some((x) => x.dayKey === d.key)} onPress={() => toggleDay(d.key)} />
         ))}
-        <Pressable style={s.addRow} onPress={() => navigation?.navigate?.('AddExercise')}>
-          <Plus size={16} color={colors.accent} />
-          <Text style={s.addText}>أضف تمرين لليوم ده</Text>
-        </Pressable>
-      </Card>
+      </ScrollView>
 
-      <Card style={{}}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <Text style={s.sumLabel}>إجمالي البرنامج</Text>
-            <Text style={s.sumValue}>{activeDays.length} أيام · {activeDays.length * exercises.length} تمرين</Text>
-          </View>
-          <Pill label="≈ 45 دقيقة للحصة" tone="info" />
-        </View>
-      </Card>
+      {drafts.length === 0 ? (
+        <EmptyState title="اختار أيام التمرين" hint="دوس على أي يوم فوق، وبعدها ضيف تمارينه" />
+      ) : (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+            {drafts.map((d) => (
+              <Chip key={d.dayKey} label={`${d.label} (${d.exercises.length})`} active={activeDay === d.dayKey} onPress={() => setActiveDay(d.dayKey)} />
+            ))}
+          </ScrollView>
 
-      <View style={s.footer}>
-        <Btn label="احفظ وابعت للمتدرب" onPress={() => navigation?.goBack?.()} />
+          {currentDraft && currentDraft.exercises.length > 0 ? (
+            <Card padded={false} style={{ overflow: 'hidden' }}>
+              {currentDraft.exercises.map((ex, i) => (
+                <View key={`${ex.exerciseId}-${i}`} style={[s.exRow, i < currentDraft.exercises.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+                  <Dumbbell size={16} color={colors.textFaint} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.exName}>{ex.name}</Text>
+                    <Text style={s.exMeta}>{ex.sets} × {ex.reps} · راحة {ex.restSeconds} ث</Text>
+                  </View>
+                  <Pressable hitSlop={8} onPress={() => removeFromDay(ex.exerciseId, i)}>
+                    <Trash2 size={15} color={colors.textFaint} />
+                  </Pressable>
+                </View>
+              ))}
+            </Card>
+          ) : (
+            <EmptyState title="اليوم لسه فاضي" hint="اختار تمرين من المكتبة تحت" />
+          )}
+        </>
+      )}
+
+      <SectionTitle title="مكتبة التمارين" />
+      <Field placeholder="دوّر على تمرين" value={exerciseQuery} onChangeText={setExerciseQuery} />
+      {library.loading && !library.data.exercises.length ? (
+        <SectionLoading label="بنجيب التمارين" />
+      ) : library.error && !library.data.exercises.length ? (
+        <ErrorState message={library.error} onRetry={library.refresh} />
+      ) : libraryFiltered.length === 0 ? (
+        <EmptyState title="مفيش تمارين" hint="جرّب كلمة تانية" />
+      ) : (
+        <Card padded={false} style={{ overflow: 'hidden' }}>
+          {libraryFiltered.map((ex, i) => (
+            <Pressable
+              key={ex.id}
+              onPress={() => addToDay(ex)}
+              style={[s.exRow, i < libraryFiltered.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}
+            >
+              <Plus size={16} color={colors.accent} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.exName}>{ex.name}</Text>
+                <Text style={s.exMeta}>{ex.muscleGroup || 'عام'}</Text>
+              </View>
+            </Pressable>
+          ))}
+        </Card>
+      )}
+
+      <View style={{ marginTop: 18 }}>
+        <Btn
+          label={create.busy ? 'بنحفظ…' : 'احفظ البرنامج'}
+          full
+          onPress={create.busy ? undefined : save}
+        />
       </View>
+      {saved ? <Text style={s.hint}>البرنامج اتحفظ. تقدر ترجعله من شاشة البرامج.</Text> : null}
     </Screen>
   );
 };
 
 const s = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  back: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.text },
-  steps: { flexDirection: 'row', marginTop: 18, alignItems: 'center', justifyContent: 'space-between' },
-  stepItem: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
-  stepDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surfaceUp, alignItems: 'center', justifyContent: 'center' },
-  stepNum: { fontFamily: fonts.medium, fontSize: 10, color: colors.textFaint },
-  stepLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint },
-  stepLine: { flex: 1, height: 1, backgroundColor: colors.line, marginHorizontal: 4 },
-  trName: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
-  trMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
-  chips: { gap: 8, paddingRight: 2, paddingVertical: 2 },
-  chipsOld: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  dayTabs: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  dayTab: { paddingHorizontal: 14, height: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  dayTabActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  dayTabText: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.textDim },
-  exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  back: { width: 38, height: 38, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text },
+  chips: { gap: 8, paddingVertical: 2 },
+  hint: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', lineHeight: 20 },
+  progName: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text, textAlign: 'right' },
+  progMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 3 },
+  exRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: space.x3, paddingVertical: 12 },
   exName: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
-  exMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
-  addRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.lineSoft },
-  addText: { fontFamily: fonts.medium, fontSize: size.small, color: colors.accent },
-  sumLabel: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
-  sumValue: { fontFamily: fonts.kufi, fontSize: size.small, color: colors.text, textAlign: 'right', marginTop: 3 },
-  footer: { marginTop: 18 },
+  exMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
 });

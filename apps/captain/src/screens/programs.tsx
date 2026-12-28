@@ -1,97 +1,137 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronLeft, Copy, Dumbbell, Plus, Utensils } from 'lucide-react-native';
-import { Btn, Card, Pill, Progress, Screen, SectionTitle } from '../components/ui';
-import { templates, trainees } from '../data/mock';
+import { Card, Pill, Screen, SectionTitle } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { captains, programs as programsApi } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
-export const ProgramsScreen: React.FC<any> = ({ navigation }) => (
-  <Screen scroll>
-    <View style={s.head}>
-      <View>
-        <Text style={s.title}>البرامج</Text>
-        <Text style={s.sub}>برامج التمرين والتغذية بتوع متدربينك</Text>
-      </View>
-      <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('ProgramBuilder')}>
-        <Plus size={19} color={colors.accent} />
-      </Pressable>
-    </View>
+type Program = {
+  id: string;
+  traineeId: string | null;
+  name: string;
+  description: string;
+  isTemplate: boolean;
+  active: boolean;
+  createdAt: string;
+  days: { id: string; name: string; workoutTitle: string; exercises: { id: string }[] }[];
+};
 
-    <Card tone="accent" style={s.cta}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={s.ctaIcon}><Dumbbell size={20} color={colors.accent} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.ctaTitle}>ابني برنامج جديد</Text>
-          <Text style={s.ctaSub}>من قالب جاهز أو من الصفر في دقايق</Text>
+export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
+  const list = useApiResource<{ programs: Program[] }>(() => programsApi.list() as Promise<{ programs: Program[] }>, { programs: [] });
+  const trainees = useApiResource<{ trainees: { id: string; name: string }[] }>(
+    () => captains.trainees() as Promise<{ trainees: { id: string; name: string }[] }>,
+    { trainees: [] }
+  );
+
+  const all = list.data.programs || [];
+  const nameOf = useMemo(() => {
+    const map = new Map((trainees.data.trainees || []).map((tr) => [tr.id, tr.name]));
+    return (id: string | null) => (id ? map.get(id) || 'متدرب' : null);
+  }, [trainees.data.trainees]);
+
+  const assigned = all.filter((p) => !p.isTemplate && p.traineeId);
+  const templates = all.filter((p) => p.isTemplate);
+
+  return (
+    <Screen scroll>
+      <View style={s.head}>
+        <View>
+          <Text style={s.title}>البرامج</Text>
+          <Text style={s.sub}>{all.length ? `${all.length} برنامج` : 'لسه مفيش برامج'}</Text>
         </View>
-        <ChevronLeft size={18} color={colors.accent} />
+        <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('ProgramBuilder')}>
+          <Plus size={19} color={colors.accent} />
+        </Pressable>
       </View>
-    </Card>
 
-    <SectionTitle title="برامج شغالة" action="الكل" />
-    <View style={{ gap: 10 }}>
-      {trainees.slice(0, 3).map((tr) => (
-        <Card key={tr.id} onPress={() => navigation?.navigate?.('TraineeProfile', { traineeId: tr.id })}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={s.progIcon}><Dumbbell size={17} color={colors.info} /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.progName}>{tr.plan}</Text>
-              <Text style={s.progMeta}>{tr.name} · {tr.sessionsDone}/{tr.sessionsTotal} حصة</Text>
-            </View>
-            <Pill label={`${Math.round(tr.progress * 100)}%`} tone="neutral" />
+      <Card tone="accent" style={s.cta} onPress={() => navigation?.navigate?.('ProgramBuilder')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={s.ctaIcon}><Dumbbell size={20} color={colors.accent} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.ctaTitle}>ابني برنامج جديد</Text>
+            <Text style={s.ctaSub}>اختار المتدرب، الأيام، والتمارين</Text>
           </View>
-          <View style={{ marginTop: 11 }}><Progress value={tr.progress} tone={colors.info} /></View>
-        </Card>
-      ))}
-    </View>
-
-    <SectionTitle title="قوالب جاهزة" action="مكتبة القوالب" onPress={() => navigation?.navigate?.('Templates')} />
-    <View style={{ gap: 10 }}>
-      {templates.slice(0, 3).map((tp) => (
-        <Card key={tp.id} onPress={() => navigation?.navigate?.('Templates')}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={s.tplIcon}><Copy size={16} color={colors.textDim} /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.tplTitle}>{tp.title}</Text>
-              <Text style={s.tplMeta}>{tp.days} أيام · {tp.exercises} تمرين · مستخدم {tp.uses} مرة</Text>
-            </View>
-            <ChevronLeft size={16} color={colors.textFaint} />
-          </View>
-        </Card>
-      ))}
-    </View>
-
-    <SectionTitle title="خطط التغذية" />
-    <Card onPress={() => navigation?.navigate?.('MealPlan')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={[s.tplIcon, { backgroundColor: colors.successSoft }]}><Utensils size={16} color={colors.success} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.tplTitle}>خطط أكل المتدربين</Text>
-          <Text style={s.tplMeta}>6 خطط شغالة · تعديل السعرات والوجبات</Text>
+          <ChevronLeft size={18} color={colors.accent} />
         </View>
-        <ChevronLeft size={16} color={colors.textFaint} />
-      </View>
-    </Card>
+      </Card>
 
-    <View style={{}}>
-      <Btn label="أضف تمرين للمكتبة" variant="soft" onPress={() => navigation?.navigate?.('AddExercise')} />
-    </View>
-  </Screen>
-);
+      <SectionTitle title="برامج المتدربين" />
+      {list.loading && !all.length ? (
+        <SectionLoading label="بنجيب البرامج" />
+      ) : list.error && !all.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : assigned.length === 0 ? (
+        <EmptyState title="مفيش برامج مخصصة" hint="ابني برنامج لأي متدرب من الزرار فوق" />
+      ) : (
+        <View style={{ gap: 10 }}>
+          {assigned.map((p) => (
+            <Card key={p.id} onPress={() => navigation?.navigate?.('ProgramBuilder', { programId: p.id })}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={s.progIcon}><Dumbbell size={17} color={colors.info} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.progName}>{p.name}</Text>
+                  <Text style={s.progMeta}>
+                    {nameOf(p.traineeId)} · {p.days.length} أيام · {p.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
+                  </Text>
+                </View>
+                {!p.active ? <Pill label="موقوف" tone="neutral" /> : null}
+                <ChevronLeft size={16} color={colors.textFaint} />
+              </View>
+            </Card>
+          ))}
+        </View>
+      )}
+
+      <SectionTitle title="قوالب جاهزة" action={templates.length ? 'الكل' : undefined} onPress={() => navigation?.navigate?.('Templates')} />
+      {templates.length === 0 ? (
+        <EmptyState title="مفيش قوالب" hint="أي برنامج بتعمله كقالب هيظهر هنا وتقدر تنزله لأي متدرب" />
+      ) : (
+        <View style={{ gap: 10 }}>
+          {templates.slice(0, 3).map((tp) => (
+            <Card key={tp.id} onPress={() => navigation?.navigate?.('Templates')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={s.tplIcon}><Copy size={16} color={colors.textDim} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.tplTitle}>{tp.name}</Text>
+                  <Text style={s.tplMeta}>{tp.days.length} أيام · {tp.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين</Text>
+                </View>
+                <ChevronLeft size={16} color={colors.textFaint} />
+              </View>
+            </Card>
+          ))}
+        </View>
+      )}
+
+      <SectionTitle title="خطط التغذية" />
+      <Card onPress={() => notAvailable('خطط التغذية')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={[s.tplIcon, { backgroundColor: colors.successSoft }]}><Utensils size={16} color={colors.success} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.tplTitle}>خطط الأكل</Text>
+            <Text style={s.tplMeta}>مش متاحة دلوقتي — هتيجي في تحديث جاي</Text>
+          </View>
+        </View>
+      </Card>
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
-  title: { fontFamily: fonts.display, fontSize: 24, color: colors.text, textAlign: 'right' },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 4 },
+  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.text, textAlign: 'right' },
   sub: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 3 },
-  iconBtn: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.accentLine, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  cta: { marginTop: 16 },
-  ctaIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  ctaTitle: { fontFamily: fonts.kufi, fontSize: size.h3 - 1, color: colors.text, textAlign: 'right' },
+  iconBtn: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  cta: { marginTop: 12 },
+  ctaIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  ctaTitle: { fontFamily: fonts.kufi, fontSize: size.body, color: colors.text, textAlign: 'right' },
   ctaSub: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
-  progIcon: { width: 38, height: 38, borderRadius: 11, backgroundColor: colors.infoSoft, alignItems: 'center', justifyContent: 'center' },
-  progName: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
-  progMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
+  progIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.infoSoft, alignItems: 'center', justifyContent: 'center' },
+  progName: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
+  progMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
   tplIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.surfaceUp, alignItems: 'center', justifyContent: 'center' },
   tplTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
-  tplMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
+  tplMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
 });
