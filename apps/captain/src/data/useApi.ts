@@ -22,31 +22,41 @@ export function useApiResource<T>(load: () => Promise<T>, fallback: T, deps: unk
   fallbackRef.current = fallback;
   const loadRef = useRef(load);
   loadRef.current = load;
+  // SPORTAK FIX: Only the latest request may update this resource; this also
+  // invalidates in-flight work when the screen unmounts or its dependencies change.
+  const requestId = useRef(0);
 
   const run = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     if (!isApiConfigured) {
       setData(fallbackRef.current);
       setLoading(false);
       setLive(false);
+      setError(null);
       return;
     }
     setLoading(true);
     try {
       const result = await loadRef.current();
+      if (currentRequest !== requestId.current) return;
       setData(result);
       setError(null);
       setLive(true);
     } catch (err) {
-      setData(fallbackRef.current);
+      if (currentRequest !== requestId.current) return;
+      // SPORTAK FIX: Preserve the last known-good data during transient API
+      // failures instead of replacing a populated screen with demo placeholders.
       setError(err instanceof Error ? err.message : t('حصل خطأ'));
       setLive(false);
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    run();
+    void run();
+    // Invalidate this request if the screen unmounts or its inputs change.
+    return () => { requestId.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
