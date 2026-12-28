@@ -1,28 +1,14 @@
--- Meal plans: a captain builds a plan of meals and items for one trainee,
--- and the trainee marks meals as eaten or skipped.
+-- Meal plans already existed in the first migration (meal_plans + meals with
+-- day_name / meal_type / macros / items). This extends them so a captain can
+-- give each meal a time and order, keep ingredients with quantities, and so a
+-- trainee can mark meals as eaten or skipped.
 
-CREATE TABLE IF NOT EXISTS meal_plans (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  captain_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  trainee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  title      TEXT NOT NULL,
-  notes      TEXT NOT NULL DEFAULT '',
-  active     BOOLEAN NOT NULL DEFAULT true,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS meal_plans_trainee_idx ON meal_plans (trainee_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS meal_plans_captain_idx ON meal_plans (captain_id, created_at DESC);
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true;
 
-CREATE TABLE IF NOT EXISTS meals (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  plan_id    UUID NOT NULL REFERENCES meal_plans(id) ON DELETE CASCADE,
-  name       TEXT NOT NULL,
-  time_label TEXT NOT NULL DEFAULT '',
-  order_index INT NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS meals_plan_idx ON meals (plan_id, order_index);
+ALTER TABLE meals ADD COLUMN IF NOT EXISTS time_label TEXT NOT NULL DEFAULT '';
+ALTER TABLE meals ADD COLUMN IF NOT EXISTS order_index INT NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS meals_plan_order_idx ON meals (meal_plan_id, order_index);
 
 CREATE TABLE IF NOT EXISTS meal_items (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),

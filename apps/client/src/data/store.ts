@@ -410,6 +410,48 @@ export const bookings = {
   cancel: (id: string) => api.post<{ session: Booking }>(`/api/bookings/${id}/cancel`),
 };
 
+/* -------------------------------------------------------------- meal plans */
+
+export type MealItem = { id: string; name: string; quantity: string };
+export type Meal = { id: string; name: string; timeLabel: string; items: MealItem[] };
+export type MealAdherence = { mealId: string; day: string; status: 'done' | 'skipped'; note: string };
+export type MealPlan = {
+  id: string;
+  captainId: string;
+  traineeId: string;
+  captainName?: string;
+  traineeName?: string;
+  title: string;
+  notes: string;
+  active: boolean;
+  createdAt: string | null;
+  meals: Meal[];
+  adherence: MealAdherence[];
+};
+
+export const mealPlans = {
+  list: (params: { traineeId?: string; day?: string } = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => value && query.set(key, String(value)));
+    const suffix = query.toString() ? `?${query}` : '';
+    return api.get<{ plans: MealPlan[] }>(`/api/meal-plans${suffix}`);
+  },
+  get: (id: string, day?: string) => api.get<{ plan: MealPlan }>(`/api/meal-plans/${id}${day ? `?day=${day}` : ''}`),
+  create: (input: { traineeId: string; title: string; notes?: string; meals?: { name: string; timeLabel?: string; items?: { name: string; quantity?: string }[] }[] }) =>
+    api.post<{ plan: MealPlan }>('/api/meal-plans', input),
+  update: (id: string, input: { title?: string; notes?: string; active?: boolean }) =>
+    api.patch<{ plan: MealPlan }>(`/api/meal-plans/${id}`, input),
+  remove: (id: string) => api.delete<{ ok: boolean }>(`/api/meal-plans/${id}`),
+  addMeal: (planId: string, input: { name: string; timeLabel?: string }) =>
+    api.post<{ plan: MealPlan }>(`/api/meal-plans/${planId}/meals`, input),
+  removeMeal: (mealId: string) => api.delete<{ ok: boolean }>(`/api/meals/${mealId}`),
+  addItem: (mealId: string, input: { name: string; quantity?: string }) =>
+    api.post<{ plan: MealPlan }>(`/api/meals/${mealId}/items`, input),
+  removeItem: (itemId: string) => api.delete<{ ok: boolean }>(`/api/meal-items/${itemId}`),
+  mark: (planId: string, input: { mealId: string; status: 'done' | 'skipped'; day?: string }) =>
+    api.post<{ plan: MealPlan }>(`/api/meal-plans/${planId}/adherence`, input),
+};
+
 /* -------------------------------------------------------------------- misc */
 
 export const misc = {

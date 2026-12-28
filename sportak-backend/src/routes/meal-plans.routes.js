@@ -45,7 +45,7 @@ async function loadPlan(planId, day) {
   const plan = rows[0];
   if (!plan) return null;
 
-  const meals = await query('SELECT * FROM meals WHERE plan_id = $1 ORDER BY order_index, created_at', [planId]);
+  const meals = await query('SELECT * FROM meals WHERE meal_plan_id = $1 ORDER BY order_index, created_at', [planId]);
   const mealIds = meals.rows.map((m) => m.id);
   const items = mealIds.length
     ? await query('SELECT * FROM meal_items WHERE meal_id = ANY($1::uuid[]) ORDER BY order_index, created_at', [mealIds])
@@ -61,7 +61,7 @@ async function loadPlan(planId, day) {
     plan,
     meals.rows.map((m) => ({
       id: m.id,
-      name: m.name,
+      name: m.title,
       timeLabel: m.time_label,
       orderIndex: m.order_index,
       items: items.rows
@@ -138,8 +138,8 @@ router.post(
       const id = inserted.rows[0].id;
       for (const [index, meal] of meals.entries()) {
         const mealRow = await client.query(
-          'INSERT INTO meals (plan_id, name, time_label, order_index) VALUES ($1, $2, $3, $4) RETURNING id',
-          [id, String(meal.name || `وجبة ${index + 1}`), String(meal.timeLabel || ''), index]
+          'INSERT INTO meals (meal_plan_id, day_name, meal_type, title, time_label, order_index) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+          [id, 'كل يوم', String(meal.type || 'meal'), String(meal.name || `وجبة ${index + 1}`), String(meal.timeLabel || ''), index]
         );
         const items = Array.isArray(meal.items) ? meal.items : [];
         for (const [itemIndex, item] of items.entries()) {
@@ -218,9 +218,11 @@ router.post(
     const name = String(req.body?.name || '').trim();
     if (!name) throw badRequest('اسم الوجبة مطلوب');
 
-    const order = await query('SELECT COALESCE(MAX(order_index), -1) + 1 AS next FROM meals WHERE plan_id = $1', [req.params.id]);
-    await query('INSERT INTO meals (plan_id, name, time_label, order_index) VALUES ($1, $2, $3, $4)', [
+    const order = await query('SELECT COALESCE(MAX(order_index), -1) + 1 AS next FROM meals WHERE meal_plan_id = $1', [req.params.id]);
+    await query('INSERT INTO meals (meal_plan_id, day_name, meal_type, title, time_label, order_index) VALUES ($1, $2, $3, $4, $5, $6)', [
       req.params.id,
+      'كل يوم',
+      String(req.body?.type || 'meal'),
       name,
       String(req.body?.timeLabel || ''),
       order.rows[0].next,
@@ -237,7 +239,7 @@ router.delete(
   asyncHandler(async (req, res) => {
     assertUuid(req.params.id, 'معرّف الوجبة');
     const { rows } = await query(
-      'SELECT m.id, p.captain_id FROM meals m JOIN meal_plans p ON p.id = m.plan_id WHERE m.id = $1',
+      'SELECT m.id, p.captain_id FROM meals m JOIN meal_plans p ON p.id = m.meal_plan_id WHERE m.id = $1',
       [req.params.id]
     );
     if (!rows[0]) throw notFound('الوجبة مش موجودة');
@@ -255,7 +257,7 @@ router.post(
   asyncHandler(async (req, res) => {
     assertUuid(req.params.id, 'معرّف الوجبة');
     const { rows } = await query(
-      'SELECT m.id, m.plan_id, p.captain_id FROM meals m JOIN meal_plans p ON p.id = m.plan_id WHERE m.id = $1',
+      'SELECT m.id, m.meal_plan_id, p.captain_id FROM meals m JOIN meal_plans p ON p.id = m.meal_plan_id WHERE m.id = $1',
       [req.params.id]
     );
     if (!rows[0]) throw notFound('الوجبة مش موجودة');
@@ -270,7 +272,7 @@ router.post(
       String(req.body?.quantity || ''),
       order.rows[0].next,
     ]);
-    res.status(201).json({ plan: await loadPlan(rows[0].plan_id) });
+    res.status(201).json({ plan: await loadPlan(rows[0].meal_plan_id) });
   })
 );
 
@@ -282,7 +284,7 @@ router.delete(
   asyncHandler(async (req, res) => {
     assertUuid(req.params.id, 'معرّف المكون');
     const { rows } = await query(
-      'SELECT i.id, p.captain_id FROM meal_items i JOIN meals m ON m.id = i.meal_id JOIN meal_plans p ON p.id = m.plan_id WHERE i.id = $1',
+      'SELECT i.id, p.captain_id FROM meal_items i JOIN meals m ON m.id = i.meal_id JOIN meal_plans p ON p.id = m.meal_plan_id WHERE i.id = $1',
       [req.params.id]
     );
     if (!rows[0]) throw notFound('المكون مش موجود');
@@ -307,7 +309,7 @@ router.post(
     if (!['done', 'skipped'].includes(status)) throw badRequest('الحالة لازم تكون done أو skipped');
     const day = String(req.body?.day || new Date().toISOString().slice(0, 10));
 
-    const belongs = await query('SELECT 1 FROM meals WHERE id = $1 AND plan_id = $2', [mealId, req.params.id]);
+    const belongs = await query('SELECT 1 FROM meals WHERE id = $1 AND meal_plan_id = $2', [mealId, req.params.id]);
     if (!belongs.rows[0]) throw badRequest('الوجبة دي مش من الخطة');
 
     await query(
