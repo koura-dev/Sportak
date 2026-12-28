@@ -1,111 +1,137 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, ChevronLeft, Dumbbell, Utensils } from 'lucide-react-native';
-import { Avatar, Card, Pill, Progress, Screen, Section, Spark } from '../components/ui';
-import { todayWorkout, weightSeries } from '../data/mock';
+import { ArrowRight, ChevronLeft, Dumbbell } from 'lucide-react-native';
+import { Avatar, Card, Pill, Progress, Screen, Section } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { programs as programsApi, subscriptions } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
-const weeks = [
-  { n: 1, title: 'الأساسيات', done: true },
-  { n: 2, title: 'زيادة الحمل', done: true },
-  { n: 3, title: 'تكثيف التمارين', done: false, current: true },
-  { n: 4, title: 'أسبوع راحة', done: false },
-];
+type Program = {
+  id: string;
+  captainId: string;
+  traineeId: string | null;
+  name: string;
+  description: string;
+  active: boolean;
+  days: { id: string; name: string; workoutTitle: string; exercises: { id: string; name: string; completed: boolean }[] }[];
+};
 
-export const ProgramScreen: React.FC<any> = ({ navigation }) => (
-  <Screen>
-    <View style={s.top}>
-      <Pressable style={s.iconBtn} onPress={() => navigation?.goBack?.()}>
-        <ArrowRight size={20} color={colors.ink2} />
-      </Pressable>
-      <Text style={s.title}>برنامجي</Text>
-      <View style={{ width: 42 }} />
-    </View>
+type Sub = { id: string; captainName?: string; planName?: string; endDate: string | null; status: string };
 
-    <Card style={{}}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Avatar name="أحمد سامي" size={42} />
-        <View style={{ flex: 1 }}>
-          <Text style={s.coachName}>أحمد سامي</Text>
-          <Text style={s.coachMeta}>باقة التضخيم · 3 شهور</Text>
-        </View>
-        <Pill label="الأسبوع 3" tone="primary" />
+export const ProgramScreen: React.FC<any> = ({ navigation }) => {
+  const list = useApiResource<{ programs: Program[] }>(() => programsApi.list() as Promise<{ programs: Program[] }>, { programs: [] });
+  const subs = useApiResource<{ subscriptions: Sub[] }>(() => subscriptions.list('active') as Promise<{ subscriptions: Sub[] }>, {
+    subscriptions: [],
+  });
+
+  const programs = list.data.programs || [];
+  const activeSub = (subs.data.subscriptions || [])[0] || null;
+  const program = programs[0] || null;
+
+  const totals = useMemo(() => {
+    if (!program) return { exercises: 0, done: 0 };
+    const exercises = program.days.reduce((n, d) => n + d.exercises.length, 0);
+    const done = program.days.reduce((n, d) => n + d.exercises.filter((e) => e.completed).length, 0);
+    return { exercises, done };
+  }, [program]);
+
+  const daysLeft = activeSub?.endDate ? Math.max(Math.ceil((new Date(activeSub.endDate).getTime() - Date.now()) / 86400000), 0) : null;
+
+  return (
+    <Screen scroll>
+      <View style={s.top}>
+        <Pressable style={s.iconBtn} onPress={() => navigation?.goBack?.()}>
+          <ArrowRight size={20} color={colors.ink2} />
+        </Pressable>
+        <Text style={s.title}>برنامجي</Text>
+        <View style={{ width: 42 }} />
       </View>
-      <View style={{}}>
-        <Progress value={3 / 12} />
-        <Text style={s.hint}>3 من 12 أسبوع · بيخلص بعد 46 يوم</Text>
-      </View>
-    </Card>
 
-    <Section title="الأسابيع" />
-    <View style={{ gap: 10 }}>
-      {weeks.map((w) => (
-        <Card key={w.n} style={w.current ? { borderWidth: 1.5, borderColor: colors.primary } : undefined}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={[s.weekNum, w.done && { backgroundColor: colors.mintSoft }, w.current && { backgroundColor: colors.primarySoft }]}>
-              <Text style={[s.weekNumText, w.done && { color: colors.mint }, w.current && { color: colors.primary }]}>{w.n}</Text>
+      {list.loading && !programs.length ? (
+        <SectionLoading label="بنجيب برنامجك" />
+      ) : list.error && !programs.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : !program ? (
+        <EmptyState
+          title="مفيش برنامج لسه"
+          hint="الكابتن بيبني البرنامج بعد ما اشتراكك يتأكد. كلّمه على الشات لو محتاج حاجة."
+          action={{ label: 'افتح الشات', onPress: () => navigation?.navigate?.('Chat') }}
+        />
+      ) : (
+        <>
+          <Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Avatar name={activeSub?.captainName || 'الكابتن'} size={42} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.coachName}>{activeSub?.captainName || 'الكابتن'}</Text>
+                <Text style={s.coachMeta}>{activeSub?.planName || program.name}</Text>
+              </View>
+              {daysLeft !== null ? <Pill label={`فاضل ${daysLeft} يوم`} tone="primary" /> : null}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.weekTitle}>أسبوع {w.n} — {w.title}</Text>
-              <Text style={s.weekMeta}>{w.done ? 'خلصت 4 تمارين' : w.current ? 'جاري دلوقتي · 2 من 5 خلصوا' : 'لسه ما بدأش'}</Text>
+            {totals.exercises > 0 ? (
+              <View style={{ marginTop: 12 }}>
+                <Progress value={totals.done / totals.exercises} />
+                <Text style={s.hint}>
+                  {totals.done} من {totals.exercises} تمرين خلصتهم
+                </Text>
+              </View>
+            ) : null}
+          </Card>
+
+          <Section title="البرنامج" />
+          <Card>
+            <Text style={s.coachName}>{program.name}</Text>
+            <Text style={s.coachMeta}>
+              {program.days.length} أيام · {totals.exercises} تمرين
+            </Text>
+            {program.description ? <Text style={[s.coachMeta, { marginTop: 8, lineHeight: 20 }]}>{program.description}</Text> : null}
+          </Card>
+
+          <Section title="أيام التمرين" />
+          {program.days.length === 0 ? (
+            <EmptyState title="البرنامج لسه فاضي" hint="الكابتن لسه بيضيف الأيام والتمارين" />
+          ) : (
+            <View style={{ gap: 10 }}>
+              {program.days.map((d, i) => {
+                const done = d.exercises.filter((e) => e.completed).length;
+                return (
+                  <Card
+                    key={d.id}
+                    onPress={() => navigation?.navigate?.('Workout', { programId: program.id, dayId: d.id })}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <View style={[s.dayNum, done === d.exercises.length && d.exercises.length > 0 && { backgroundColor: colors.mintSoft }]}>
+                        <Text style={[s.dayNumText, done === d.exercises.length && d.exercises.length > 0 && { color: colors.mint }]}>{i + 1}</Text>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.weekTitle}>{d.name}</Text>
+                        <Text style={s.weekMeta}>
+                          {d.exercises.length ? `${done} من ${d.exercises.length} خلصوا` : 'مفيش تمارين لسه'}
+                        </Text>
+                      </View>
+                      <ChevronLeft size={16} color={colors.faint} />
+                    </View>
+                  </Card>
+                );
+              })}
             </View>
-            <ChevronLeft size={16} color={colors.faint} />
-          </View>
-        </Card>
-      ))}
-    </View>
-
-    <Section title="متابعة الوزن" action="كل القياسات" onPress={() => navigation?.navigate?.('Progress')} />
-    <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <View>
-          <Text style={s.cardLabel}>آخر 7 قياسات</Text>
-          <Text style={s.big}>78.2 <Text style={s.unit}>كجم</Text></Text>
-        </View>
-        <Pill label="-4.2 كجم" tone="mint" />
-      </View>
-      <View style={{ marginTop: 10 }}><Spark data={weightSeries} color={colors.primary} height={70} /></View>
-    </Card>
-
-    <Section title="المكملات والخطة" />
-    <Card onPress={() => navigation?.navigate?.('MealPlan')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={s.icon2}><Utensils size={17} color={colors.mint} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.rowTitle}>خطة الأكل</Text>
-          <Text style={s.rowMeta}>2,360 كالوري · 165 جرام بروتين</Text>
-        </View>
-        <ChevronLeft size={16} color={colors.faint} />
-      </View>
-    </Card>
-    <Card style={{ marginTop: 10 }} onPress={() => navigation?.navigate?.('Workout')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={[s.icon2, { backgroundColor: colors.primarySoft }]}><Dumbbell size={17} color={colors.primary} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.rowTitle}>{todayWorkout.day}</Text>
-          <Text style={s.rowMeta}>{todayWorkout.done} من {todayWorkout.total} تمارين</Text>
-        </View>
-        <ChevronLeft size={16} color={colors.faint} />
-      </View>
-    </Card>
-  </Screen>
-);
+          )}
+        </>
+      )}
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   iconBtn: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
-  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   coachName: { fontFamily: fonts.kufi, fontSize: size.h3 - 1, color: colors.ink, textAlign: 'right' },
-  coachMeta: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 2 },
-  hint: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 6 },
-  weekNum: { width: 38, height: 38, borderRadius: 13, backgroundColor: colors.bgTint, alignItems: 'center', justifyContent: 'center' },
-  weekNumText: { fontFamily: fonts.kufi, fontSize: 13, color: colors.ink2 },
+  coachMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  hint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted, textAlign: 'right', marginTop: 6 },
+  dayNum: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.bgTint, alignItems: 'center', justifyContent: 'center' },
+  dayNumText: { fontFamily: fonts.display, fontSize: 14, color: colors.ink2 },
   weekTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
-  weekMeta: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 2 },
-  cardLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right' },
-  big: { fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: 'right', marginTop: 2 },
-  unit: { fontFamily: fonts.body, fontSize: 11, color: colors.muted },
-  icon2: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.mintSoft, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
-  rowMeta: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  weekMeta: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 3 },
 });
