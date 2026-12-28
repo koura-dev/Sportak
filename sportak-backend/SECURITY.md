@@ -20,9 +20,10 @@ What is implemented, and what to change before this is public.
 
 ## Before going public
 
-1. **Rotate the demo password.** `SEED_PASSWORD` is `Sportak123!` and the demo accounts are
-   documented. Delete or re-password them (`npm run seed` on an empty database, then change
-   the password from the app) before anyone real signs up.
+1. **Rotate the demo password.** The demo accounts exist only for a local seed, and the seed now
+   requires `SEED_PASSWORD` to be set — there is no default value. Delete or re-password them
+   (`npm run seed` on an empty database with your own `SEED_PASSWORD`, then change the password
+   from the app) before anyone real signs up.
 2. **Set real secrets.** `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
    twice, once for each JWT secret. Never commit `.env`.
 3. **HTTPS everywhere.** Terminate TLS at the host, force HTTPS, and keep HSTS on. Point the
