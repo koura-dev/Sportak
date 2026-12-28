@@ -1,19 +1,43 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Download, TrendingDown } from 'lucide-react-native';
-import { Bars, Btn, Card, Pill, Ring, Screen, SectionTitle, t } from '../components/ui';
-import { measurements, trainees, weightSeries } from '../data/mock';
+import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { Bars, Card, Pill, Screen, SectionTitle } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { captains, progress as progressApi } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
-import { notAvailable } from '../components/notice';
+
+type Measurement = {
+  id: string;
+  weight: number | null;
+  bodyFat: number | null;
+  chest: number | null;
+  waist: number | null;
+  arms: number | null;
+  thighs: number | null;
+  loggedAt: string;
+};
 
 export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
-  const tr = trainees.find((x) => x.id === route?.params?.traineeId) || trainees[0];
-  const history = [
-    { d: '28 ديسمبر', w: '78.2', fat: '16.4%', note: 'زيادة عضل ملحوظة' },
-    { d: '21 ديسمبر', w: '77.4', fat: '16.9%', note: 'التزام كامل' },
-    { d: '14 ديسمبر', w: '76.8', fat: '17.2%', note: 'تأخر تمرينين' },
-    { d: '7 ديسمبر', w: '76.1', fat: '17.6%', note: 'بداية الشهر' },
-  ];
+  const traineeId: string = route?.params?.traineeId ?? '';
+
+  const list = useApiResource<{ measurements: Measurement[] }>(
+    () => (traineeId ? (progressApi.list(traineeId) as Promise<{ measurements: Measurement[] }>) : Promise.resolve({ measurements: [] })),
+    { measurements: [] },
+    [traineeId]
+  );
+  const trainees = useApiResource<{ trainees: { id: string; name: string }[] }>(() => captains.trainees() as any, { trainees: [] });
+
+  const rows = list.data.measurements || [];
+  const name = (trainees.data.trainees || []).find((t) => t.id === traineeId)?.name || 'المتدرب';
+
+  const weights = useMemo(
+    () => rows.map((m) => m.weight).filter((w): w is number => typeof w === 'number').slice(0, 20).reverse(),
+    [rows]
+  );
+  const first = weights[0];
+  const last = weights[weights.length - 1];
+  const delta = weights.length >= 2 ? Math.round((last - first) * 10) / 10 : null;
 
   return (
     <Screen scroll>
@@ -21,67 +45,79 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>متابعة {tr.name.split(' ')[0]}</Text>
-        <Pressable style={s.back} onPress={() => notAvailable()}>
-          <Download size={17} color={colors.textDim} />
-        </Pressable>
+        <Text style={s.title}>قياسات {name}</Text>
+        <View style={{ width: 40 }} />
       </View>
 
-      <Card style={{}}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <Text style={s.label}>الوزن الحالي</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-              <Text style={s.big}>{weightSeries[weightSeries.length - 1]}</Text>
-              <Text style={s.unit}>كجم</Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-              <TrendingDown size={13} color={colors.success} />
-              <Text style={s.delta}>-1.4 كجم من بداية الشهر</Text>
-            </View>
-          </View>
-          <Ring size={72} stroke={7} value={tr.adherence} color={colors.success}>
-            <Text style={s.ringValue}>{Math.round(tr.adherence * 100)}%</Text>
-            <Text style={s.ringLabel}>التزام</Text>
-          </Ring>
+      {list.loading && !rows.length ? (
+        <SectionLoading label="بنجيب القياسات" />
+      ) : list.error && !rows.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : rows.length === 0 ? (
+        <View style={{ marginTop: 16 }}>
+          <EmptyState title="مفيش قياسات" hint="المتدرب هو اللي بيسجل وزنه وقياساته من تطبيقه، وأول ما يسجل هتلاقيها هنا" />
         </View>
-        <View style={{}}>
-          <Bars data={weightSeries} tone={colors.success} height={60} />
-        </View>
-      </Card>
+      ) : (
+        <>
+          {weights.length >= 2 ? (
+            <Card>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View>
+                  <Text style={s.cardLabel}>الوزن</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+                    <Text style={s.big}>{last}</Text>
+                    <Text style={s.unit}>كجم</Text>
+                    {delta !== null ? (
+                      <Pill label={`${delta > 0 ? '+' : ''}${delta}`} tone={delta <= 0 ? 'success' : 'warn'} icon={delta <= 0 ? <TrendingDown size={11} color={colors.success} /> : <TrendingUp size={11} color={colors.warn} />} />
+                    ) : null}
+                  </View>
+                </View>
+                <Text style={s.cardLabel}>{rows.length} قياس</Text>
+              </View>
+              <View style={{ marginTop: 12 }}>
+                <Bars data={weights} tone={colors.success} height={60} />
+              </View>
+            </Card>
+          ) : null}
 
-      <SectionTitle title="آخر القياسات" action="سجّل قياس" />
-      <View style={s.grid}>
-        {measurements.map((m) => (
-          <View key={m.label} style={s.cell}>
-            <Text style={s.cellLabel}>{m.label}</Text>
-            <Text style={s.cellValue}>{m.value}</Text>
+          <SectionTitle title="كل القياسات" />
+          <View style={{ gap: 10 }}>
+            {rows.map((m) => (
+              <Card key={m.id}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={s.date}>{new Date(m.loggedAt).toLocaleDateString('ar-EG')}</Text>
+                  {m.weight ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+                      <Text style={s.weight}>{m.weight}</Text>
+                      <Text style={s.unit}>كجم</Text>
+                    </View>
+                  ) : (
+                    <Text style={s.date}>مفيش وزن</Text>
+                  )}
+                </View>
+                <View style={s.grid}>
+                  {[
+                    { label: 'دهون', value: m.bodyFat, suffix: '%' },
+                    { label: 'صدر', value: m.chest, suffix: 'سم' },
+                    { label: 'وسط', value: m.waist, suffix: 'سم' },
+                    { label: 'ذراع', value: m.arms, suffix: 'سم' },
+                    { label: 'فخذ', value: m.thighs, suffix: 'سم' },
+                  ]
+                    .filter((x) => x.value !== null && x.value !== undefined)
+                    .map((x) => (
+                      <View key={x.label} style={s.cell}>
+                        <Text style={s.cellLabel}>{x.label}</Text>
+                        <Text style={s.cellValue}>
+                          {x.value} {x.suffix}
+                        </Text>
+                      </View>
+                    ))}
+                </View>
+              </Card>
+            ))}
           </View>
-        ))}
-      </View>
-
-      <SectionTitle title="سجل القياسات" />
-      <Card padded={false} style={{ overflow: 'hidden' }}>
-        {history.map((h, i) => (
-          <View key={h.d} style={[s.row, i < history.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
-            <View style={{ width: 78 }}>
-              <Text style={s.rowDate}>{h.d}</Text>
-              <Text style={s.rowNote}>{h.note}</Text>
-            </View>
-            <View style={{ flex: 1, alignItems: 'flex-start' }}>
-              <Text style={s.rowVal}>{h.w} كجم</Text>
-              <Text style={s.rowFat}>دهون {h.fat}</Text>
-            </View>
-            <Pill label={i === 0 ? 'الأحدث' : 'مؤكد'} tone={i === 0 ? 'accent' : 'neutral'} />
-          </View>
-        ))}
-      </Card>
-
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Btn label="ابعت تقرير للمتدرب" variant="soft" style={{ flex: 1 }} onPress={() => notAvailable()} />
-        <Btn label="عدّل البرنامج" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('ProgramBuilder', { traineeId: tr.id })} />
-      </View>
-      <Text style={[t.dim, { fontSize: 10.5, marginTop: 12, textAlign: 'center' }]}>التقرير بيتبعت كصورة على شات المتدرب</Text>
+        </>
+      )}
     </Screen>
   );
 };
@@ -90,19 +126,13 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   back: { width: 40, height: 40, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text },
-  label: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
-  big: { fontFamily: fonts.display, fontSize: 30, color: colors.text, marginTop: 2 },
-  unit: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim },
-  delta: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.success },
-  ringValue: { fontFamily: fonts.display, fontSize: 16, color: colors.text },
-  ringLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.textFaint },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { width: '47.5%', flexGrow: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 12 },
-  cellLabel: { fontFamily: fonts.body, fontSize: 10.5, color: colors.textFaint, textAlign: 'right' },
-  cellValue: { fontFamily: fonts.kufi, fontSize: 15, color: colors.text, textAlign: 'right', marginTop: 5 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
-  rowDate: { fontFamily: fonts.medium, fontSize: 11, color: colors.text, textAlign: 'right' },
-  rowNote: { fontFamily: fonts.body, fontSize: 9.5, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
-  rowVal: { fontFamily: fonts.kufi, fontSize: 13, color: colors.text },
-  rowFat: { fontFamily: fonts.body, fontSize: 10, color: colors.textDim, marginTop: 2 },
+  cardLabel: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },
+  big: { fontFamily: fonts.display, fontSize: 28, color: colors.text },
+  unit: { fontFamily: fonts.body, fontSize: 11, color: colors.textDim },
+  date: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim },
+  weight: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  cell: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.sm, backgroundColor: colors.surfaceUp },
+  cellLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.textFaint },
+  cellValue: { fontFamily: fonts.medium, fontSize: 11, color: colors.text, marginTop: 2 },
 });
