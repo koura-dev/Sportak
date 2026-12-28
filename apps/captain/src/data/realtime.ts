@@ -20,7 +20,9 @@ let pending: Promise<any | null> | null = null;
 function loadAbly(): any | null {
   try {
     // Required lazily so a build without the native websocket still starts.
-    return require('ably');
+    // @ably/pubsub-device is the SDK Ably requires on end-user devices on an
+    // MAU-billed account; the plain `ably` package is rejected there.
+    return require('@ably/pubsub-device');
   } catch {
     return null;
   }
@@ -35,8 +37,9 @@ export async function getRealtime(): Promise<any | null> {
   pending = (async () => {
     const mod = loadAbly();
     if (!mod) return null;
-    const Ably = mod.default ?? mod;
-    const client = new (Ably.Realtime ?? Ably)({
+    const create = mod.createClient ?? mod.default?.createClient;
+    if (typeof create !== 'function') return null;
+    const client = create({
       authCallback: async (_params: any, done: (err: any, tokenRequest: any) => void) => {
         try {
           const result = await request<{ tokenRequest: any }>('/api/realtime/token');

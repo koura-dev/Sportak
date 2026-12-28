@@ -20,8 +20,8 @@ function client() {
   if (!key) return null;
   if (!rest) {
     // Required lazily so a deployment without Ably never loads it.
-    const Ably = require('ably');
-    rest = new Ably.Rest({ key });
+    const { createHttpClient } = require('@ably/pubsub-server');
+    rest = createHttpClient({ key });
   }
   return rest;
 }
