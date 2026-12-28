@@ -1,7 +1,7 @@
 'use strict';
 
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 /**
  * Security headers. This is a JSON API, so the browser-facing defaults
@@ -34,7 +34,10 @@ const authLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
-  keyGenerator: (req) => `${req.ip}:${String(req.body?.identifier || req.body?.phone || '').slice(0, 40)}`,
+  // ipKeyGenerator normalises IPv6 to the /64 subnet, otherwise an attacker can
+  // rotate through addresses in one allocation and never hit the limit.
+  keyGenerator: (req) =>
+    `${ipKeyGenerator(req.ip)}:${String(req.body?.identifier || req.body?.phone || '').slice(0, 40)}`,
   message: { error: { code: 'rate_limited', message: 'محاولات كتير، استنى ربع ساعة وحاول تاني' } },
 });
 
