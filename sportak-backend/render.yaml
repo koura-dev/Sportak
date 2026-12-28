@@ -1,0 +1,16 @@
+# Render blueprint — free web service.
+# Set DATABASE_URL (Neon), the two JWT secrets, CORS_ORIGIN and the Google client ids
+# in the Render dashboard; never commit them.
+services:
+  - type: web
+    name: sportak-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_SSL
+        value: "true"

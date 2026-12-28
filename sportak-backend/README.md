@@ -1,0 +1,165 @@
+# Sportak backend
+
+Standalone API for the two Sportak apps (captain + client). Node.js + Express, PostgreSQL,
+own auth (bcrypt + JWT access/refresh), Socket.IO for realtime chat. No third-party auth
+service and no database credentials in the apps.
+
+```
+sportak-backend/
+  src/
+    server.js            HTTP + Socket.IO bootstrap
+    app.js               Express app, security middleware, route mounting
+    config.js            environment parsing
+    db/                  pool, migration runner, seed, migrations/*.sql
+    auth/                bcrypt helpers, JWT issuing/rotation, middleware
+    routes/              auth, me, captains, plans, subscriptions, sessions,
+                         programs, progress, chat, reviews, misc
+    realtime/chat.js     Socket.IO auth + message events
+    lib/                 errors, validation, serialisation, chat helpers
+  test/                  integration tests against a real Postgres
+```
+
+## Run it locally
+
+```bash
+cd sportak-backend
+cp .env.example .env          # fill DATABASE_URL + the two JWT secrets
+npm install
+npm run setup                 # migrations + demo seed
+npm start                     # http://localhost:4000
+```
+
+`npm run setup` is `migrate` then `seed`. Both are idempotent: migrations are recorded in
+`schema_migrations`, and the seed refuses to run twice unless you pass `--force`.
+
+You need a Postgres 13+ database. Locally that is usually:
+
+```bash
+createdb sportak
+# DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sportak
+```
+
+On a hosted Postgres (Neon, Render, Supabase) set `DATABASE_SSL=true` and put the full
+connection string — including `?sslmode=require` — in `DATABASE_URL`.
+
+### Demo accounts (from the seed)
+
+| role    | phone       | email               | password     |
+|---------|-------------|---------------------|--------------|
+| captain | 01000000001 | ahmed@sportak.app   | `Sportak123!` |
+| trainee | 01000000002 | mahmoud@sportak.app | `Sportak123!` |
+
+Login accepts either the phone number or the email. Change `SEED_PASSWORD` before seeding
+anything that is not throwaway.
+
+## Tests
+
+```bash
+DATABASE_URL=postgresql://postgres@127.0.0.1:5432/sportak_test npm test
+```
+
+The suite migrates and seeds an empty database, starts the API on a random port and runs
+the flows end to end: registration and login, token rotation, discovery, subscribing and
+captain approval, reviews and rating recalculation, programs, progress, sessions, chat with
+read receipts, notifications, the captain dashboard, Google token rejection, login
+throttling, security headers and Socket.IO authentication. Point `DATABASE_URL` at a
+throwaway database — the tests create users and data.
+
+## Auth
+
+- Passwords: bcrypt (10 rounds). `password_hash` is never selected into a response.
+- Access token: JWT, 15 minutes, `Authorization: Bearer <token>`.
+- Refresh token: JWT with a `jti`, 30 days, stored **hashed** in `refresh_tokens`. Every
+  refresh rotates the pair and revokes the old one; reuse of a revoked token is rejected.
+- Login identifier: phone or email. Phone numbers are normalised to `01xxxxxxxxx`, so
+  `+201000000001`, `0020…` and `2010…` all resolve to the same account.
+- Google: `POST /api/auth/google` with a Google ID token. The token is verified on the
+  server against `GOOGLE_CLIENT_ID` / `GOOGLE_ANDROID_CLIENT_IDS`; the account is matched by
+  Google subject id, or linked by verified email. The app never sends a user id.
+- `POST /api/auth/logout` revokes one refresh token, `logout-all` revokes every session.
+
+## Endpoints
+
+All responses are JSON. Errors are `{ "error": { "code", "message" } }` with a matching
+HTTP status.
+
+| method | path | who |
+|---|---|---|
+| POST | `/api/auth/register` | anyone |
+| POST | `/api/auth/login` | anyone |
+| POST | `/api/auth/google` | anyone |
+| POST | `/api/auth/refresh` | anyone with a refresh token |
+| POST | `/api/auth/logout`, `/api/auth/logout-all` | signed in |
+| GET/PATCH/DELETE | `/api/me` | signed in |
+| POST | `/api/me/password` | signed in |
+| GET | `/api/captains?q=&sport=&minPrice=&maxPrice=&verified=&sort=&page=` | anyone |
+| GET | `/api/captains/:id` | anyone (profile + plans + reviews) |
+| PATCH | `/api/captains/me` | captain |
+| GET | `/api/captains/me/trainees` | captain |
+| GET | `/api/captains/me/dashboard` | captain |
+| GET/POST/PATCH/DELETE | `/api/plans` | captain (list is public) |
+| POST | `/api/subscriptions` | trainee |
+| GET | `/api/subscriptions`, `/api/subscriptions/:id` | both sides |
+| POST | `/api/subscriptions/:id/approve\|reject` | captain |
+| POST | `/api/subscriptions/:id/cancel` | trainee |
+| GET/POST/PATCH/DELETE | `/api/sessions` | both sides |
+| GET/POST/PATCH/DELETE | `/api/programs` | captain writes, trainee reads |
+| POST | `/api/programs/:id/days` | captain |
+| POST | `/api/workout-days/:id/exercises` | captain |
+| PATCH | `/api/program-exercises/:id` | both (trainee ticks `completed`) |
+| GET/POST/DELETE | `/api/progress` | trainee writes, their captain reads |
+| GET/POST | `/api/conversations` | both |
+| GET/POST | `/api/conversations/:id/messages` | participants only |
+| POST | `/api/conversations/:id/read` | participants only |
+| GET/POST/PATCH | `/api/reviews` | trainee writes after subscribing |
+| GET/POST/DELETE | `/api/favorites` | trainee |
+| GET/POST | `/api/notifications`, `/api/notifications/:id/read` | signed in |
+| POST | `/api/reports` | signed in |
+| GET | `/api/exercises` | anyone |
+| GET | `/api/config` | anyone (manual transfer numbers) |
+| GET | `/health` | anyone |
+
+## Realtime chat
+
+Socket.IO on the same port as the API.
+
+```js
+const socket = io(API_URL, { auth: { token: accessToken } });
+socket.emit('conversation:join', { conversationId }, (ack) => {});
+socket.on('message:new', (message) => {});
+socket.emit('message:send', { conversationId, text }, (ack) => {});
+socket.emit('message:read', { conversationId });
+socket.on('typing', ({ conversationId, userId, isTyping }) => {});
+```
+
+The handshake is verified with the same access token. A socket can only join a room for a
+conversation it is part of; messages are written through the same helper as the REST route,
+so authorisation is identical on both paths.
+
+## Deploying on free tiers
+
+1. **Database — Neon** (free): create a project, copy the pooled connection string into
+   `DATABASE_URL`, set `DATABASE_SSL=true`. Free Neon suspends the compute after a few
+   minutes idle, so the first request after a pause takes a second or two. Run
+   `npm run migrate` once against it (locally, pointing at the Neon URL).
+2. **API — Render** (free web service): build `npm install`, start `npm start`, set the same
+   environment variables, and set `CORS_ORIGIN` to your web origins. Render's free instances
+   sleep after ~15 minutes of inactivity and cold-start in ~30–60 s, and the free Postgres
+   they offer expires — use Neon for the database. `render.yaml` in this folder is a starting
+   point.
+3. **HTTPS only.** Both hosts terminate TLS for you; never point the apps at `http://` except
+   at a LAN address during development.
+
+Free tiers are fine for a demo and for the first few users. They are not enough for real
+traffic: no backups, sleeping instances and no SLA.
+
+## Connecting the apps
+
+Both apps read one value: `EXPO_PUBLIC_API_URL`. That is the only server detail that ships
+in the APK — no database URL, no secrets.
+
+```bash
+EXPO_PUBLIC_API_URL=https://your-api.onrender.com npx expo prebuild  # or set it in eas.json
+```
+
+See `../apps/BACKEND.md` for the data layer and which screens are wired.

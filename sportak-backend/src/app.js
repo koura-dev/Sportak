@@ -1,0 +1,94 @@
+'use strict';
+
+const express = require('express');
+const cors = require('cors');
+const config = require('./config');
+const { ApiError } = require('./lib/errors');
+const { securityHeaders, apiLimiter, authLimiter } = require('./lib/security');
+
+const authRoutes = require('./routes/auth.routes');
+const meRoutes = require('./routes/me.routes');
+const captainsRoutes = require('./routes/captains.routes');
+const plansRoutes = require('./routes/plans.routes');
+const subscriptionsRoutes = require('./routes/subscriptions.routes');
+const sessionsRoutes = require('./routes/sessions.routes');
+const programsRoutes = require('./routes/programs.routes');
+const progressRoutes = require('./routes/progress.routes');
+const chatRoutes = require('./routes/chat.routes');
+const reviewsRoutes = require('./routes/reviews.routes');
+const miscRoutes = require('./routes/misc.routes');
+
+function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
+
+  // A wildcard origin is a development convenience only. In production the
+  // allowed origins must be listed explicitly, otherwise any website could
+  // call the API with the user's browser session.
+  if (config.isProd && config.corsOrigin === '*') {
+    throw new Error('CORS_ORIGIN must list the allowed origins in production (not *)');
+  }
+  app.use(
+    cors({
+      origin: config.corsOrigin === '*' ? true : config.corsOrigin.split(',').map((s) => s.trim()),
+      credentials: true,
+      methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      maxAge: 600,
+    })
+  );
+
+  app.use(express.json({ limit: '256kb' }));
+  app.use('/api', apiLimiter);
+
+  // Tiny request log — enough to debug a phone pointed at the API.
+  if (!config.isProd) {
+    app.use((req, res, next) => {
+      const started = Date.now();
+      res.on('finish', () => {
+        console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - started}ms`);
+      });
+      next();
+    });
+  }
+
+  app.get('/health', (_req, res) => res.json({ ok: true, env: config.env, time: new Date().toISOString() }));
+
+  app.use('/api/auth', authLimiter, authRoutes);
+  app.use('/api/me', meRoutes);
+  app.use('/api/captains', captainsRoutes);
+  app.use('/api/plans', plansRoutes);
+  app.use('/api/subscriptions', subscriptionsRoutes);
+  app.use('/api/sessions', sessionsRoutes);
+  app.use('/api/progress', progressRoutes);
+  app.use('/api/conversations', chatRoutes);
+  app.use('/api/reviews', reviewsRoutes);
+  app.use('/api', miscRoutes);
+  app.use('/api', programsRoutes);
+
+  app.use((req, res) => {
+    res.status(404).json({ error: { code: 'not_found', message: `مفيش مسار ${req.method} ${req.path}` } });
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err instanceof ApiError) {
+      return res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
+    }
+    if (err?.status && err?.code) {
+      return res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    }
+    if (err?.code === '23505') {
+      return res.status(409).json({ error: { code: 'conflict', message: 'البيانات دي موجودة قبل كده' } });
+    }
+    console.error('[api] unhandled error', err);
+    return res.status(500).json({ error: { code: 'server_error', message: 'حصل خطأ في السيرفر' } });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };
