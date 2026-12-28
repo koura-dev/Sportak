@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Plus, X } from 'lucide-react-native';
 import { Btn, Field, Pill, Screen, Toggle } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const AddPlanScreen: React.FC<any> = ({ navigation }) => (
   <Screen scroll bottomPad={120}>
@@ -31,7 +32,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation }) => (
             <X size={14} color={colors.textFaint} />
           </View>
         ))}
-        <Pressable style={s.addFeature}>
+        <Pressable style={s.addFeature} onPress={() => notAvailable()}>
           <Plus size={14} color={colors.accent} />
           <Text style={s.addFeatureText}>أضف ميزة</Text>
         </Pressable>

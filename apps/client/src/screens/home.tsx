@@ -26,6 +26,7 @@ const toCoach = (c: CaptainCard): Coach => ({
   certs: [],
 });
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const HomeScreen: React.FC<any> = ({ navigation }) => {
   const [sport, setSport] = useState('الكل');
@@ -46,7 +47,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
             <Text style={s.name}>{me.name}</Text>
           </View>
         </View>
-        <Pressable style={s.bell}>
+        <Pressable style={s.bell} onPress={() => notAvailable()}>
           <Bell size={19} color={colors.ink2} />
           <View style={s.dot} />
         </Pressable>

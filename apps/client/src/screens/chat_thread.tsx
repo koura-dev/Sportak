@@ -7,6 +7,7 @@ import { thread as demoThread } from '../data/mock';
 import { chat as chatApi, isApiConfigured, type Message } from '../data/store';
 import { conversationChannel, subscribe } from '../data/realtime';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const timeLabel = (iso: string) => {
   const d = new Date(iso);
@@ -141,7 +142,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.name} numberOfLines={1}>{peerName}</Text>
             <Text style={s.status}>{peerTyping ? 'بيكتب…' : isApiConfigured ? 'متصل' : 'نسخة تجريبية'}</Text>
           </View>
-          <Pressable style={s.icon}><Phone size={17} color={colors.ink2} /></Pressable>
+          <Pressable style={s.icon} onPress={() => notAvailable()}><Phone size={17} color={colors.ink2} /></Pressable>
         </View>
 
         <ScrollView ref={scrollRef} contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
@@ -181,7 +182,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
             multiline
             onSubmitEditing={send}
           />
-          <Pressable style={s.attach}><Paperclip size={18} color={colors.ink2} /></Pressable>
+          <Pressable style={s.attach} onPress={() => notAvailable()}><Paperclip size={18} color={colors.ink2} /></Pressable>
           <Pressable style={[s.send, busy && { opacity: 0.6 }]} onPress={send}>
             <Send size={18} color="#fff" />
           </Pressable>

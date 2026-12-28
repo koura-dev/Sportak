@@ -15,6 +15,7 @@ import {
 import { Avatar, Bars, Btn, Card, Pill, Ring, Screen, SectionTitle, StatTile, t } from '../components/ui';
 import { captain, requests, todaySessions, weekVolume } from '../data/mock';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const quick = [
   { id: 'q1', label: 'برنامج جديد', icon: <Dumbbell size={19} color={colors.accent} />, go: 'ProgramBuilder' },
@@ -147,8 +148,8 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
               </View>
             </View>
             <View style={s.reqActions}>
-              <Btn label="قبول" small style={{ flex: 1 }} />
-              <Btn label="رفض" small variant="ghost" style={{ flex: 1 }} />
+              <Btn label="قبول" small style={{ flex: 1 }} onPress={() => notAvailable()} />
+              <Btn label="رفض" small variant="ghost" style={{ flex: 1 }} onPress={() => notAvailable()} />
             </View>
           </Card>
         ))}

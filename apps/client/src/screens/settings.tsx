@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, ChevronLeft, Globe, Lock, Moon } from 'lucide-react-native';
 import { Card, Pill, Screen, Section } from '../components/ui';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const Toggle: React.FC<{ on: boolean; onChange: () => void }> = ({ on, onChange }) => (
   <Pressable onPress={onChange} style={[s.toggle, on && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
@@ -47,7 +48,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
           { id: 'g2', label: 'المظهر', value: 'فاتح', icon: <Moon size={17} color={colors.ink2} /> },
           { id: 'g3', label: 'الخصوصية', value: 'من يشوف بياناتي', icon: <Lock size={17} color={colors.ink2} /> },
         ].map((r, i, arr) => (
-          <Pressable key={r.id} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+          <Pressable key={r.id} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
             <View style={s.rowIcon}>{r.icon}</View>
             <Text style={s.label}>{r.label}</Text>
             <Pill label={r.value} tone="neutral" />
@@ -59,7 +60,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
       <Section title="الحساب" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         {['حذف الحساب', 'الشروط والأحكام', 'سياسة الخصوصية'].map((x, i, arr) => (
-          <Pressable key={x} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+          <Pressable key={x} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
             <Text style={[s.label, x === 'حذف الحساب' && { color: colors.rose }]}>{x}</Text>
             <ChevronLeft size={15} color={colors.faint} />
           </Pressable>

@@ -4,6 +4,7 @@ import { ArrowRight, Check, Copy, GripVertical, Plus, Trash2 } from 'lucide-reac
 import { Avatar, Btn, Card, Chip, Pill, Screen, SectionTitle } from '../components/ui';
 import { exercises, trainees } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const steps = ['المتدرب', 'الأيام', 'التمارين', 'المراجعة'];
@@ -21,7 +22,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.title}>برنامج جديد</Text>
-        <Pressable style={s.back}>
+        <Pressable style={s.back} onPress={() => notAvailable()}>
           <Copy size={17} color={colors.textDim} />
         </Pressable>
       </View>
@@ -75,7 +76,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
               <Text style={s.exMeta}>{ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.rest}</Text>
             </View>
             <Pill label={ex.muscle} tone="neutral" />
-            <Pressable hitSlop={8}><Trash2 size={15} color={colors.textFaint} /></Pressable>
+            <Pressable hitSlop={8} onPress={() => notAvailable()}><Trash2 size={15} color={colors.textFaint} /></Pressable>
           </View>
         ))}
         <Pressable style={s.addRow} onPress={() => navigation?.navigate?.('AddExercise')}>

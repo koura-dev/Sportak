@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Coffee, Moon, Plus, Sun, Utensils } from 'lucide-react-native';
 import { Card, Pill, Screen, SectionTitle, StatTile } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const meals = [
   { id: 'm1', name: 'الفطار', time: '8:00 ص', kcal: 620, items: 'شوفان 80 جم · 3 بيضات · موز · عسل', icon: <Coffee size={16} color={colors.warn} /> },
@@ -18,7 +19,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => (
         <ArrowRight size={20} color={colors.textDim} />
       </Pressable>
       <Text style={s.title}>خطة الأكل</Text>
-      <Pressable style={s.back}><Plus size={18} color={colors.accent} /></Pressable>
+      <Pressable style={s.back} onPress={() => notAvailable()}><Plus size={18} color={colors.accent} /></Pressable>
     </View>
 
     <View style={s.stats}>

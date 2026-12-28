@@ -16,6 +16,7 @@ import {
 import { Avatar, Card, Pill, Screen, SectionTitle } from '../components/ui';
 import { captain } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { auth } from '../data/store';
 
 export const AccountScreen: React.FC<any> = ({ navigation }) => {
   const groups = [
@@ -99,7 +100,16 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         </View>
       ))}
 
-      <Pressable style={s.logout} onPress={() => navigation?.replace?.('Login')}>
+      <Pressable
+        style={s.logout}
+        onPress={async () => {
+          try {
+            await auth.logout();
+          } finally {
+            navigation?.reset?.({ index: 0, routes: [{ name: 'Login' }] });
+          }
+        }}
+      >
         <LogOut size={17} color={colors.danger} />
         <Text style={s.logoutText}>تسجيل الخروج</Text>
       </Pressable>

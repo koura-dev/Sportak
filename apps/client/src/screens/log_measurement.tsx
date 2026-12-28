@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Camera } from 'lucide-react-native';
 import { Btn, Card, Field, Screen } from '../components/ui';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => (
   <Screen bottomPad={120}>
@@ -28,7 +29,7 @@ export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => (
         <View style={{ flex: 1 }}><Text style={s.label}>محيط الرجل</Text><Field defaultValue="58" keyboardType="numeric" /></View>
       </View>
 
-      <Pressable style={s.photo}>
+      <Pressable style={s.photo} onPress={() => notAvailable()}>
         <Camera size={20} color={colors.primary} />
         <Text style={s.photoTitle}>أضف صورة للقياس</Text>
         <Text style={s.photoSub}>اختياري · بتساعد الكابتن يشوف الفرق</Text>

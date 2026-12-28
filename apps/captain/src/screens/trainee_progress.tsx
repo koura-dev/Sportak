@@ -4,6 +4,7 @@ import { ArrowRight, Download, TrendingDown } from 'lucide-react-native';
 import { Bars, Btn, Card, Pill, Ring, Screen, SectionTitle, t } from '../components/ui';
 import { measurements, trainees, weightSeries } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
   const tr = trainees.find((x) => x.id === route?.params?.traineeId) || trainees[0];
@@ -21,7 +22,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.title}>متابعة {tr.name.split(' ')[0]}</Text>
-        <Pressable style={s.back}>
+        <Pressable style={s.back} onPress={() => notAvailable()}>
           <Download size={17} color={colors.textDim} />
         </Pressable>
       </View>
@@ -77,7 +78,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Btn label="ابعت تقرير للمتدرب" variant="soft" style={{ flex: 1 }} />
+        <Btn label="ابعت تقرير للمتدرب" variant="soft" style={{ flex: 1 }} onPress={() => notAvailable()} />
         <Btn label="عدّل البرنامج" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('ProgramBuilder', { traineeId: tr.id })} />
       </View>
       <Text style={[t.dim, { fontSize: 10.5, marginTop: 12, textAlign: 'center' }]}>التقرير بيتبعت كصورة على شات المتدرب</Text>

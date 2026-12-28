@@ -4,6 +4,8 @@ import { ChevronLeft, CreditCard, HelpCircle, LogOut, Settings, Shield, Target, 
 import { Avatar, Card, Pill, Progress, Screen, Section } from '../components/ui';
 import { me } from '../data/mock';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
+import { auth } from '../data/store';
 
 export const AccountScreen: React.FC<any> = ({ navigation }) => (
   <Screen>
@@ -53,7 +55,16 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </Card>
 
-    <Pressable style={s.logout}>
+    <Pressable
+      style={s.logout}
+      onPress={async () => {
+        try {
+          await auth.logout();
+        } finally {
+          navigation?.reset?.({ index: 0, routes: [{ name: 'Login' }] });
+        }
+      }}
+    >
       <LogOut size={17} color={colors.rose} />
       <Text style={s.logoutText}>تسجيل الخروج</Text>
     </Pressable>

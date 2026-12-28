@@ -5,6 +5,7 @@ import { ArrowRight, Award, BadgeCheck, Bookmark, ChevronLeft, MessageCircle, St
 import { Avatar, Btn, Card, Pill, Progress, Screen, Section, Stars, t } from '../components/ui';
 import { coaches, plans, reviews } from '../data/mock';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
   const coach = coaches.find((c) => c.id === route?.params?.coachId) || coaches[0];
@@ -16,8 +17,8 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable style={s.iconBtn}><MessageCircle size={18} color={colors.ink2} /></Pressable>
-          <Pressable style={s.iconBtn}><Bookmark size={18} color={colors.ink2} /></Pressable>
+          <Pressable style={s.iconBtn} onPress={() => notAvailable()}><MessageCircle size={18} color={colors.ink2} /></Pressable>
+          <Pressable style={s.iconBtn} onPress={() => notAvailable()}><Bookmark size={18} color={colors.ink2} /></Pressable>
         </View>
       </View>
 

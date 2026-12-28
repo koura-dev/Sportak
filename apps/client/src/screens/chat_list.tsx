@@ -6,6 +6,7 @@ import { chats as demoChats } from '../data/mock';
 import { chat, type Conversation } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const timeLabel = (iso: string) => {
   const d = new Date(iso);
@@ -47,7 +48,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
             {unread} رسايل مش مقروءة{live ? '' : ' · نسخة تجريبية'}
           </Text>
         </View>
-        <Pressable style={s.iconBtn}>
+        <Pressable style={s.iconBtn} onPress={() => notAvailable()}>
           <PenSquare size={18} color={colors.primary} />
         </Pressable>
       </View>

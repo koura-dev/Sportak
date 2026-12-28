@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal } from 'lucide-react-native';
 import { Avatar, Card, Chip, Field, Screen, Stars } from '../components/ui';
 import { coaches, sports } from '../data/mock';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const ExploreScreen: React.FC<any> = ({ navigation }) => {
   const [sport, setSport] = useState('كمال أجسام');
@@ -14,7 +15,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
           <Text style={s.title}>استكشف الكباتن</Text>
           <Text style={s.sub}>{coaches.length} كابتن متاحين في {sport}</Text>
         </View>
-        <Pressable style={s.iconBtn}><SlidersHorizontal size={18} color={colors.ink2} /></Pressable>
+        <Pressable style={s.iconBtn} onPress={() => notAvailable()}><SlidersHorizontal size={18} color={colors.ink2} /></Pressable>
       </View>
 
       <Field placeholder="ابحث باسم الكابتن" icon={<Search size={18} color={colors.faint} />} style={{}} />

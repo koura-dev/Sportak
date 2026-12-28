@@ -4,6 +4,7 @@ import { ArrowRight, Dumbbell, MessageSquare, Phone, Target, TrendingUp } from '
 import { Avatar, Bars, Btn, Card, Pill, Progress, Screen, SectionTitle, t } from '../components/ui';
 import { measurements, trainees, weightSeries } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
   const tr = trainees.find((x) => x.id === route?.params?.traineeId) || trainees[0];
@@ -15,7 +16,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.topTitle}>ملف المتدرب</Text>
-        <Pressable style={s.back}>
+        <Pressable style={s.back} onPress={() => notAvailable()}>
           <Phone size={18} color={colors.textDim} />
         </Pressable>
       </View>

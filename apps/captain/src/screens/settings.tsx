@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, ChevronLeft, Globe, Lock, Moon, Volume2 } from 'lucide-react-native';
 import { Card, Pill, Screen, SectionTitle, Toggle } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const SettingsScreen: React.FC<any> = ({ navigation }) => {
   const [push, setPush] = useState(true);
@@ -45,7 +46,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
       <SectionTitle title="عام" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         {rows.map((r, i) => (
-          <Pressable key={r.id} style={[s.row, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+          <Pressable key={r.id} style={[s.row, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
             <View style={s.rowIcon}>{r.icon}</View>
             <Text style={s.label}>{r.label}</Text>
             <Pill label={r.value} tone="neutral" />
@@ -57,7 +58,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
       <SectionTitle title="الحساب" />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         {['حذف الحساب', 'الشروط والأحكام', 'سياسة الخصوصية'].map((x, i, arr) => (
-          <Pressable key={x} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+          <Pressable key={x} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => notAvailable()}>
             <Text style={[s.label, x === 'حذف الحساب' && { color: colors.danger }]}>{x}</Text>
             <ChevronLeft size={15} color={colors.textFaint} />
           </Pressable>

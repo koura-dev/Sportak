@@ -4,6 +4,7 @@ import { ArrowRight, Star } from 'lucide-react-native';
 import { Avatar, Btn, Card, Chip, Screen } from '../components/ui';
 import { coaches } from '../data/mock';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const RateCoachScreen: React.FC<any> = ({ navigation }) => {
   const [rating, setRating] = useState(5);
@@ -49,7 +50,7 @@ export const RateCoachScreen: React.FC<any> = ({ navigation }) => {
       <View style={{}}>
         <Btn label="ابعت التقييم" onPress={() => navigation?.goBack?.()} />
       </View>
-      <Pressable style={{ alignItems: 'center' }}><Text style={s.skip}>مش دلوقتي</Text></Pressable>
+      <Pressable style={{ alignItems: 'center' }} onPress={() => notAvailable()}><Text style={s.skip}>مش دلوقتي</Text></Pressable>
     </Screen>
   );
 };

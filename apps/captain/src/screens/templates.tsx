@@ -4,6 +4,7 @@ import { ArrowRight, Layers, Search } from 'lucide-react-native';
 import { Btn, Card, Field, Pill, Screen } from '../components/ui';
 import { templates } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const TemplatesScreen: React.FC<any> = ({ navigation }) => (
   <Screen scroll>
@@ -32,7 +33,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => (
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
             <Btn label="استخدم القالب" small style={{ flex: 1 }} onPress={() => navigation?.navigate?.('ProgramBuilder')} />
-            <Btn label="معاينة" small variant="ghost" style={{ width: 96 }} />
+            <Btn label="معاينة" small variant="ghost" style={{ width: 96 }} onPress={() => notAvailable()} />
           </View>
         </Card>
       ))}

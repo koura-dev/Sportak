@@ -4,6 +4,7 @@ import { ChevronLeft, Search, SlidersHorizontal } from 'lucide-react-native';
 import { Avatar, Card, Chip, Field, Pill, Progress, Screen } from '../components/ui';
 import { trainees } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const filters = ['الكل', 'نشط', 'بينتهي قريب', 'متوقف'];
 
@@ -26,7 +27,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
           <Text style={s.title}>متدربيني</Text>
           <Text style={s.sub}>{trainees.length} متدرب · 4 نشطين النهاردة</Text>
         </View>
-        <Pressable style={s.iconBtn}>
+        <Pressable style={s.iconBtn} onPress={() => notAvailable()}>
           <SlidersHorizontal size={18} color={colors.textDim} />
         </Pressable>
       </View>

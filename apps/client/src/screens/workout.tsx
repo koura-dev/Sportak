@@ -5,6 +5,7 @@ import { ArrowRight, Check, Clock, Dumbbell, Play, Timer } from 'lucide-react-na
 import { Btn, Card, Pill, Progress, Screen, Section } from '../components/ui';
 import { todayWorkout } from '../data/mock';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
   <Screen>
@@ -32,7 +33,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
     <Section title="تمارين اليوم" action="ابدأ التمرين" />
     <View style={{ gap: 10 }}>
       {todayWorkout.exercises.map((ex, i) => (
-        <Card key={ex.id} onPress={() => navigation?.navigate?.('ExerciseDetails')}>
+        <Card key={ex.id} onPress={() => notAvailable('تفاصيل التمرين')}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={[s.num, ex.done && { backgroundColor: colors.mintSoft }]}>
               {ex.done ? <Check size={16} color={colors.mint} /> : <Text style={s.numText}>{i + 1}</Text>}
@@ -60,7 +61,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation }) => (
     </Card>
 
     <View style={{}}>
-      <Btn label="افتح مؤقت التمرين" variant="soft" onPress={() => {}} />
+      <Btn label="افتح مؤقت التمرين" variant="soft" onPress={() => notAvailable()} />
     </View>
   </Screen>
 );

@@ -4,6 +4,7 @@ import { ArrowRight, Camera } from 'lucide-react-native';
 import { Avatar, Btn, Chip, Field, Screen } from '../components/ui';
 import { captain } from '../data/mock';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 const specialties = ['تضخيم', 'تنشيف', 'مبتدئين', 'إصابات وتأهيل', 'ناشئين', 'سيدات'];
 
@@ -19,7 +20,7 @@ export const EditProfileScreen: React.FC<any> = ({ navigation }) => (
 
     <View style={s.avatarBlock}>
       <Avatar name={captain.name} size={84} />
-      <Pressable style={s.camera}>
+      <Pressable style={s.camera} onPress={() => notAvailable()}>
         <Camera size={15} color="#fff" />
       </Pressable>
       <Text style={s.avatarHint}>صورة واضحة بتبني ثقة أسرع</Text>

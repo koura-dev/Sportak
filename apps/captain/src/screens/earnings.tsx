@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowRight, ArrowUpRight, Info } from 'lucide-react-nati
 import { Btn, Card, Pill, Screen, SectionTitle, StatTile, t } from '../components/ui';
 import { captain, transactions } from '../data/mock';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const EarningsScreen: React.FC<any> = ({ navigation }) => (
   <Screen scroll>
@@ -23,8 +24,8 @@ export const EarningsScreen: React.FC<any> = ({ navigation }) => (
         <Text style={s.heroCur}>ج.م</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-        <Btn label="اسحب على فودافون كاش" small style={{ flex: 1 }} />
-        <Btn label="إنستاباي" small variant="ghost" style={{ flex: 1 }} />
+        <Btn label="اسحب على فودافون كاش" small style={{ flex: 1 }} onPress={() => notAvailable()} />
+        <Btn label="إنستاباي" small variant="ghost" style={{ flex: 1 }} onPress={() => notAvailable()} />
       </View>
       <View style={s.heroFoot}>
         <Info size={13} color={colors.textFaint} />

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, BadgeCheck, FileText, ImagePlus, Upload } from 'lucide-react-native';
 import { Btn, Card, Pill, Screen, SectionTitle } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { notAvailable } from '../components/notice';
 
 export const CertificatesScreen: React.FC<any> = ({ navigation }) => (
   <Screen scroll>
@@ -41,7 +42,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => (
           </View>
         </Card>
       ))}
-      <Pressable style={s.uploadBox}>
+      <Pressable style={s.uploadBox} onPress={() => notAvailable()}>
         <Upload size={20} color={colors.accent} />
         <Text style={s.uploadText}>ارفع شهادة جديدة (PDF أو صورة)</Text>
       </Pressable>
@@ -55,7 +56,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => (
           <Text style={s.thumbText}>قبل / بعد</Text>
         </View>
       ))}
-      <Pressable style={[s.thumb, { borderStyle: 'dashed', borderColor: colors.accentLine }]}>
+      <Pressable style={[s.thumb, { borderStyle: 'dashed', borderColor: colors.accentLine }]} onPress={() => notAvailable()}>
         <Upload size={18} color={colors.accent} />
         <Text style={[s.thumbText, { color: colors.accent }]}>أضف</Text>
       </Pressable>
