@@ -30,7 +30,8 @@ function shotRoute(): string | undefined {
   }
 }
 
-const TABS = ['Home', 'Subscriptions', 'Chat', 'Saved', 'Profile'];
+// SPORTAK FIX: Explore is the tab route; Subscriptions is a separate stack screen.
+const TABS = ['Home', 'Explore', 'Chat', 'Saved', 'Profile'];
 
 export default function App() {
   const [langReady, setLangReady] = useState(false);
