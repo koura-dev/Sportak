@@ -133,7 +133,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
       <SectionTitle
         title="تقدم الوزن"
-        action={measurements.length ? 'كل القياسات' : undefined}
+        action="كل القياسات"
         onPress={() => navigation?.navigate?.('TraineeProgress', { traineeId: trainee.id })}
       />
       {history.loading && !measurements.length ? (
@@ -141,7 +141,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
       ) : history.error && !measurements.length ? (
         <ErrorState message={history.error} onRetry={history.refresh} />
       ) : weights.length === 0 ? (
-        <EmptyState title="مفيش قياسات لسه" hint="المتدرب هو اللي بيسجل وزنه وقياساته من تطبيقه" />
+        <EmptyState title="مفيش قياسات لسه" hint="سجل أول قياس للمتدرب من زرار كل القياسات" action={{ label: "سجل قياس", onPress: () => navigation?.navigate?.("TraineeProgress", { traineeId: trainee.id }) }} />
       ) : (
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>

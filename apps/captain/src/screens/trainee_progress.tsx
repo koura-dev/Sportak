@@ -1,10 +1,10 @@
-import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react-native';
-import { Bars, Card, Pill, Screen, SectionTitle } from '../components/ui';
+import React, { useMemo, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowRight, Plus, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { Bars, Btn, Card, Field, Pill, Screen, SectionTitle } from '../components/ui';
 import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, progress as progressApi } from '../data/store';
-import { useApiResource } from '../data/useApi';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 
 type Measurement = {
@@ -27,6 +27,46 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
     [traineeId]
   );
   const trainees = useApiResource<{ trainees: { id: string; name: string }[] }>(() => captains.trainees() as any, { trainees: [] });
+  const log = useApiAction(progressApi.log);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [weight, setWeight] = useState('');
+  const [bodyFat, setBodyFat] = useState('');
+  const [waist, setWaist] = useState('');
+  const [chest, setChest] = useState('');
+  const [arms, setArms] = useState('');
+  const [thighs, setThighs] = useState('');
+
+  const num = (text: string) => {
+    const value = Number(text.replace(',', '.').trim());
+    return text.trim() === '' || !Number.isFinite(value) ? null : value;
+  };
+
+  const save = async () => {
+    if (!traineeId) return;
+    const payload = {
+      traineeId,
+      weight: num(weight),
+      bodyFat: num(bodyFat),
+      waist: num(waist),
+      chest: num(chest),
+      arms: num(arms),
+      thighs: num(thighs),
+    };
+    if ([payload.weight, payload.bodyFat, payload.waist, payload.chest, payload.arms, payload.thighs].every((v) => v === null)) {
+      Alert.alert('مفيش قياس', 'سجل قياس واحد على الأقل');
+      return;
+    }
+    const res = await log.run(payload as any);
+    if (res) {
+      setWeight(''); setBodyFat(''); setWaist(''); setChest(''); setArms(''); setThighs('');
+      setFormOpen(false);
+      list.refresh();
+      Alert.alert('تم', 'القياس اتسجل باسمك وبان للمتدرب');
+    } else {
+      Alert.alert('مش عارفين نسجل القياس', log.error || 'حاول تاني');
+    }
+  };
 
   const rows = list.data.measurements || [];
   const name = (trainees.data.trainees || []).find((t) => t.id === traineeId)?.name || 'المتدرب';
@@ -46,8 +86,31 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.title}>قياسات {name}</Text>
-        <View style={{ width: 40 }} />
+        <Pressable style={s.back} onPress={() => setFormOpen((v) => !v)}>
+          <Plus size={18} color={colors.accent} />
+        </Pressable>
       </View>
+
+      {formOpen ? (
+        <Card>
+          <Text style={s.cardLabel}>سجل قياس للمتدرب</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <View style={{ flex: 1 }}><Field placeholder="الوزن" keyboardType="numeric" value={weight} onChangeText={setWeight} /></View>
+            <View style={{ flex: 1 }}><Field placeholder="دهون %" keyboardType="numeric" value={bodyFat} onChangeText={setBodyFat} /></View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+            <View style={{ flex: 1 }}><Field placeholder="الصدر" keyboardType="numeric" value={chest} onChangeText={setChest} /></View>
+            <View style={{ flex: 1 }}><Field placeholder="الوسط" keyboardType="numeric" value={waist} onChangeText={setWaist} /></View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+            <View style={{ flex: 1 }}><Field placeholder="الذراع" keyboardType="numeric" value={arms} onChangeText={setArms} /></View>
+            <View style={{ flex: 1 }}><Field placeholder="الفخذ" keyboardType="numeric" value={thighs} onChangeText={setThighs} /></View>
+          </View>
+          <View style={{ marginTop: 12 }}>
+            <Btn label={log.busy ? 'بنسجل…' : 'احفظ القياس'} small full onPress={log.busy ? undefined : save} />
+          </View>
+        </Card>
+      ) : null}
 
       {list.loading && !rows.length ? (
         <SectionLoading label="بنجيب القياسات" />

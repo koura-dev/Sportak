@@ -343,7 +343,7 @@ export const programs = {
 export const progress = {
   list: (traineeId?: string) =>
     api.get<{ measurements: Measurement[] }>(`/api/progress${traineeId ? `?traineeId=${traineeId}` : ''}`),
-  log: (input: Partial<Omit<Measurement, 'id' | 'traineeId' | 'loggedAt'>> & { loggedAt?: string }) =>
+  log: (input: Partial<Omit<Measurement, 'id' | 'traineeId' | 'loggedAt'>> & { loggedAt?: string; traineeId?: string }) =>
     api.post<{ measurement: Measurement }>('/api/progress', input),
   remove: (id: string) => api.delete<{ ok: boolean }>(`/api/progress/${id}`),
 };
