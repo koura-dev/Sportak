@@ -23,7 +23,8 @@ export const setShotTab = (t?: string) => { SHOT_TAB = t; };
 const Tabs = () => (
   <Tab.Navigator initialRouteName={SHOT_TAB ?? 'Home'} tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
     <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t('الرئيسية') }} />
-    <Tab.Screen name="Subscriptions" component={ExploreScreen} options={{ tabBarLabel: t('استكشف') }} />
+    {/* SPORTAK FIX: Keep Explore distinct from the stack-level Subscriptions screen. */}
+    <Tab.Screen name="Explore" component={ExploreScreen} options={{ tabBarLabel: t('استكشف') }} />
     <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarLabel: t('المحادثات') }} />
     <Tab.Screen name="Saved" component={ProgramScreen} options={{ tabBarLabel: t('برنامجي') }} />
     <Tab.Screen name="Profile" component={AccountScreen} options={{ tabBarLabel: t('حسابي') }} />
