@@ -8,8 +8,8 @@ import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { t } from '../i18n';
 
-const goals = [t('أخس وزن'), t('أضخم عضل'), t('أشد الجسم'), t('أتحسن في رياضة'), t('لياقة عامة')];
-const levels = [t('مبتدئ'), t('متوسط'), t('متقدم')];
+const goals = ['أخس وزن', 'أضخم عضل', 'أشد الجسم', 'أتحسن في رياضة', 'لياقة عامة'];
+const levels = ['مبتدئ', 'متوسط', 'متقدم'];
 
 export const SignupScreen: React.FC<any> = ({ navigation }) => {
   const [name, setName] = useState('');
@@ -133,13 +133,13 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
         <View>
           <Text style={s.label}>{t('هدفك')}</Text>
           <View style={s.chips}>
-            {goals.map((g) => <Chip key={g} label={g} active={goal === g} onPress={() => setGoal(g)} />)}
+            {goals.map((g) => <Chip key={g} label={t(g)} active={goal === g} onPress={() => setGoal(g)} />)}
           </View>
         </View>
         <View>
           <Text style={s.label}>{t('مستواك')}</Text>
           <View style={s.chips}>
-            {levels.map((l) => <Chip key={l} label={l} active={level === l} onPress={() => setLevel(l)} />)}
+            {levels.map((l) => <Chip key={l} label={t(l)} active={level === l} onPress={() => setLevel(l)} />)}
           </View>
         </View>
         <View style={s.card}>

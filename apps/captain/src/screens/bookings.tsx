@@ -9,7 +9,7 @@ import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { t } from '../i18n';
 
-const DAYS = [t('الأحد'), t('الاثنين'), t('الثلاثاء'), t('الأربعاء'), t('الخميس'), t('الجمعة'), t('السبت')];
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 const statusPill = (status: Booking['status']) => {
   if (status === 'pending') return { label: t('محتاج تأكيد'), tone: 'warn' as const };
@@ -187,7 +187,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
             <View style={s.pickerRow}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                 {DAYS.map((d, i) => (
-                  <Chip key={d} label={d} active={day === i} onPress={() => setDay(i)} />
+                  <Chip key={d} label={t(d)} active={day === i} onPress={() => setDay(i)} />
                 ))}
               </ScrollView>
             </View>
@@ -209,7 +209,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                 <Card key={weekday}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <Clock size={16} color={colors.textDim} />
-                    <Text style={s.name}>{DAYS[weekday]}</Text>
+                    <Text style={s.name}>{t(DAYS[weekday])}</Text>
                     <View style={{ flex: 1 }} />
                   </View>
                   <View style={{ gap: 8, marginTop: 10 }}>

@@ -23,7 +23,7 @@ type Trainee = {
   latestMeasurement: { weight: number | null; body_fat: number | null; logged_at: string } | null;
 };
 
-const filters = [t('الكل'), t('نشط'), t('بينتهي قريب'), t('متوقف')];
+const filters = ['الكل', 'نشط', 'بينتهي قريب', 'متوقف'];
 
 const daysLeft = (endDate: string | null) => {
   if (!endDate) return null;
@@ -64,11 +64,11 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
     const q = search.trim();
     return all.filter((tr) => {
       const matchesFilter =
-        filter === t('الكل')
+        filter === 'الكل'
           ? true
-          : filter === t('نشط')
+          : filter === 'نشط'
           ? tr.status === 'active'
-          : filter === t('بينتهي قريب')
+          : filter === 'بينتهي قريب'
           ? tr.status === 'active' && (daysLeft(tr.endDate) ?? 99) <= 7
           : tr.status !== 'active';
       const matchesSearch = !q || tr.name.includes(q) || (tr.planName || '').includes(q);
@@ -101,7 +101,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
 
       <View style={s.chips}>
         {filters.map((f) => (
-          <Chip key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
+          <Chip key={f} label={t(f)} active={filter === f} onPress={() => setFilter(f)} />
         ))}
       </View>
 

@@ -16,7 +16,7 @@ const quick = [
   { id: 'q4', label: t('الأرباح'), icon: <Wallet size={19} color={colors.warn} />, go: 'Earnings' },
 ];
 
-const WEEK_LETTERS = [t('ح'), t('ن'), t('ث'), t('ر'), t('خ'), t('ج'), t('س')];
+const WEEK_LETTERS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
 const startOfToday = () => {
   const d = new Date();
@@ -64,7 +64,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
   const weekBars = useMemo(() => {
     const rows = data?.week?.length ? data.week : [];
     const max = Math.max(...rows.map((r) => r.sessions), 1);
-    return rows.map((r) => ({ value: r.sessions, height: Math.max(6, (r.sessions / max) * 24), letter: WEEK_LETTERS[new Date(r.day).getDay()] }));
+    return rows.map((r) => ({ value: r.sessions, height: Math.max(6, (r.sessions / max) * 24), letter: t(WEEK_LETTERS[new Date(r.day).getDay()]) }));
   }, [data?.week]);
 
   const growth =

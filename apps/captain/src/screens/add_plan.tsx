@@ -8,7 +8,8 @@ import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { t } from '../i18n';
 
-const PERIODS = [t('شهر واحد'), t('شهرين'), t('3 شهور'), t('6 شهور'), t('سنة')];
+/** Canonical values sent to the API. Shown through t() so the stored value never changes with the language. */
+const PERIODS = ['شهر واحد', 'شهرين', '3 شهور', '6 شهور', 'سنة'];
 
 export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
   const planId: string | undefined = route?.params?.planId;
@@ -100,7 +101,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
         <View style={s.periods}>
           {PERIODS.map((p) => (
             <Pressable key={p} onPress={() => setPeriod(p)} style={[s.periodChip, period === p && s.periodChipActive]}>
-              <Text style={[s.periodText, period === p && { color: colors.accent }]}>{p}</Text>
+              <Text style={[s.periodText, period === p && { color: colors.accent }]}>{t(p)}</Text>
             </Pressable>
           ))}
         </View>

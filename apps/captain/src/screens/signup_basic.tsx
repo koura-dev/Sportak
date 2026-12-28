@@ -8,7 +8,7 @@ import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { t } from '../i18n';
 
-const sports = [t('كمال أجسام'), t('لياقة وتخسيس'), t('كروسفيت'), t('ملاكمة'), t('سباحة'), t('تغذية')];
+const sports = ['كمال أجسام', 'لياقة وتخسيس', 'كروسفيت', 'ملاكمة', 'سباحة', 'تغذية'];
 
 export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
   const [name, setName] = useState('');
@@ -140,7 +140,7 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
           <Text style={s.label}>{t('الرياضة الأساسية')}</Text>
           <View style={s.chips}>
             {sports.map((sp) => (
-              <Chip key={sp} label={sp} active={sport === sp} onPress={() => setSport(sp)} />
+              <Chip key={sp} label={t(sp)} active={sport === sp} onPress={() => setSport(sp)} />
             ))}
           </View>
         </View>

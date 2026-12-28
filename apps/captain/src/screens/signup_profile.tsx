@@ -5,7 +5,7 @@ import { Btn, Chip, Field, Screen } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { t } from '../i18n';
 
-const specialties = [t('تضخيم'), t('تنشيف'), t('مبتدئين'), t('إصابات وتأهيل'), t('ناشئين'), t('سيدات')];
+const specialties = ['تضخيم', 'تنشيف', 'مبتدئين', 'إصابات وتأهيل', 'ناشئين', 'سيدات'];
 
 export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
   const [years, setYears] = useState(6);
@@ -48,7 +48,7 @@ export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
           <Text style={s.label}>{t('التخصصات')}</Text>
           <View style={s.chips}>
             {specialties.map((sp) => (
-              <Chip key={sp} label={sp} active={picked.includes(sp)} onPress={() => toggle(sp)} />
+              <Chip key={sp} label={t(sp)} active={picked.includes(sp)} onPress={() => toggle(sp)} />
             ))}
           </View>
         </View>
