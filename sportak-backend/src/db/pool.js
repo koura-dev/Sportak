@@ -1,6 +1,9 @@
 'use strict';
 
-const { Pool } = require('pg');
+// A serverless function cannot hold a TCP pool, so the same code runs on Neon's
+// HTTP driver there. Both export a pg-compatible Pool.
+const useHttpDriver = String(process.env.DATABASE_HTTP || 'false').toLowerCase() === 'true';
+const { Pool } = useHttpDriver ? require('@neondatabase/serverless') : require('pg');
 const config = require('../config');
 
 const pool = new Pool({

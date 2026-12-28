@@ -7,6 +7,7 @@ const { asyncHandler, assertUuid, toInt } = require('../lib/http');
 const { badRequest, notFound, forbidden } = require('../lib/errors');
 const serialize = require('../lib/serialize');
 const chat = require('../lib/chat');
+const realtime = require('../lib/realtime');
 
 const router = express.Router();
 
@@ -89,6 +90,13 @@ router.post(
         lastMessageAt: message.createdAt,
       });
     }
+    // Same events over Ably, for hosts without a long-lived process.
+    await realtime.publish(realtime.conversationChannel(req.params.id), 'message:new', message);
+    await realtime.publish(realtime.userChannel(peerId), 'conversation:updated', {
+      conversationId: req.params.id,
+      lastMessage: message.text.slice(0, 200),
+      lastMessageAt: message.createdAt,
+    });
 
     res.status(201).json({ message });
   })
@@ -108,6 +116,11 @@ router.post(
       const peerId = convo.user_a === req.user.id ? convo.user_b : convo.user_a;
       io.to(`user:${peerId}`).emit('messages:read', { conversationId: req.params.id, readerId: req.user.id });
     }
+    const peer = convo.user_a === req.user.id ? convo.user_b : convo.user_a;
+    await realtime.publish(realtime.userChannel(peer), 'messages:read', {
+      conversationId: req.params.id,
+      readerId: req.user.id,
+    });
 
     res.json({ ok: true });
   })

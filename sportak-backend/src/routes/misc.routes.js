@@ -5,6 +5,7 @@ const { query } = require('../db/pool');
 const { requireAuth, optionalAuth } = require('../auth/middleware');
 const { asyncHandler, assertUuid, str, toInt } = require('../lib/http');
 const { badRequest, notFound } = require('../lib/errors');
+const realtime = require('../lib/realtime');
 
 const router = express.Router();
 
@@ -171,6 +172,27 @@ router.post(
       [req.user.id, category, subject, req.body?.description || '', Array.isArray(req.body?.images) ? req.body.images : []]
     );
     res.status(201).json({ report: { id: rows[0].id, status: rows[0].status } });
+  })
+);
+
+/* ------------------------------------------------------------------- realtime */
+
+/**
+ * GET /api/realtime/token
+ * Mints an Ably token request for the caller, limited to the conversations they
+ * are part of. The apps hand this to Ably; the membership check stays here.
+ */
+router.get(
+  '/realtime/token',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const tokenRequest = await realtime.tokenRequestFor(req.user.id);
+    if (!tokenRequest) {
+      return res.status(503).json({
+        error: { code: 'realtime_disabled', message: 'الشات اللحظي مش متظبط على السيرفر' },
+      });
+    }
+    return res.json({ tokenRequest });
   })
 );
 
