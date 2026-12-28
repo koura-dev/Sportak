@@ -727,6 +727,31 @@ function tableHtml(columns, rows, opts) {
   );
 }
 
+/**
+ * A bar chart with real breathing room for its labels: only every `tickEvery`
+ * bar (plus the last one) carries a date, so the axis stays readable at 360px
+ * and at 1600px instead of turning into an unreadable band.
+ */
+function barChart(series, opts) {
+  var o = opts || {};
+  if (!series || !series.length) return '';
+  var values = series.map(function (item) { return Number(o.value(item)) || 0; });
+  var max = Math.max.apply(null, values.concat([1]));
+  var ticks = o.tickEvery || Math.max(1, Math.ceil(series.length / 7));
+  var html = series.map(function (item, index) {
+    var value = values[index];
+    var height = Math.max(2, Math.round((value / max) * 100));
+    var showLabel = index % ticks === 0 || index === series.length - 1;
+    var title = o.title ? o.title(item) : String(value);
+    return (
+      '<div class="bar' + (value ? '' : ' muted') + '" style="height: ' + height + '%" title="' + esc(title) + '">' +
+      (showLabel ? '<span>' + esc(o.label(item)) + '</span>' : '') +
+      '</div>'
+    );
+  }).join('');
+  return '<div class="bars">' + html + '</div>';
+}
+
 function personCell(name, sub) {
   return (
     '<div class="row-main"><div class="avatar">' + esc(initials(name)) + '</div><div class="t"><b>' + esc(name || '—') + '</b>' +

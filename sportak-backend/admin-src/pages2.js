@@ -385,7 +385,6 @@ PAGES.stats = async function () {
   var from = f.from || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
   var to = f.to || new Date().toISOString().slice(0, 10);
   var data = await apiGet('/stats' + queryString({ from: from, to: to }));
-  var maxSignup = Math.max.apply(null, data.signups.map(function (s) { return s.trainees + s.captains; }).concat([1]));
 
   var methodRows = data.paymentsByMethod.map(function (row) {
     return '<tr><td>' + esc(methodLabel(row.method)) + '</td><td class="num">' + count(row.count) + '</td><td class="num">' + money(row.amount) + '</td></tr>';
@@ -410,13 +409,14 @@ PAGES.stats = async function () {
     '<div class="stat purple"><div class="ico">🏋️</div><div class="label">' + t('كباتن جدد', 'New captains') + '</div><div class="value">' + count(data.totals.newCaptains) + '</div></div>' +
     '</div>' +
     '<div class="card" style="margin-bottom:14px"><div class="card-head"><h3>' + t('التسجيلات اليومية', 'Daily signups') + '</h3><div class="right"><span class="legend"><span><i style="background:var(--orange)"></i>' + t('متدربين', 'Trainees') + '</span></span></div></div>' +
-    '<div class="card-body"><div class="bars">' +
-    data.signups.map(function (s) {
-      var value = s.trainees + s.captains;
-      var height = Math.max(3, Math.round((value / maxSignup) * 100));
-      return '<div class="bar" style="height:' + height + '%" title="' + esc(s.day + ' · ' + value) + '"><span>' + esc(dayOnly(s.day)) + '</span></div>';
-    }).join('') +
-    '</div><div style="height:14px"></div></div></div>' +
+    '<div class="card-body">' +
+    barChart(data.signups, {
+      value: function (s) { return s.trainees + s.captains; },
+      label: function (s) { return dayOnly(s.day); },
+      title: function (s) { return s.day + ' · ' + (s.trainees + s.captains); },
+      tickEvery: 5,
+    }) +
+    '</div></div>' +
     '<div class="split">' +
     '<div class="card"><div class="card-head"><h3>' + t('المدفوعات حسب الوسيلة', 'Payments by method') + '</h3></div>' +
     (methodRows ? '<div class="table-wrap"><table><thead><tr><th>' + t('الوسيلة', 'Method') + '</th><th>' + t('عدد', 'Count') + '</th><th>' + t('المبلغ', 'Amount') + '</th></tr></thead><tbody>' + methodRows + '</tbody></table></div>' : emptyState(t('مفيش مدفوعات في الفترة دي', 'No payments in this range'), '')) +

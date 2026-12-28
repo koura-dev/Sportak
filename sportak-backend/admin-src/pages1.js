@@ -3,7 +3,6 @@
 PAGES.dashboard = async function () {
   var data = await apiGet('/overview');
   var c = data.counts;
-  var maxRevenue = Math.max.apply(null, data.series.map(function (s) { return Number(s.revenue) || 0; }).concat([1]));
 
   function stat(label, value, foot, icon, tone) {
     return (
@@ -47,12 +46,14 @@ PAGES.dashboard = async function () {
     '</div>' +
     '<div class="split">' +
     '<div class="card"><div class="card-head"><h3>' + t('الإيراد اليومي (14 يوم)', 'Daily revenue (14 days)') + '</h3><div class="right"><span class="legend"><span><i style="background:var(--orange)"></i>' + t('مؤكد', 'Confirmed') + '</span></span></div></div>' +
-    '<div class="card-body"><div class="bars">' +
-    data.series.map(function (s) {
-      var height = Math.max(3, Math.round((Number(s.revenue) / maxRevenue) * 100));
-      return '<div class="bar" style="height:' + height + '%" title="' + esc(dayOnly(s.day) + ' · ' + money(s.revenue)) + '"><span>' + esc(dayOnly(s.day)) + '</span></div>';
-    }).join('') +
-    '</div><div style="height:14px"></div></div></div>' +
+    '<div class="card-body">' +
+    barChart(data.series, {
+      value: function (s) { return s.revenue; },
+      label: function (s) { return dayOnly(s.day); },
+      title: function (s) { return dayOnly(s.day) + ' · ' + money(s.revenue); },
+      tickEvery: 2,
+    }) +
+    '</div></div>' +
     '<div class="card"><div class="card-head"><h3>' + t('محتاج قرار', 'Needs attention') + '</h3></div><div class="card-body" style="padding-top:4px">' +
     (attentionRows || emptyState(t('كله متظبط', 'All clear'), t('مفيش حاجة مستنية', 'Nothing waiting'))) +
     '</div></div>' +
