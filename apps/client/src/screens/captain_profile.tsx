@@ -1,14 +1,86 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Award, BadgeCheck, Bookmark, ChevronLeft, MessageCircle, Star, Users } from 'lucide-react-native';
-import { Avatar, Btn, Card, Pill, Progress, Screen, Section, Stars, t } from '../components/ui';
-import { coaches, plans, reviews } from '../data/mock';
+import { Avatar, Btn, Card, Pill, Screen, Section, Stars, t } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { captains, chat, misc } from '../data/store';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
-import { notAvailable } from '../components/notice';
+
+type Profile = {
+  captain: {
+    id: string;
+    name: string;
+    title: string;
+    bio: string;
+    category: string | null;
+    tags: string[];
+    rating: number | null;
+    reviewsCount: number | null;
+    traineesCount: number | null;
+    experienceYears: number | null;
+    achievements: string;
+    avatarUrl: string | null;
+    city: string | null;
+    verified: boolean;
+    priceFrom: number | null;
+  };
+  plans: { id: string; name: string; description: string; price: number; period: string; popular: boolean; discount: string | null; features: string[]; active: boolean }[];
+  reviews: { id: string; traineeName?: string; rating: number; comment: string | null; createdAt: string }[];
+  certificates: { id: string; title: string; fileUrl: string }[];
+  results: { id: string; title: string; duration: string; imageUrl: string | null }[];
+};
 
 export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
-  const coach = coaches.find((c) => c.id === route?.params?.coachId) || coaches[0];
+  const captainId: string = route?.params?.coachId ?? '';
+
+  const profile = useApiResource<Profile | null>(
+    () => (captainId ? (captains.profile(captainId) as Promise<Profile>) : Promise.resolve(null)),
+    null,
+    [captainId]
+  );
+  const favorites = useApiResource<{ favorites: { captainId: string }[] }>(() => misc.favorites(), { favorites: [] });
+  const openChat = useApiAction(chat.openWith);
+  const addFav = useApiAction(misc.addFavorite);
+  const removeFav = useApiAction(misc.removeFavorite);
+
+  const data = profile.data;
+  const isFavorite = (favorites.data.favorites || []).some((f) => f.captainId === captainId);
+
+  const message = async () => {
+    if (!data) return;
+    const res = await openChat.run(data.captain.id);
+    if (res) {
+      navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: data.captain.name, peerId: data.captain.id });
+    } else {
+      Alert.alert('مش عارفين نفتح الشات', openChat.error || 'حاول تاني بعد شوية');
+    }
+  };
+
+  const toggleFavorite = async () => {
+    const res = isFavorite ? await removeFav.run(captainId) : await addFav.run(captainId);
+    if (res) favorites.refresh();
+    else Alert.alert('مش عارفين نحفظ', addFav.error || removeFav.error || 'حاول تاني بعد شوية');
+  };
+
+  if (profile.loading && !data) return <Screen><SectionLoading label="بنجيب بروفايل الكابتن" /></Screen>;
+  if (profile.error && !data) return <Screen><ErrorState message={profile.error} onRetry={profile.refresh} /></Screen>;
+  if (!data) return <Screen><EmptyState title="الكابتن مش موجود" hint="ممكن يكون الرابط قديم" /></Screen>;
+
+  const coach = data.captain;
+  const plans = (data.plans || []).filter((p) => p.active);
+  const reviews = data.reviews || [];
+  const cheapest = plans.length ? plans.reduce((min, p) => (p.price < min.price ? p : min), plans[0]) : null;
+
+  const goCheckout = (plan: Profile['plans'][number]) =>
+    navigation?.navigate?.('Checkout', {
+      planId: plan.id,
+      captainId: coach.id,
+      planTitle: plan.name,
+      planPrice: plan.price,
+      planDuration: plan.period,
+    });
 
   return (
     <Screen bottomPad={140}>
@@ -17,8 +89,12 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable style={s.iconBtn} onPress={() => notAvailable()}><MessageCircle size={18} color={colors.ink2} /></Pressable>
-          <Pressable style={s.iconBtn} onPress={() => notAvailable()}><Bookmark size={18} color={colors.ink2} /></Pressable>
+          <Pressable style={s.iconBtn} onPress={message}>
+            <MessageCircle size={18} color={colors.ink2} />
+          </Pressable>
+          <Pressable style={[s.iconBtn, isFavorite && { backgroundColor: colors.primarySoft }]} onPress={toggleFavorite}>
+            <Bookmark size={18} color={isFavorite ? colors.primary : colors.ink2} fill={isFavorite ? colors.primary : 'transparent'} />
+          </Pressable>
         </View>
       </View>
 
@@ -30,17 +106,21 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.name}>{coach.name}</Text>
             {coach.verified ? <BadgeCheck size={17} color={colors.primary} /> : null}
           </View>
-          <Text style={s.title}>{coach.title}</Text>
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
-            {coach.tags.map((tg) => <Pill key={tg} label={tg} tone="primary" />)}
-          </View>
+          <Text style={s.title}>{coach.title || 'كابتن'}</Text>
+          {coach.tags.length ? (
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+              {coach.tags.map((tg) => (
+                <Pill key={tg} label={tg} tone="primary" />
+              ))}
+            </View>
+          ) : null}
         </View>
 
         <View style={s.stats}>
           {[
-            { l: 'التقييم', v: `${coach.rating}`, icon: <Star size={13} color={colors.gold} fill={colors.gold} /> },
-            { l: 'متدربين', v: `${coach.trainees}`, icon: <Users size={13} color={colors.primary} /> },
-            { l: 'سنين خبرة', v: `${coach.years}`, icon: <Award size={13} color={colors.mint} /> },
+            { l: 'التقييم', v: coach.rating ? `${coach.rating}` : '—', icon: <Star size={13} color={colors.gold} fill={colors.gold} /> },
+            { l: 'متدربين', v: `${coach.traineesCount ?? 0}`, icon: <Users size={13} color={colors.primary} /> },
+            { l: 'سنين خبرة', v: `${coach.experienceYears ?? 0}`, icon: <Award size={13} color={colors.mint} /> },
           ].map((x) => (
             <View key={x.l} style={s.stat}>
               {x.icon}
@@ -53,66 +133,87 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
       <Section title="عن الكابتن" />
       <Card>
-        <Text style={s.bio}>{coach.bio}</Text>
-        <View style={s.certRow}>
-          {coach.certs.map((c) => (
-            <View key={c} style={s.cert}>
-              <BadgeCheck size={13} color={colors.mint} />
-              <Text style={s.certText}>{c}</Text>
-            </View>
+        <Text style={s.bio}>{coach.bio || 'الكابتن لسه مكتبش نبذة عنه.'}</Text>
+        {data.certificates?.length ? (
+          <View style={s.certRow}>
+            {data.certificates.map((c) => (
+              <View key={c.id} style={s.cert}>
+                <BadgeCheck size={13} color={colors.mint} />
+                <Text style={s.certText}>{c.title}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </Card>
+
+      <Section title="الباقات" />
+      {plans.length === 0 ? (
+        <EmptyState title="مفيش باقات منشورة" hint="الكابتن لسه منزلش باقات، جرّب كابتن تاني أو كلّمه على الشات" action={{ label: 'كلّمه', onPress: message }} />
+      ) : (
+        <View style={{ gap: 10 }}>
+          {plans.map((p) => (
+            <Card key={p.id} onPress={() => goCheckout(p)}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={s.planTitle}>{p.name}</Text>
+                    {p.popular ? <Pill label="الأكثر طلباً" tone="amber" /> : null}
+                  </View>
+                  <Text style={s.planMeta}>
+                    {p.period} · {p.features.length ? `${p.features.length} مميزات` : 'من غير مميزات مكتوبة'}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+                  <Text style={s.planPrice}>{p.price.toLocaleString('en-US')}</Text>
+                  <Text style={s.planCur}>ج.م</Text>
+                </View>
+                <ChevronLeft size={16} color={colors.faint} />
+              </View>
+            </Card>
           ))}
         </View>
-      </Card>
+      )}
 
-      <Section title="الباقات" action="كل الباقات" />
-      <View style={{ gap: 10 }}>
-        {plans.map((p) => (
-          <Card key={p.id} onPress={() => navigation?.navigate?.('Checkout', { planId: p.id })}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={s.planTitle}>{p.title}</Text>
-                  {p.popular ? <Pill label="الأكثر طلباً" tone="amber" /> : null}
-                </View>
-                <Text style={s.planMeta}>{p.duration} · {p.features.length} مميزات</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><Text style={s.planPrice}>{p.price}</Text><Text style={s.planCur}>ج.م</Text></View>
-              <ChevronLeft size={16} color={colors.faint} />
-            </View>
-          </Card>
-        ))}
-      </View>
-
-      <Section title="تقييمات المتدربين" action="كل التقييمات" />
+      <Section title="تقييمات المتدربين" />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={s.bigRating}>{coach.rating}</Text>
+          <Text style={s.bigRating}>{coach.rating ? coach.rating : '—'}</Text>
           <View style={{ flex: 1 }}>
-            <Stars value={coach.rating} count={coach.reviews} size={13} />
-            <View style={{ marginTop: 8 }}><Progress value={0.96} tone={colors.gold} height={6} /></View>
-            <Text style={s.ratingHint}>96% من المتدربين راضيين</Text>
+            <Stars value={coach.rating ?? 0} count={coach.reviewsCount ?? 0} size={13} />
+            <Text style={s.ratingHint}>
+              {coach.reviewsCount ? `بناءً على ${coach.reviewsCount} تقييم` : 'لسه مفيش تقييمات'}
+            </Text>
           </View>
         </View>
-        {reviews.slice(0, 2).map((r) => (
-          <View key={r.id} style={s.review}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Avatar name={r.name} size={32} />
-              <Text style={s.reviewName}>{r.name}</Text>
-              <View style={{ flex: 1 }} />
-              <Stars value={r.rating} />
+        {reviews.length === 0 ? (
+          <Text style={[s.ratingHint, { marginTop: 12 }]}>أول ما المتدربين يقيّموه، التقييمات هتظهر هنا.</Text>
+        ) : (
+          reviews.slice(0, 5).map((r) => (
+            <View key={r.id} style={s.review}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Avatar name={r.traineeName || 'متدرب'} size={32} />
+                <Text style={s.reviewName}>{r.traineeName || 'متدرب'}</Text>
+                <View style={{ flex: 1 }} />
+                <Stars value={r.rating} />
+              </View>
+              {r.comment ? <Text style={s.reviewText}>{r.comment}</Text> : null}
             </View>
-            <Text style={s.reviewText}>{r.text}</Text>
-          </View>
-        ))}
+          ))
+        )}
       </Card>
 
-      <View style={s.sticky}>
-        <View>
-          <Text style={s.stickyLabel}>يبدأ من</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}><Text style={s.stickyPrice}>{plans[2].price}</Text><Text style={s.stickyCur}>ج.م</Text></View>
+      {cheapest ? (
+        <View style={s.sticky}>
+          <View>
+            <Text style={s.stickyLabel}>يبدأ من</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+              <Text style={s.stickyPrice}>{cheapest.price.toLocaleString('en-US')}</Text>
+              <Text style={s.stickyCur}>ج.م</Text>
+            </View>
+          </View>
+          <Btn label="اشترك دلوقتي" style={{ flex: 1 }} onPress={() => goCheckout(cheapest)} />
         </View>
-        <Btn label="اشترك دلوقتي" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Checkout', { planId: 'p1' })} />
-      </View>
+      ) : null}
     </Screen>
   );
 };
@@ -139,10 +240,10 @@ const s = StyleSheet.create({
   bigRating: { fontFamily: fonts.display, fontSize: 32, color: colors.ink },
   ratingHint: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted, textAlign: 'right', marginTop: 5 },
   review: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.lineSoft },
-  reviewName: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.ink },
-  reviewText: { fontFamily: fonts.body, fontSize: 11, color: colors.ink2, textAlign: 'right', lineHeight: 18, marginTop: 8 },
-  sticky: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, backgroundColor: colors.white, borderRadius: radius.lg, padding: 12, ...softShadow },
+  reviewName: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.ink },
+  reviewText: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 8, lineHeight: 19 },
+  sticky: { position: 'absolute', left: 20, right: 20, bottom: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.white, borderRadius: radius.lg, padding: 12, ...softShadow },
   stickyLabel: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted, textAlign: 'right' },
-  stickyCur: { fontFamily: fonts.medium, fontSize: 11, color: colors.muted },
-  stickyPrice: { fontFamily: fonts.display, fontSize: 17, color: colors.ink },
+  stickyPrice: { fontFamily: fonts.display, fontSize: 19, color: colors.ink },
+  stickyCur: { fontFamily: fonts.body, fontSize: 10, color: colors.muted },
 });
