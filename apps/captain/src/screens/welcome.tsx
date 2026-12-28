@@ -6,10 +6,11 @@ import { Btn, Card, Ring, Screen } from '../components/ui';
 import { captains } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 export const WelcomeScreen: React.FC<any> = ({ navigation }) => {
   const me = useApiResource<{ user: { name: string } } | null>(() => captains.me() as any, null);
-  const firstName = (me.data?.user?.name || 'كابتن').split(' ')[0];
+  const firstName = (me.data?.user?.name || t('كابتن')).split(' ')[0];
 
   return (
   <Screen scroll bottomPad={40}>
@@ -19,14 +20,14 @@ export const WelcomeScreen: React.FC<any> = ({ navigation }) => {
         <CheckCircle2 size={40} color={colors.success} />
       </Ring>
       <Text style={s.title}>أهلاً بيك يا كابتن {firstName}</Text>
-      <Text style={s.sub}>حسابك جاهز. دي أول 3 خطوات عشان تبدأ تستقبل متدربين النهاردة.</Text>
+      <Text style={s.sub}>{t('حسابك جاهز. دي أول 3 خطوات عشان تبدأ تستقبل متدربين النهاردة.')}</Text>
     </View>
 
     <View style={{ gap: 12, marginTop: 26 }}>
       {[
-        { n: '01', t: 'كمّل بروفايلك', d: 'صورة، نبذة، وشهادات — البروفايل الكامل بيجيب 3 أضعاف الطلبات.' },
-        { n: '02', t: 'حدّد باقاتك وأسعارك', d: 'باقة واحدة كفاية للبداية، وتقدر تضيف غيرها بعدين.' },
-        { n: '03', t: 'ارسل رابط بروفايلك', d: 'انشر اللينك على صفحتك ومجموعات الجيم عشان المتدربين يوصلوك.' },
+        { n: '01', t: t('كمّل بروفايلك'), d: t('صورة، نبذة، وشهادات — البروفايل الكامل بيجيب 3 أضعاف الطلبات.') },
+        { n: '02', t: t('حدّد باقاتك وأسعارك'), d: t('باقة واحدة كفاية للبداية، وتقدر تضيف غيرها بعدين.') },
+        { n: '03', t: t('ارسل رابط بروفايلك'), d: t('انشر اللينك على صفحتك ومجموعات الجيم عشان المتدربين يوصلوك.') },
       ].map((x) => (
         <Card key={x.n} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <Text style={s.num}>{x.n}</Text>
@@ -39,7 +40,7 @@ export const WelcomeScreen: React.FC<any> = ({ navigation }) => {
     </View>
 
     <View style={{ marginTop: 26 }}>
-      <Btn label="افتح لوحة التحكم" onPress={() => navigation?.replace?.('Tabs')} />
+      <Btn label={t('افتح لوحة التحكم')} onPress={() => navigation?.replace?.('Tabs')} />
     </View>
   </Screen>
   );

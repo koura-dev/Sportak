@@ -7,15 +7,16 @@ import { bookings as bookingsApi, captains } from '../data/store';
 import type { AvailabilitySlot, Booking } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAYS = [t('الأحد'), t('الاثنين'), t('الثلاثاء'), t('الأربعاء'), t('الخميس'), t('الجمعة'), t('السبت')];
 
 const statusPill = (status: Booking['status']) => {
   if (status === 'pending') return { label: 'محتاج تأكيد', tone: 'warn' as const };
   if (status === 'confirmed' || status === 'scheduled') return { label: 'مؤكد', tone: 'success' as const };
   if (status === 'cancelled') return { label: 'ملغي', tone: 'danger' as const };
   if (status === 'completed') return { label: 'خلصت', tone: 'neutral' as const };
-  return { label: 'مفيش حضور', tone: 'neutral' as const };
+  return { label: t('مفيش حضور'), tone: 'neutral' as const };
 };
 
 const when = (iso: string) => {
@@ -62,19 +63,19 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
   const doConfirm = async (id: string) => {
     const res = await confirm.run(id);
     if (res) refreshAll();
-    else Alert.alert('مش عارفين نأكد', confirm.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نأكد'), confirm.error || t('حاول تاني'));
   };
 
   const doCancel = (id: string) => {
-    Alert.alert('تلغي الحصة؟', 'المتدرب هيوصله إشعار بالإلغاء', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تلغي الحصة؟'), t('المتدرب هيوصله إشعار بالإلغاء'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'إلغاء الحصة',
+        text: t('إلغاء الحصة'),
         style: 'destructive',
         onPress: async () => {
           const res = await cancel.run(id);
           if (res) refreshAll();
-          else Alert.alert('مش عارفين نلغي', cancel.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
         },
       },
     ]);
@@ -82,7 +83,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
 
   const addSlot = () => {
     if (!/^\d{2}:\d{2}$/.test(from) || !/^\d{2}:\d{2}$/.test(to) || to <= from) {
-      Alert.alert('وقت غير صحيح', 'اكتب الوقت بصيغة 18:00، والنهاية بعد البداية');
+      Alert.alert(('وقت غير صحيح'), t('اكتب الوقت بصيغة 18:00، والنهاية بعد البداية'));
       return;
     }
     setWeekly((prev) => [...prev, { weekday: day, startTime: from, endTime: to }]);
@@ -92,9 +93,9 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
     const res = await saveHours.run(weekly);
     if (res) {
       availability.refresh();
-      Alert.alert('تم', 'مواعيدك اتحدثت والمتدربين هيشوفوها');
+      Alert.alert(('تم'), t('مواعيدك اتحدثت والمتدربين هيشوفوها'));
     } else {
-      Alert.alert('مش عارفين نحفظ', saveHours.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نحفظ'), saveHours.error || t('حاول تاني'));
     }
   };
 
@@ -114,24 +115,24 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>الحجوزات</Text>
+        <Text style={s.title}>{t('الحجوزات')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <View style={s.tabs}>
         <Chip label={`الحجوزات${pending.length ? ` (${pending.length})` : ''}`} active={tab === 'requests'} onPress={() => setTab('requests')} />
-        <Chip label="مواعيدي" active={tab === 'hours'} onPress={() => setTab('hours')} />
+        <Chip label={t('مواعيدي')} active={tab === 'hours'} onPress={() => setTab('hours')} />
       </View>
 
       {tab === 'requests' ? (
         <>
-          <SectionTitle title="الجاية" action={`${upcoming.length}`} />
+          <SectionTitle title={t('الجاية')} action={`${upcoming.length}`} />
           {mine.loading && !upcoming.length ? (
-            <SectionLoading label="بنجيب حجوزاتك" />
+            <SectionLoading label={t('بنجيب حجوزاتك')} />
           ) : mine.error && !upcoming.length ? (
             <ErrorState message={mine.error} onRetry={mine.refresh} />
           ) : upcoming.length === 0 ? (
-            <EmptyState title="مفيش حجوزات جاية" hint="اضبط مواعيدك من «مواعيدي» عشان المتدربين يقدروا يحجزوا" action={{ label: 'اضبط مواعيدي', onPress: () => setTab('hours') }} />
+            <EmptyState title={t('مفيش حجوزات جاية')} hint={t('اضبط مواعيدك من «مواعيدي» عشان المتدربين يقدروا يحجزوا')} action={{ label: t('اضبط مواعيدي'), onPress: () => setTab('hours') }} />
           ) : (
             <View style={{ gap: 10 }}>
               {upcoming.map((b) => {
@@ -141,16 +142,16 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
                       <View style={s.icon}><CalendarClock size={17} color={colors.accent} /></View>
                       <View style={{ flex: 1 }}>
-                        <Text style={s.name}>{b.traineeName || 'متدرب'}</Text>
+                        <Text style={s.name}>{b.traineeName || t('متدرب')}</Text>
                         <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} دقيقة</Text>
                       </View>
                       <Pill label={pill.label} tone={pill.tone} />
                     </View>
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
                       {b.status === 'pending' ? (
-                        <Btn label="أكد الحصة" small style={{ flex: 1 }} icon={<Check size={15} color="#fff" />} onPress={() => doConfirm(b.id)} />
+                        <Btn label={t('أكد الحصة')} small style={{ flex: 1 }} icon={<Check size={15} color="#fff" />} onPress={() => doConfirm(b.id)} />
                       ) : null}
-                      <Btn label="إلغاء" small variant="ghost" style={{ flex: 1 }} onPress={() => doCancel(b.id)} />
+                      <Btn label={t('إلغاء')} small variant="ghost" style={{ flex: 1 }} onPress={() => doCancel(b.id)} />
                     </View>
                   </Card>
                 );
@@ -158,9 +159,9 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
             </View>
           )}
 
-          <SectionTitle title="اللي فات" />
+          <SectionTitle title={t('اللي فات')} />
           {history.length === 0 ? (
-            <Text style={s.emptyNote}>مفيش حصص فاتت لسه</Text>
+            <Text style={s.emptyNote}>{t('مفيش حصص فاتت لسه')}</Text>
           ) : (
             <Card padded={false} style={{ overflow: 'hidden' }}>
               {history.slice(0, 20).map((b, i) => {
@@ -168,7 +169,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                 return (
                   <View key={b.id} style={[s.row, i < Math.min(history.length, 20) - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
                     <View style={{ flex: 1 }}>
-                      <Text style={s.name}>{b.traineeName || 'متدرب'}</Text>
+                      <Text style={s.name}>{b.traineeName || t('متدرب')}</Text>
                       <Text style={s.meta}>{when(b.scheduledAt)}</Text>
                     </View>
                     <Pill label={pill.label} tone={pill.tone} />
@@ -180,9 +181,9 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
         </>
       ) : (
         <>
-          <SectionTitle title="أيام وساعات الشغل" />
+          <SectionTitle title={t('أيام وساعات الشغل')} />
           <Card>
-            <Text style={s.hint}>حدد الأيام والساعات اللي بتدرب فيها، والمتدربين هيشوفوا المواعيد الفاضية بس.</Text>
+            <Text style={s.hint}>{t('حدد الأيام والساعات اللي بتدرب فيها، والمتدربين هيشوفوا المواعيد الفاضية بس.')}</Text>
             <View style={s.pickerRow}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                 {DAYS.map((d, i) => (
@@ -191,17 +192,17 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
               </ScrollView>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-              <View style={{ flex: 1 }}><Field label="من" value={from} onChangeText={setFrom} placeholder="17:00" /></View>
-              <View style={{ flex: 1 }}><Field label="لـ" value={to} onChangeText={setTo} placeholder="21:00" /></View>
+              <View style={{ flex: 1 }}><Field label={t('من')} value={from} onChangeText={setFrom} placeholder="17:00" /></View>
+              <View style={{ flex: 1 }}><Field label={t('لـ')} value={to} onChangeText={setTo} placeholder="21:00" /></View>
             </View>
             <View style={{ marginTop: 12 }}>
-              <Btn label="ضيف الموعد" small variant="soft" onPress={addSlot} />
+              <Btn label={t('ضيف الموعد')} small variant="soft" onPress={addSlot} />
             </View>
           </Card>
 
-          <SectionTitle title="مواعيدك الحالية" />
+          <SectionTitle title={t('مواعيدك الحالية')} />
           {grouped.length === 0 ? (
-            <EmptyState title="مفيش مواعيد" hint="ضيف يوم وساعة عشان المتدربين يحجزوا" />
+            <EmptyState title={t('مفيش مواعيد')} hint={t('ضيف يوم وساعة عشان المتدربين يحجزوا')} />
           ) : (
             <View style={{ gap: 8 }}>
               {grouped.map(([weekday, slots]) => (
@@ -230,7 +231,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
           )}
 
           <View style={{ marginTop: 16 }}>
-            <Btn label={saveHours.busy ? 'بنحفظ…' : 'احفظ مواعيدي'} full onPress={saveHours.busy ? undefined : save} />
+            <Btn label={saveHours.busy ? t('بنحفظ…') : t('احفظ مواعيدي')} full onPress={saveHours.busy ? undefined : save} />
           </View>
 
           {availability.data.slots?.length ? (

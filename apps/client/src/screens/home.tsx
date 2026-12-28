@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains as captainsApi, programs as programsApi, subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Card_ = {
   id: string;
@@ -32,7 +33,7 @@ type Sub = { id: string; captainName?: string; planName?: string; status: string
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 export const HomeScreen: React.FC<any> = ({ navigation }) => {
-  const [sport, setSport] = useState('الكل');
+  const [sport, setSport] = useState(t('الكل'));
 
   const me = useApiResource<{ user: { name: string; goal: string | null } } | null>(() => captainsApi.me() as any, null);
   const subs = useApiResource<{ subscriptions: Sub[] }>(() => subscriptions.list('active') as any, { subscriptions: [] });
@@ -59,7 +60,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
   const sports = useMemo(() => {
     const seen = new Set<string>();
     list.forEach((c) => c.category && seen.add(c.category));
-    return ['الكل', ...Array.from(seen)];
+    return [t('الكل'), ...Array.from(seen)];
   }, [list]);
   const shown = sport === 'الكل' ? list : list.filter((c) => c.category === sport);
 
@@ -69,9 +70,9 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll>
       <View style={s.top}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar name={user?.name || 'أهلاً'} size={44} />
+          <Avatar name={user?.name || t('أهلاً')} size={44} />
           <View>
-            <Text style={s.hello}>أهلاً بيك</Text>
+            <Text style={s.hello}>{t('أهلاً بيك')}</Text>
             <Text style={s.name}>{user?.name || '…'}</Text>
           </View>
         </View>
@@ -82,7 +83,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
 
       <Pressable style={s.search} onPress={() => navigation?.navigate?.('Explore')}>
         <Search size={18} color={colors.faint} />
-        <Text style={s.searchText}>دور على كابتن أو رياضة</Text>
+        <Text style={s.searchText}>{t('دور على كابتن أو رياضة')}</Text>
       </Pressable>
 
       {sports.length > 1 ? (
@@ -96,13 +97,13 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
       <LinearGradient colors={gradients.hero as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Sparkles size={16} color="rgba(255,255,255,0.85)" />
-          <Text style={s.heroKicker}>{activeSub ? `مع ${activeSub.captainName || 'كابتنك'} · ${activeSub.planName || 'باقة'}` : 'هدفك'}</Text>
+          <Text style={s.heroKicker}>{activeSub ? `مع ${activeSub.captainName || t('كابتنك')} · ${activeSub.planName || t('باقة')}` : t('هدفك')}</Text>
         </View>
         {activeSub ? (
           <>
-            <Text style={s.heroTitle}>{todayDay ? todayDay.name : 'برنامجك'}</Text>
+            <Text style={s.heroTitle}>{todayDay ? todayDay.name : t('برنامجك')}</Text>
             <Text style={s.heroSub}>
-              {totalToday ? `${doneToday} من ${totalToday} تمارين خلصتهم النهاردة` : 'كابتنك لسه بيضيف تمارين النهاردة'}
+              {totalToday ? `${doneToday} من ${totalToday} تمارين خلصتهم النهاردة` : t('كابتنك لسه بيضيف تمارين النهاردة')}
             </Text>
             <View style={s.weekRow}>
               <Progress value={totalToday ? doneToday / totalToday : 0} tone="#fff" track="rgba(255,255,255,0.28)" height={8} />
@@ -116,17 +117,17 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
           </>
         ) : (
           <>
-            <Text style={s.heroTitle}>{user?.goal ? `هدفك: ${user.goal}` : 'ابدأ رحلتك'}</Text>
-            <Text style={s.heroSub}>اختار كابتن وباقة، وأول ما اشتراكك يتفعل هتلاقي برنامجك هنا.</Text>
+            <Text style={s.heroTitle}>{user?.goal ? `هدفك: ${user.goal}` : t('ابدأ رحلتك')}</Text>
+            <Text style={s.heroSub}>{t('اختار كابتن وباقة، وأول ما اشتراكك يتفعل هتلاقي برنامجك هنا.')}</Text>
           </>
         )}
       </LinearGradient>
 
       <View style={s.quickRow}>
         {[
-          { id: 'q1', label: 'تمرين النهاردة', icon: <Target size={18} color={colors.primary} />, go: 'Workout' },
-          { id: 'q2', label: 'برنامجي', icon: <TrendingDown size={18} color={colors.mint} />, go: 'Program' },
-          { id: 'q3', label: 'خطة الأكل', icon: <Flame size={18} color={colors.amber} />, go: 'MealPlan' },
+          { id: 'q1', label: t('تمرين النهاردة'), icon: <Target size={18} color={colors.primary} />, go: 'Workout' },
+          { id: 'q2', label: t('برنامجي'), icon: <TrendingDown size={18} color={colors.mint} />, go: 'Program' },
+          { id: 'q3', label: t('خطة الأكل'), icon: <Flame size={18} color={colors.amber} />, go: 'MealPlan' },
         ].map((q) => (
           <Pressable key={q.id} style={s.quick} onPress={() => navigation?.navigate?.(q.go)}>
             <View style={s.quickIcon}>{q.icon}</View>
@@ -135,16 +136,16 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
         ))}
       </View>
 
-      <Section title="برنامجك الحالي" action={program ? 'التفاصيل' : undefined} onPress={() => navigation?.navigate?.('Program')} />
+      <Section title={t('برنامجك الحالي')} action={program ? t('التفاصيل') : undefined} onPress={() => navigation?.navigate?.('Program')} />
       {programs.loading && !program ? (
         <SectionLoading />
       ) : programs.error && !program ? (
         <ErrorState message={programs.error} onRetry={programs.refresh} />
       ) : !program ? (
         <EmptyState
-          title="مفيش برنامج لسه"
-          hint="الكابتن بيبني برنامجك بعد ما اشتراكك يتأكد"
-          action={{ label: 'استكشف الكباتن', onPress: () => navigation?.navigate?.('Explore') }}
+          title={t('مفيش برنامج لسه')}
+          hint={t('الكابتن بيبني برنامجك بعد ما اشتراكك يتأكد')}
+          action={{ label: t('استكشف الكباتن'), onPress: () => navigation?.navigate?.('Explore') }}
         />
       ) : (
         <Card onPress={() => navigation?.navigate?.('Workout', { programId: program.id, dayId: todayDay?.id })}>
@@ -153,7 +154,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
               <Text style={s.dayBadgeNum}>
                 {doneToday}/{totalToday}
               </Text>
-              <Text style={s.dayBadgeLabel}>تمارين</Text>
+              <Text style={s.dayBadgeLabel}>{t('تمارين')}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>{todayDay ? todayDay.name : program.name}</Text>
@@ -167,13 +168,13 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
         </Card>
       )}
 
-      <Section title="كباتن مقترحين ليك" action={list.length ? 'شوف الكل' : undefined} onPress={() => navigation?.navigate?.('Explore')} />
+      <Section title={t('كباتن مقترحين ليك')} action={list.length ? t('شوف الكل') : undefined} onPress={() => navigation?.navigate?.('Explore')} />
       {coaches.loading && !list.length ? (
         <SectionLoading />
       ) : coaches.error && !list.length ? (
         <ErrorState message={coaches.error} onRetry={coaches.refresh} />
       ) : shown.length === 0 ? (
-        <EmptyState title="مفيش كباتن لسه" hint="أول ما كابتن يسجل وينشر باقات هتلاقيه هنا" />
+        <EmptyState title={t('مفيش كباتن لسه')} hint={t('أول ما كابتن يسجل وينشر باقات هتلاقيه هنا')} />
       ) : (
         <View style={{ gap: 12 }}>
           {shown.slice(0, 3).map((c) => (
@@ -199,7 +200,7 @@ export const HomeScreen: React.FC<any> = ({ navigation }) => {
                 {c.priceFrom ? (
                   <View style={{ alignItems: 'flex-start' }}>
                     <Text style={s.price}>{c.priceFrom.toLocaleString('en-US')}</Text>
-                    <Text style={s.priceCur}>ج.م</Text>
+                    <Text style={s.priceCur}>{t('ج.م')}</Text>
                   </View>
                 ) : null}
               </View>

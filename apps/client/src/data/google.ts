@@ -12,6 +12,7 @@
  */
 
 import { Platform } from 'react-native';
+import { t } from '../i18n';
 
 const WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 
@@ -42,10 +43,10 @@ function configure(mod: any) {
 
 /** Opens the native Google account picker and returns the ID token. */
 export async function signInWithGoogle(): Promise<SignInResult> {
-  if (!isGoogleConfigured) return { error: 'تسجيل الدخول بجوجل مش متظبط في النسخة دي' };
+  if (!isGoogleConfigured) return { error: t('تسجيل الدخول بجوجل مش متظبط في النسخة دي') };
 
   const mod = loadModule();
-  if (!mod?.GoogleSignin) return { error: 'وحدة جوجل مش متاحة في النسخة دي' };
+  if (!mod?.GoogleSignin) return { error: t('وحدة جوجل مش متاحة في النسخة دي') };
 
   try {
     configure(mod);
@@ -56,15 +57,15 @@ export async function signInWithGoogle(): Promise<SignInResult> {
     const response: any = await mod.GoogleSignin.signIn();
     if (response?.type === 'cancelled') return { cancelled: true };
     const idToken = response?.data?.idToken ?? response?.idToken ?? null;
-    if (!idToken) return { error: 'جوجل مارجعش توكن صالح' };
+    if (!idToken) return { error: t('جوجل مارجعش توكن صالح') };
     return { idToken };
   } catch (err: any) {
     if (err?.code === mod.statusCodes?.SIGN_IN_CANCELLED) return { cancelled: true };
     if (err?.code === mod.statusCodes?.IN_PROGRESS) return { error: 'في عملية تسجيل دخول شغالة بالفعل' };
     if (err?.code === mod.statusCodes?.PLAY_SERVICES_NOT_AVAILABLE) {
-      return { error: 'خدمات جوجل بلاي مش متاحة على الجهاز' };
+      return { error: t('خدمات جوجل بلاي مش متاحة على الجهاز') };
     }
-    return { error: err?.message ?? 'فشل تسجيل الدخول بجوجل' };
+    return { error: err?.message ?? t('فشل تسجيل الدخول بجوجل') };
   }
 }
 

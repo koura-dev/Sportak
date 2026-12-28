@@ -8,6 +8,7 @@ import { subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 type Sub = {
   id: string;
@@ -26,7 +27,7 @@ const statusPill = (st: Sub['status']): { label: string; tone: 'success' | 'warn
   if (st === 'active') return { label: 'مدفوع', tone: 'success' };
   if (st === 'pending') return { label: 'في انتظار التحصيل', tone: 'warn' };
   if (st === 'expired') return { label: 'منتهي', tone: 'neutral' };
-  return { label: 'ملغي', tone: 'danger' };
+  return { label: t('ملغي'), tone: 'danger' };
 };
 
 export const EarningsScreen: React.FC<any> = ({ navigation }) => {
@@ -57,38 +58,38 @@ export const EarningsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>الأرباح</Text>
+        <Text style={s.title}>{t('الأرباح')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <LinearGradient colors={gradients.hero as any} style={s.hero}>
-        <Text style={s.heroLabel}>محصّل من الاشتراكات الشغالة</Text>
+        <Text style={s.heroLabel}>{t('محصّل من الاشتراكات الشغالة')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
           <Text style={s.heroValue}>{totals.collected.toLocaleString('en-US')}</Text>
-          <Text style={s.heroCur}>ج.م</Text>
+          <Text style={s.heroCur}>{t('ج.م')}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-          <Btn label="اسحب على فودافون كاش" small style={{ flex: 1 }} onPress={() => notAvailable('السحب')} />
-          <Btn label="إنستاباي" small variant="ghost" style={{ flex: 1 }} onPress={() => notAvailable('السحب')} />
+          <Btn label={t('اسحب على فودافون كاش')} small style={{ flex: 1 }} onPress={() => notAvailable(t('السحب'))} />
+          <Btn label={t('إنستاباي')} small variant="ghost" style={{ flex: 1 }} onPress={() => notAvailable(t('السحب'))} />
         </View>
         <View style={s.heroFoot}>
           <Info size={13} color={colors.textFaint} />
-          <Text style={s.heroFootText}>الفلوس بتتحول على محفظتك انت مباشرة من المتدرب، سبورتك مش بتاخد نسبة دلوقتي</Text>
+          <Text style={s.heroFootText}>{t('الفلوس بتتحول على محفظتك انت مباشرة من المتدرب، سبورتك مش بتاخد نسبة دلوقتي')}</Text>
         </View>
       </LinearGradient>
 
       <View style={s.stats}>
-        <StatTile label="اشتراكات الشهر" value={totals.thisMonth.toLocaleString('en-US')} hint={`${totals.activeCount} اشتراك شغال`} />
-        <StatTile label="في انتظار التحصيل" value={totals.waiting.toLocaleString('en-US')} hint={`${totals.pendingCount} طلب`} hintTone={colors.warn} />
+        <StatTile label={t('اشتراكات الشهر')} value={totals.thisMonth.toLocaleString('en-US')} hint={`${totals.activeCount} اشتراك شغال`} />
+        <StatTile label={t('في انتظار التحصيل')} value={totals.waiting.toLocaleString('en-US')} hint={`${totals.pendingCount} طلب`} hintTone={colors.warn} />
       </View>
 
-      <SectionTitle title="الاشتراكات" />
+      <SectionTitle title={t('الاشتراكات')} />
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب الاشتراكات" />
+        <SectionLoading label={t('بنجيب الاشتراكات')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
-        <EmptyState title="مفيش اشتراكات لسه" hint="أول ما تقبل طلب متدرب، اشتراكه هيظهر هنا بالفلوس اللي دفعها" />
+        <EmptyState title={t('مفيش اشتراكات لسه')} hint={t('أول ما تقبل طلب متدرب، اشتراكه هيظهر هنا بالفلوس اللي دفعها')} />
       ) : (
         <Card padded={false} style={{ overflow: 'hidden' }}>
           {rows.map((r, i) => {
@@ -96,15 +97,15 @@ export const EarningsScreen: React.FC<any> = ({ navigation }) => {
             return (
               <View key={r.id} style={[s.row, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.rowName}>{r.traineeName || 'متدرب'}</Text>
+                  <Text style={s.rowName}>{r.traineeName || t('متدرب')}</Text>
                   <Text style={s.rowMeta}>
-                    {r.planName || 'باقة'} · {new Date(r.startDate || r.createdAt).toLocaleDateString('ar-EG')}
+                    {r.planName || t('باقة')} · {new Date(r.startDate || r.createdAt).toLocaleDateString('ar-EG')}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-start', gap: 6 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                     <Text style={s.rowPrice}>{r.price.toLocaleString('en-US')}</Text>
-                    <Text style={s.rowCur}>ج.م</Text>
+                    <Text style={s.rowCur}>{t('ج.م')}</Text>
                   </View>
                   <Pill label={pill.label} tone={pill.tone} />
                 </View>

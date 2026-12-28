@@ -7,6 +7,7 @@ import { captains, mealPlans as mealPlansApi } from '../data/store';
 import type { MealPlan } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type DraftMeal = { name: string; timeLabel: string; items: { name: string; quantity: string }[] };
 
@@ -31,7 +32,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
   const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
-  const [meals, setMeals] = useState<DraftMeal[]>([{ name: 'الفطار', timeLabel: '8:00 ص', items: [] }]);
+  const [meals, setMeals] = useState<DraftMeal[]>([{ name: t('الفطار'), timeLabel: t('8:00 ص'), items: [] }]);
   const [itemDraft, setItemDraft] = useState<{ [key: number]: { name: string; quantity: string } }>({});
 
   const plans = list.data.plans || [];
@@ -49,11 +50,11 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
 
   const save = async () => {
     if (!traineeId) {
-      Alert.alert('اختار متدرب', 'الخطة بتتعمل لمتدرب واحد');
+      Alert.alert(('اختار متدرب'), t('الخطة بتتعمل لمتدرب واحد'));
       return;
     }
     if (!title.trim()) {
-      Alert.alert('اسم الخطة ناقص', 'اكتب اسم للخطة');
+      Alert.alert(('اسم الخطة ناقص'), t('اكتب اسم للخطة'));
       return;
     }
     const clean = meals.filter((m) => m.name.trim());
@@ -67,45 +68,45 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
       setFormOpen(false);
       setTitle('');
       setNotes('');
-      setMeals([{ name: 'الفطار', timeLabel: '8:00 ص', items: [] }]);
+      setMeals([{ name: t('الفطار'), timeLabel: t('8:00 ص'), items: [] }]);
       list.refresh();
-      Alert.alert('تم', 'الخطة اتبعتت للمتدرب');
+      Alert.alert(('تم'), t('الخطة اتبعتت للمتدرب'));
     } else {
-      Alert.alert('مش عارفين نحفظ الخطة', create.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نحفظ الخطة'), create.error || t('حاول تاني'));
     }
   };
 
   const confirmDelete = (plan: MealPlan) => {
-    Alert.alert('تحذف الخطة؟', 'المتدرب مش هيشوفها تاني', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تحذف الخطة؟'), t('المتدرب مش هيشوفها تاني'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'احذف',
+        text: t('احذف'),
         style: 'destructive',
         onPress: async () => {
           const ok = await remove.run(plan.id);
           if (ok) list.refresh();
-          else Alert.alert('مش عارفين نحذف', remove.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);
   };
 
   const quickAddMeal = async (plan: MealPlan) => {
-    const res = await addMeal.run(plan.id, { name: 'وجبة جديدة', timeLabel: '' });
+    const res = await addMeal.run(plan.id, { name: t('وجبة جديدة'), timeLabel: '' });
     if (res) list.refresh();
-    else Alert.alert('مش عارفين نضيف وجبة', addMeal.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نضيف وجبة'), addMeal.error || t('حاول تاني'));
   };
 
   const quickAddItem = async (mealId: string) => {
-    const res = await addItem.run(mealId, { name: 'مكون', quantity: '' });
+    const res = await addItem.run(mealId, { name: t('مكون'), quantity: '' });
     if (res) list.refresh();
-    else Alert.alert('مش عارفين نضيف مكون', addItem.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نضيف مكون'), addItem.error || t('حاول تاني'));
   };
 
   const deleteMeal = async (mealId: string) => {
     const ok = await removeMeal.run(mealId);
     if (ok) list.refresh();
-    else Alert.alert('مش عارفين نحذف الوجبة', removeMeal.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نحذف الوجبة'), removeMeal.error || t('حاول تاني'));
   };
 
   return (
@@ -114,7 +115,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>خطط الأكل</Text>
+        <Text style={s.title}>{t('خطط الأكل')}</Text>
         <Pressable style={s.back} onPress={() => setFormOpen((v) => !v)}>
           <Plus size={18} color={colors.accent} />
         </Pressable>
@@ -122,7 +123,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
 
       {traineeList.length ? (
         <View style={{ gap: 8 }}>
-          <Text style={s.label}>المتدرب</Text>
+          <Text style={s.label}>{t('المتدرب')}</Text>
           <View style={s.chips}>
             {traineeList.map((tr) => (
               <Chip key={tr.id} label={tr.name} active={traineeId === tr.id} onPress={() => setTraineeId(traineeId === tr.id ? null : tr.id)} />
@@ -130,28 +131,28 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
           </View>
         </View>
       ) : (
-        <EmptyState title="مفيش متدربين" hint="خطة الأكل بتتعمل لمتدرب مشترك معاك" />
+        <EmptyState title={t('مفيش متدربين')} hint={t('خطة الأكل بتتعمل لمتدرب مشترك معاك')} />
       )}
 
       {formOpen ? (
         <Card>
-          <Text style={s.formTitle}>خطة جديدة</Text>
+          <Text style={s.formTitle}>{t('خطة جديدة')}</Text>
           <View style={{ gap: 10, marginTop: 10 }}>
-            <Field label="اسم الخطة" placeholder="خطة تنشيف 4 أسابيع" value={title} onChangeText={setTitle} />
-            <Field label="ملاحظات (اختياري)" multilineRows={2} value={notes} onChangeText={setNotes} />
+            <Field label={t('اسم الخطة')} placeholder={t('خطة تنشيف 4 أسابيع')} value={title} onChangeText={setTitle} />
+            <Field label={t(('ملاحظات (اختياري)'))} multilineRows={2} value={notes} onChangeText={setNotes} />
 
             {meals.map((meal, index) => (
               <View key={index} style={s.mealDraft}>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}><Field label="الوجبة" placeholder="الفطار" value={meal.name} onChangeText={(v) => setMealField(index, 'name', v)} /></View>
-                  <View style={{ width: 110 }}><Field label="الوقت" placeholder="8:00 ص" value={meal.timeLabel} onChangeText={(v) => setMealField(index, 'timeLabel', v)} /></View>
+                  <View style={{ flex: 1 }}><Field label={t('الوجبة')} placeholder={t('الفطار')} value={meal.name} onChangeText={(v) => setMealField(index, 'name', v)} /></View>
+                  <View style={{ width: 110 }}><Field label={t('الوقت')} placeholder={t('8:00 ص')} value={meal.timeLabel} onChangeText={(v) => setMealField(index, 'timeLabel', v)} /></View>
                 </View>
                 {meal.items.map((item, itemIndex) => (
                   <Text key={itemIndex} style={s.itemLine}>• {item.name} {item.quantity ? `— ${item.quantity}` : ''}</Text>
                 ))}
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', marginTop: 8 }}>
-                  <View style={{ flex: 1 }}><Field placeholder="مكون" value={itemDraft[index]?.name || ''} onChangeText={(v) => setItemDraft((prev) => ({ ...prev, [index]: { name: v, quantity: prev[index]?.quantity || '' } }))} /></View>
-                  <View style={{ width: 90 }}><Field placeholder="الكمية" value={itemDraft[index]?.quantity || ''} onChangeText={(v) => setItemDraft((prev) => ({ ...prev, [index]: { name: prev[index]?.name || '', quantity: v } }))} /></View>
+                  <View style={{ flex: 1 }}><Field placeholder={t('مكون')} value={itemDraft[index]?.name || ''} onChangeText={(v) => setItemDraft((prev) => ({ ...prev, [index]: { name: v, quantity: prev[index]?.quantity || '' } }))} /></View>
+                  <View style={{ width: 90 }}><Field placeholder={t('الكمية')} value={itemDraft[index]?.quantity || ''} onChangeText={(v) => setItemDraft((prev) => ({ ...prev, [index]: { name: prev[index]?.name || '', quantity: v } }))} /></View>
                   <Pressable style={s.addItemBtn} onPress={() => addDraftItem(index)}>
                     <Plus size={16} color={colors.accent} />
                   </Pressable>
@@ -159,22 +160,22 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
               </View>
             ))}
 
-            <Btn label="ضيف وجبة" small variant="soft" onPress={addDraftMeal} />
-            <Btn label={create.busy ? 'بنحفظ…' : 'احفظ وابعت للمتدرب'} full onPress={create.busy ? undefined : save} />
+            <Btn label={t('ضيف وجبة')} small variant="soft" onPress={addDraftMeal} />
+            <Btn label={create.busy ? t('بنحفظ…') : t('احفظ وابعت للمتدرب')} full onPress={create.busy ? undefined : save} />
           </View>
         </Card>
       ) : null}
 
-      <SectionTitle title="الخطط" />
+      <SectionTitle title={t('الخطط')} />
       {list.loading && !plans.length ? (
-        <SectionLoading label="بنجيب الخطط" />
+        <SectionLoading label={t('بنجيب الخطط')} />
       ) : list.error && !plans.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : plans.length === 0 ? (
         <EmptyState
-          title="مفيش خطط أكل"
-          hint="اختار متدرب واعمل خطة بوجباتها ومكوناتها، وهو هيشوفها في تطبيقه"
-          action={{ label: 'خطة جديدة', onPress: () => setFormOpen(true) }}
+          title={t('مفيش خطط أكل')}
+          hint={t('اختار متدرب واعمل خطة بوجباتها ومكوناتها، وهو هيشوفها في تطبيقه')}
+          action={{ label: t('خطة جديدة'), onPress: () => setFormOpen(true) }}
         />
       ) : (
         <View style={{ gap: 10 }}>
@@ -185,7 +186,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
                 <View style={{ flex: 1 }}>
                   <Text style={s.planTitle}>{plan.title}</Text>
                   <Text style={s.planMeta}>
-                    {plan.traineeName || 'متدرب'} · {plan.meals.length} وجبات
+                    {plan.traineeName || t('متدرب')} · {plan.meals.length} وجبات
                   </Text>
                 </View>
                 <Pressable hitSlop={8} onPress={() => confirmDelete(plan)}>
@@ -211,14 +212,14 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
                       <Text key={item.id} style={s.itemLine}>• {item.name} {item.quantity ? `— ${item.quantity}` : ''}</Text>
                     ))}
                     <Pressable onPress={() => quickAddItem(meal.id)} hitSlop={6}>
-                      <Text style={s.addItemText}>+ مكون</Text>
+                      <Text style={s.addItemText}>{t('+ مكون')}</Text>
                     </Pressable>
                   </View>
                 ))}
               </View>
 
               <View style={{ marginTop: 12 }}>
-                <Btn label="ضيف وجبة للخطة" small variant="ghost" onPress={() => quickAddMeal(plan)} />
+                <Btn label={t('ضيف وجبة للخطة')} small variant="ghost" onPress={() => quickAddMeal(plan)} />
               </View>
             </Card>
           ))}

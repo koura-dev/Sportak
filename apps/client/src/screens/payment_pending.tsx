@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Sub = { id: string; status: string; captainName?: string; planName?: string; price: number; createdAt: string; receiptUrl: string | null };
 
@@ -21,11 +22,11 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
   return (
     <Screen scroll bottomPad={60}>
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب حالة الطلب" />
+        <SectionLoading label={t('بنجيب حالة الطلب')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : !sub ? (
-        <EmptyState title="مفيش طلب في الانتظار" hint="لو دفعت لكابتن، الطلب هيظهر هنا لحد ما يأكده" action={{ label: 'اشتراكاتي', onPress: () => navigation?.navigate?.('Subscriptions') }} />
+        <EmptyState title={t('مفيش طلب في الانتظار')} hint={t('لو دفعت لكابتن، الطلب هيظهر هنا لحد ما يأكده')} action={{ label: t('اشتراكاتي'), onPress: () => navigation?.navigate?.('Subscriptions') }} />
       ) : (
         <>
           <View style={s.center}>
@@ -35,16 +36,16 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.title}>{sub.status === 'pending' ? 'في انتظار تأكيد الكابتن' : sub.status === 'active' ? 'اشتراكك اتفعّل' : 'الطلب اتقفل'}</Text>
             <Text style={s.sub}>
               {sub.status === 'pending'
-                ? 'الكابتن بيراجع التحويل، والتأكيد بياخد من دقايق لساعة.'
+                ? t('الكابتن بيراجع التحويل، والتأكيد بياخد من دقايق لساعة.')
                 : sub.status === 'active'
-                ? 'الكابتن أكد الدفع، اشتراكك شغال دلوقتي.'
-                : 'الطلب مش في حالة انتظار دلوقتي. شوف اشتراكاتك للتفاصيل.'}
+                ? t('الكابتن أكد الدفع، اشتراكك شغال دلوقتي.')
+                : t('الطلب مش في حالة انتظار دلوقتي. شوف اشتراكاتك للتفاصيل.')}
             </Text>
-            <Pill label={`${sub.captainName || 'كابتن'} · ${sub.planName || 'باقة'}`} tone="neutral" style={{}} />
+            <Pill label={`${sub.captainName || t('كابتن')} · ${sub.planName || t('باقة')}`} tone="neutral" style={{}} />
           </View>
 
           <Card style={{ marginTop: 26 }}>
-            <Text style={s.cardTitle}>الخطوات</Text>
+            <Text style={s.cardTitle}>{t('الخطوات')}</Text>
             {[
               { t: 'رفعت إثبات التحويل', done: Boolean(sub.receiptUrl) || sub.status !== 'pending' },
               { t: 'الكابتن يراجع التحويل', done: sub.status === 'active', current: sub.status === 'pending' },
@@ -60,11 +61,11 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
           </Card>
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-            <Btn label="اشتراكاتي" variant="soft" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Subscriptions')} />
-            <Btn label="كلّم الكابتن" style={{ flex: 1 }} icon={<MessageCircle size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Chat')} />
+            <Btn label={t('اشتراكاتي')} variant="soft" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Subscriptions')} />
+            <Btn label={t('كلّم الكابتن')} style={{ flex: 1 }} icon={<MessageCircle size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Chat')} />
           </View>
           <Pressable style={{ alignItems: 'center', marginTop: 14 }} onPress={list.refresh}>
-            <Text style={s.refresh}>حدّث الحالة</Text>
+            <Text style={s.refresh}>{t('حدّث الحالة')}</Text>
           </Pressable>
         </>
       )}

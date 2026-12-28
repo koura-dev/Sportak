@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { chat, subscriptions } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Sub = {
   id: string;
@@ -25,7 +26,7 @@ const pill = (st: Sub['status']): { label: string; tone: 'mint' | 'amber' | 'neu
   if (st === 'active') return { label: 'نشط', tone: 'mint' };
   if (st === 'pending') return { label: 'في انتظار موافقة الكابتن', tone: 'amber' };
   if (st === 'expired') return { label: 'منتهي', tone: 'neutral' };
-  return { label: 'ملغي', tone: 'rose' };
+  return { label: t('ملغي'), tone: 'rose' };
 };
 
 const progressOf = (sub: Sub) => {
@@ -46,15 +47,15 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
   const rows = list.data.subscriptions || [];
 
   const askCancel = (sub: Sub) => {
-    Alert.alert('تلغي الاشتراك؟', 'لو الكابتن موافق على الإلغاء، الاشتراك هيقف والشات هيفضل شغال.', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تلغي الاشتراك؟'), t('لو الكابتن موافق على الإلغاء، الاشتراك هيقف والشات هيفضل شغال.'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'إلغاء الاشتراك',
+        text: t('إلغاء الاشتراك'),
         style: 'destructive',
         onPress: async () => {
           const ok = await cancel.run(sub.id);
           if (ok) list.refresh();
-          else Alert.alert('مش عارفين نلغي', cancel.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
         },
       },
     ]);
@@ -63,7 +64,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
   const message = async (sub: Sub) => {
     const res = await openChat.run(sub.captainId);
     if (res) navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: sub.captainName, peerId: sub.captainId });
-    else Alert.alert('مش عارفين نفتح الشات', openChat.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
   };
 
   return (
@@ -72,20 +73,20 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>اشتراكاتي</Text>
+        <Text style={s.title}>{t('اشتراكاتي')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب اشتراكاتك" />
+        <SectionLoading label={t('بنجيب اشتراكاتك')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
           <EmptyState
-            title="مفيش اشتراكات"
-            hint="اختار كابتن واشترك في باقة عشان تبدأ"
-            action={{ label: 'استكشف الكباتن', onPress: () => navigation?.navigate?.('Explore') }}
+            title={t('مفيش اشتراكات')}
+            hint={t('اختار كابتن واشترك في باقة عشان تبدأ')}
+            action={{ label: t('استكشف الكباتن'), onPress: () => navigation?.navigate?.('Explore') }}
           />
         </View>
       ) : (
@@ -96,11 +97,11 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
             return (
               <Card key={sub.id}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Avatar name={sub.captainName || 'الكابتن'} size={44} />
+                  <Avatar name={sub.captainName || t('الكابتن')} size={44} />
                   <View style={{ flex: 1 }}>
-                    <Text style={s.coach}>{sub.captainName || 'الكابتن'}</Text>
+                    <Text style={s.coach}>{sub.captainName || t('الكابتن')}</Text>
                     <Text style={s.plan}>
-                      {sub.planName || 'باقة'} · {sub.price.toLocaleString('en-US')} ج.م / {sub.period}
+                      {sub.planName || t('باقة')} · {sub.price.toLocaleString('en-US')} ج.م / {sub.period}
                     </Text>
                   </View>
                   <Pill label={p.label} tone={p.tone} />
@@ -119,16 +120,16 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
                   {sub.status === 'active' ? (
                     <Btn
-                      label="افتح البرنامج"
+                      label={t('افتح البرنامج')}
                       small
                       style={{ flex: 1 }}
                       onPress={() => navigation?.navigate?.('Program')}
                       icon={<CalendarCheck size={15} color="#fff" />}
                     />
                   ) : sub.status === 'pending' ? (
-                    <Btn label="كلّم الكابتن" small style={{ flex: 1 }} onPress={() => message(sub)} />
+                    <Btn label={t('كلّم الكابتن')} small style={{ flex: 1 }} onPress={() => message(sub)} />
                   ) : (
-                    <Btn label="اشترك تاني" small style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Explore')} />
+                    <Btn label={t('اشترك تاني')} small style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Explore')} />
                   )}
                   <Btn
                     label={sub.status === 'pending' ? 'إلغاء الطلب' : 'التفاصيل'}

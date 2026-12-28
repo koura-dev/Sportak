@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { reviews, subscriptions } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Sub = { id: string; captainId: string; captainName?: string; status: string; createdAt: string };
 
@@ -27,9 +28,9 @@ export const RateCoachScreen: React.FC<any> = ({ navigation, route }) => {
     if (!target) return;
     const res = await create.run({ captainId: target.captainId, rating, comment: comment.trim() || undefined });
     if (res) {
-      Alert.alert('شكراً', 'تقييمك وصل للكابتن', [{ text: 'تمام', onPress: () => navigation?.goBack?.() }]);
+      Alert.alert(('شكراً'), t('تقييمك وصل للكابتن'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
     } else {
-      Alert.alert('مش عارفين نبعت التقييم', create.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نبعت التقييم'), create.error || t('حاول تاني'));
     }
   };
 
@@ -39,24 +40,24 @@ export const RateCoachScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>قيّم كابتنك</Text>
+        <Text style={s.title}>{t('قيّم كابتنك')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       {list.loading && !subs.length ? (
-        <SectionLoading label="بنجيب اشتراكاتك" />
+        <SectionLoading label={t('بنجيب اشتراكاتك')} />
       ) : list.error && !subs.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : !target ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="مفيش كابتن تقيّمه" hint="تقدر تقيّم الكابتن بعد ما تشترك معاه" />
+          <EmptyState title={t('مفيش كابتن تقيّمه')} hint={t('تقدر تقيّم الكابتن بعد ما تشترك معاه')} />
         </View>
       ) : (
         <>
           <View style={{ alignItems: 'center', marginTop: 22 }}>
-            <Avatar name={target.captainName || 'الكابتن'} size={72} />
-            <Text style={s.name}>{target.captainName || 'الكابتن'}</Text>
-            <Text style={s.sub}>رأيك بيساعد متدربين غيرك</Text>
+            <Avatar name={target.captainName || t('الكابتن')} size={72} />
+            <Text style={s.name}>{target.captainName || t('الكابتن')}</Text>
+            <Text style={s.sub}>{t('رأيك بيساعد متدربين غيرك')}</Text>
           </View>
 
           <View style={s.stars}>
@@ -71,14 +72,14 @@ export const RateCoachScreen: React.FC<any> = ({ navigation, route }) => {
           </Text>
 
           <View style={{ marginTop: 22 }}>
-            <Field label="اكتب رأيك (اختياري)" placeholder="البرنامج كان متظبط على وقتي، والمتابعة كانت يومية…" value={comment} onChangeText={setComment} multilineRows={3} />
+            <Field label={t(('اكتب رأيك (اختياري)'))} placeholder={t('البرنامج كان متظبط على وقتي، والمتابعة كانت يومية…')} value={comment} onChangeText={setComment} multilineRows={3} />
           </View>
 
           <View style={{ marginTop: 18 }}>
-            <Btn label={create.busy ? 'بنبعت…' : 'ابعت التقييم'} onPress={create.busy ? undefined : send} />
+            <Btn label={create.busy ? t('بنبعت…') : t('ابعت التقييم')} onPress={create.busy ? undefined : send} />
           </View>
           <Pressable style={{ alignItems: 'center', marginTop: 14 }} onPress={() => navigation?.goBack?.()}>
-            <Text style={s.skip}>مش دلوقتي</Text>
+            <Text style={s.skip}>{t('مش دلوقتي')}</Text>
           </Pressable>
         </>
       )}

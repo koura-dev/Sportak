@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, progress as progressApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Measurement = {
   id: string;
@@ -54,7 +55,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
       thighs: num(thighs),
     };
     if ([payload.weight, payload.bodyFat, payload.waist, payload.chest, payload.arms, payload.thighs].every((v) => v === null)) {
-      Alert.alert('مفيش قياس', 'سجل قياس واحد على الأقل');
+      Alert.alert(('مفيش قياس'), t('سجل قياس واحد على الأقل'));
       return;
     }
     const res = await log.run(payload as any);
@@ -62,9 +63,9 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
       setWeight(''); setBodyFat(''); setWaist(''); setChest(''); setArms(''); setThighs('');
       setFormOpen(false);
       list.refresh();
-      Alert.alert('تم', 'القياس اتسجل باسمك وبان للمتدرب');
+      Alert.alert(('تم'), t('القياس اتسجل باسمك وبان للمتدرب'));
     } else {
-      Alert.alert('مش عارفين نسجل القياس', log.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نسجل القياس'), log.error || t('حاول تاني'));
     }
   };
 
@@ -93,32 +94,32 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
 
       {formOpen ? (
         <Card>
-          <Text style={s.cardLabel}>سجل قياس للمتدرب</Text>
+          <Text style={s.cardLabel}>{t('سجل قياس للمتدرب')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-            <View style={{ flex: 1 }}><Field placeholder="الوزن" keyboardType="numeric" value={weight} onChangeText={setWeight} /></View>
-            <View style={{ flex: 1 }}><Field placeholder="دهون %" keyboardType="numeric" value={bodyFat} onChangeText={setBodyFat} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('الوزن')} keyboardType="numeric" value={weight} onChangeText={setWeight} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('دهون %')} keyboardType="numeric" value={bodyFat} onChangeText={setBodyFat} /></View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-            <View style={{ flex: 1 }}><Field placeholder="الصدر" keyboardType="numeric" value={chest} onChangeText={setChest} /></View>
-            <View style={{ flex: 1 }}><Field placeholder="الوسط" keyboardType="numeric" value={waist} onChangeText={setWaist} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('الصدر')} keyboardType="numeric" value={chest} onChangeText={setChest} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('الوسط')} keyboardType="numeric" value={waist} onChangeText={setWaist} /></View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-            <View style={{ flex: 1 }}><Field placeholder="الذراع" keyboardType="numeric" value={arms} onChangeText={setArms} /></View>
-            <View style={{ flex: 1 }}><Field placeholder="الفخذ" keyboardType="numeric" value={thighs} onChangeText={setThighs} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('الذراع')} keyboardType="numeric" value={arms} onChangeText={setArms} /></View>
+            <View style={{ flex: 1 }}><Field placeholder={t('الفخذ')} keyboardType="numeric" value={thighs} onChangeText={setThighs} /></View>
           </View>
           <View style={{ marginTop: 12 }}>
-            <Btn label={log.busy ? 'بنسجل…' : 'احفظ القياس'} small full onPress={log.busy ? undefined : save} />
+            <Btn label={log.busy ? t('بنسجل…') : t('احفظ القياس')} small full onPress={log.busy ? undefined : save} />
           </View>
         </Card>
       ) : null}
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب القياسات" />
+        <SectionLoading label={t('بنجيب القياسات')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="مفيش قياسات" hint="المتدرب هو اللي بيسجل وزنه وقياساته من تطبيقه، وأول ما يسجل هتلاقيها هنا" />
+          <EmptyState title={t('مفيش قياسات')} hint={t('المتدرب هو اللي بيسجل وزنه وقياساته من تطبيقه، وأول ما يسجل هتلاقيها هنا')} />
         </View>
       ) : (
         <>
@@ -126,10 +127,10 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
             <Card>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View>
-                  <Text style={s.cardLabel}>الوزن</Text>
+                  <Text style={s.cardLabel}>{t('الوزن')}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                     <Text style={s.big}>{last}</Text>
-                    <Text style={s.unit}>كجم</Text>
+                    <Text style={s.unit}>{t('كجم')}</Text>
                     {delta !== null ? (
                       <Pill label={`${delta > 0 ? '+' : ''}${delta}`} tone={delta <= 0 ? 'success' : 'warn'} icon={delta <= 0 ? <TrendingDown size={11} color={colors.success} /> : <TrendingUp size={11} color={colors.warn} />} />
                     ) : null}
@@ -143,7 +144,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
             </Card>
           ) : null}
 
-          <SectionTitle title="كل القياسات" />
+          <SectionTitle title={t('كل القياسات')} />
           <View style={{ gap: 10 }}>
             {rows.map((m) => (
               <Card key={m.id}>
@@ -152,19 +153,19 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
                   {m.weight ? (
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                       <Text style={s.weight}>{m.weight}</Text>
-                      <Text style={s.unit}>كجم</Text>
+                      <Text style={s.unit}>{t('كجم')}</Text>
                     </View>
                   ) : (
-                    <Text style={s.date}>مفيش وزن</Text>
+                    <Text style={s.date}>{t('مفيش وزن')}</Text>
                   )}
                 </View>
                 <View style={s.grid}>
                   {[
-                    { label: 'دهون', value: m.bodyFat, suffix: '%' },
-                    { label: 'صدر', value: m.chest, suffix: 'سم' },
-                    { label: 'وسط', value: m.waist, suffix: 'سم' },
-                    { label: 'ذراع', value: m.arms, suffix: 'سم' },
-                    { label: 'فخذ', value: m.thighs, suffix: 'سم' },
+                    { label: t('دهون'), value: m.bodyFat, suffix: '%' },
+                    { label: t('صدر'), value: m.chest, suffix: t('سم') },
+                    { label: t('وسط'), value: m.waist, suffix: t('سم') },
+                    { label: t('ذراع'), value: m.arms, suffix: t('سم') },
+                    { label: t('فخذ'), value: m.thighs, suffix: t('سم') },
                   ]
                     .filter((x) => x.value !== null && x.value !== undefined)
                     .map((x) => (

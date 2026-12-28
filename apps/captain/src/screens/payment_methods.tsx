@@ -4,6 +4,7 @@ import { ArrowRight, Check } from 'lucide-react-native';
 import { Btn, Card, Screen } from '../components/ui';
 import { request, isApiConfigured } from '../data/api';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 /**
  * The captain's own transfer details. The trainee pays into these numbers
@@ -13,10 +14,10 @@ import { colors, fonts, radius, size, space } from '../theme/tokens';
 type Method = 'vodafone_cash' | 'orange_cash' | 'etisalat_cash' | 'instapay';
 
 const METHODS: { key: Method; label: string; hint: string; placeholder: string }[] = [
-  { key: 'vodafone_cash', label: 'فودافون كاش', hint: 'رقم المحفظة', placeholder: '01012345678' },
-  { key: 'orange_cash', label: 'أورنج كاش', hint: 'رقم المحفظة', placeholder: '01112345678' },
-  { key: 'etisalat_cash', label: 'اتصالات كاش', hint: 'رقم المحفظة', placeholder: '01112345678' },
-  { key: 'instapay', label: 'إنستاباي', hint: 'رقم الموبايل أو حساب إنستاباي', placeholder: 'name@instapay' },
+  { key: 'vodafone_cash', label: t('فودافون كاش'), hint: t('رقم المحفظة'), placeholder: '01012345678' },
+  { key: 'orange_cash', label: t('أورنج كاش'), hint: t('رقم المحفظة'), placeholder: '01112345678' },
+  { key: 'etisalat_cash', label: t('اتصالات كاش'), hint: t('رقم المحفظة'), placeholder: '01112345678' },
+  { key: 'instapay', label: t('إنستاباي'), hint: t('رقم الموبايل أو حساب إنستاباي'), placeholder: 'name@instapay' },
 ];
 
 export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
@@ -42,7 +43,7 @@ export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
         });
         setValues(next);
       } catch (err: any) {
-        setError(err?.message ?? 'مش قادر أجيب طرق الدفع');
+        setError(err?.message ?? t('مش قادر أجيب طرق الدفع'));
       } finally {
         setLoading(false);
       }
@@ -73,7 +74,7 @@ export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
       accountNumber: (values[m.key] || '').trim(),
     }));
     if (methods.some((m) => !m.accountNumber)) {
-      setError('اكتب الرقم لكل طريقة مختارة');
+      setError(t('اكتب الرقم لكل طريقة مختارة'));
       return;
     }
     if (!isApiConfigured) {
@@ -85,7 +86,7 @@ export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
       await request('/api/captains/me/payment-methods', { method: 'PUT', body: { methods } });
       setSaved(true);
     } catch (err: any) {
-      setError(err?.message ?? 'مش قادر أحفظ');
+      setError(err?.message ?? t('مش قادر أحفظ'));
     } finally {
       setBusy(false);
     }
@@ -97,13 +98,11 @@ export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>طرق استلام الأرباح</Text>
+        <Text style={s.title}>{t('طرق استلام الأرباح')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
-      <Text style={s.sub}>
-        المتدرب بيحوّل على الرقم اللي بتكتبه هنا. اختار الطرق اللي بتقبلها واكتب رقم كل واحدة.
-      </Text>
+      <Text style={s.sub}>{t('المتدرب بيحوّل على الرقم اللي بتكتبه هنا. اختار الطرق اللي بتقبلها واكتب رقم كل واحدة.')}</Text>
 
       {loading ? <ActivityIndicator style={{ marginTop: 30 }} color={colors.accent} /> : null}
 
@@ -136,15 +135,13 @@ export const PaymentMethodsScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {error ? <Text style={s.error}>{error}</Text> : null}
-      {saved ? <Text style={s.ok}>تم الحفظ</Text> : null}
+      {saved ? <Text style={s.ok}>{t('تم الحفظ')}</Text> : null}
 
       <View style={{ marginTop: 22 }}>
-        <Btn label={busy ? 'بيحفظ…' : 'حفظ'} onPress={save} />
+        <Btn label={busy ? t('بيحفظ…') : t('حفظ')} onPress={save} />
       </View>
 
-      <Text style={s.note}>
-        الأرقام دي بتظهر للمتدربين اللي بيدفعوا أو مشتركين معاك بس. إحنا مش بنطلب أي PIN أو كلمة سر المحفظة.
-      </Text>
+      <Text style={s.note}>{t('الأرقام دي بتظهر للمتدربين اللي بيدفعوا أو مشتركين معاك بس. إحنا مش بنطلب أي PIN أو كلمة سر المحفظة.')}</Text>
     </Screen>
   );
 };

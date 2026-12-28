@@ -7,6 +7,7 @@ import { captains } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 type Trainee = {
   id: string;
@@ -22,7 +23,7 @@ type Trainee = {
   latestMeasurement: { weight: number | null; body_fat: number | null; logged_at: string } | null;
 };
 
-const filters = ['الكل', 'نشط', 'بينتهي قريب', 'متوقف'];
+const filters = [t('الكل'), t('نشط'), t('بينتهي قريب'), t('متوقف')];
 
 const daysLeft = (endDate: string | null) => {
   if (!endDate) return null;
@@ -33,11 +34,11 @@ const statusOf = (tr: Trainee): { label: string; tone: 'success' | 'warn' | 'neu
   if (tr.status !== 'active') {
     if (tr.status === 'pending') return { label: 'طلب جديد', tone: 'warn' };
     if (tr.status === 'rejected' || tr.status === 'cancelled') return { label: 'متوقف', tone: 'danger' };
-    return { label: 'منتهي', tone: 'neutral' };
+    return { label: t('منتهي'), tone: 'neutral' };
   }
   const left = daysLeft(tr.endDate);
   if (left !== null && left <= 7) return { label: `بينتهي بعد ${Math.max(left, 0)} يوم`, tone: 'warn' };
-  return { label: 'نشط', tone: 'success' };
+  return { label: t('نشط'), tone: 'success' };
 };
 
 const when = (iso: string | null) => {
@@ -50,7 +51,7 @@ const when = (iso: string | null) => {
 };
 
 export const TraineesScreen: React.FC<any> = ({ navigation }) => {
-  const [filter, setFilter] = useState('الكل');
+  const [filter, setFilter] = useState(t('الكل'));
   const [search, setSearch] = useState('');
   const { data, loading, error, refresh } = useApiResource<{ trainees: Trainee[] }>(
     () => captains.trainees() as Promise<{ trainees: Trainee[] }>,
@@ -81,18 +82,18 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll>
       <View style={s.head}>
         <View>
-          <Text style={s.title}>متدربيني</Text>
+          <Text style={s.title}>{t('متدربيني')}</Text>
           <Text style={s.sub}>
-            {all.length ? `${all.length} متدرب · ${activeCount} نشط` : 'لسه مفيش متدربين'}
+            {all.length ? `${all.length} متدرب · ${activeCount} نشط` : t('لسه مفيش متدربين')}
           </Text>
         </View>
-        <Pressable style={s.iconBtn} onPress={() => notAvailable('فلاتر إضافية')}>
+        <Pressable style={s.iconBtn} onPress={() => notAvailable(t('فلاتر إضافية'))}>
           <SlidersHorizontal size={18} color={colors.textDim} />
         </Pressable>
       </View>
 
       <Field
-        placeholder="ابحث باسم المتدرب أو الباقة"
+        placeholder={t('ابحث باسم المتدرب أو الباقة')}
         value={search}
         onChangeText={setSearch}
         icon={<Search size={18} color={colors.textFaint} />}
@@ -105,20 +106,20 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {loading && !all.length ? (
-        <SectionLoading label="بنجيب متدربينك" />
+        <SectionLoading label={t('بنجيب متدربينك')} />
       ) : error && !all.length ? (
         <ErrorState message={error} onRetry={refresh} />
       ) : all.length === 0 ? (
         <View style={{ marginTop: 16 }}>
           <EmptyState
-            title="لسه مفيش متدربين"
-            hint="أول ما حد يطلب باقة منك ويوافق عليها، هتلاقيه هنا ببياناته وتقدمه"
-            action={{ label: 'شوف الطلبات', onPress: () => navigation?.navigate?.('Requests') }}
+            title={t('لسه مفيش متدربين')}
+            hint={t('أول ما حد يطلب باقة منك ويوافق عليها، هتلاقيه هنا ببياناته وتقدمه')}
+            action={{ label: t('شوف الطلبات'), onPress: () => navigation?.navigate?.('Requests') }}
           />
         </View>
       ) : list.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="مفيش نتايج" hint="جرّب اسم تاني أو غيّر الفلتر" />
+          <EmptyState title={t('مفيش نتايج')} hint={t('جرّب اسم تاني أو غيّر الفلتر')} />
         </View>
       ) : (
         <View style={{ gap: 10, marginTop: 16 }}>
@@ -134,7 +135,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
                   <View style={{ flex: 1 }}>
                     <Text style={s.name}>{tr.name}</Text>
                     <Text style={s.meta}>
-                      {tr.goal || 'مفيش هدف محدد'} · {tr.planName}
+                      {tr.goal || t('مفيش هدف محدد')} · {tr.planName}
                     </Text>
                   </View>
                   <Pill label={st.label} tone={st.tone} />
@@ -150,7 +151,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
                 <View style={s.footRow}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <View style={[s.dot, { backgroundColor: next ? colors.accent : colors.textFaint }]} />
-                    <Text style={s.footText}>{next ? `حصة: ${next}` : 'مفيش حصة جاية'}</Text>
+                    <Text style={s.footText}>{next ? `حصة: ${next}` : t('مفيش حصة جاية')}</Text>
                   </View>
                   <ChevronLeft size={15} color={colors.textFaint} />
                 </View>

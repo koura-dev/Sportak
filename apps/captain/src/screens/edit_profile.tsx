@@ -7,8 +7,9 @@ import { captains } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
-const specialties = ['تضخيم', 'تنشيف', 'مبتدئين', 'إصابات وتأهيل', 'ناشئين', 'سيدات'];
+const specialties = [t('تضخيم'), t('تنشيف'), t('مبتدئين'), t('إصابات وتأهيل'), t('ناشئين'), t('سيدات')];
 
 type Me = {
   user: { id: string; name: string; phone: string | null; email: string | null; sport: string | null; city: string | null };
@@ -41,20 +42,20 @@ export const EditProfileScreen: React.FC<any> = ({ navigation }) => {
 
   const save = async () => {
     if (!name.trim()) {
-      Alert.alert('الاسم ناقص', 'اكتب اسمك');
+      Alert.alert(('الاسم ناقص'), t('اكتب اسمك'));
       return;
     }
     const userResult = await saveUser.run({ name: name.trim(), city: city.trim() });
     const profileResult = await saveProfile.run({ title: title.trim(), bio: bio.trim(), tags, category: tags[0] });
     if (userResult && profileResult) {
       me.refresh();
-      Alert.alert('تم', 'بياناتك اتحدثت', [{ text: 'تمام', onPress: () => navigation?.goBack?.() }]);
+      Alert.alert(('تم'), t('بياناتك اتحدثت'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
     } else {
-      Alert.alert('مش عارفين نحفظ', saveUser.error || saveProfile.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نحفظ'), saveUser.error || saveProfile.error || t('حاول تاني'));
     }
   };
 
-  if (me.loading && !me.data) return <Screen><SectionLoading label="بنجيب بياناتك" /></Screen>;
+  if (me.loading && !me.data) return <Screen><SectionLoading label={t('بنجيب بياناتك')} /></Screen>;
 
   return (
     <Screen scroll bottomPad={120}>
@@ -62,25 +63,25 @@ export const EditProfileScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>تعديل البروفايل</Text>
+        <Text style={s.title}>{t('تعديل البروفايل')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <View style={s.avatarBlock}>
-        <Avatar name={name || 'كابتن'} size={84} />
-        <Pressable style={s.camera} onPress={() => notAvailable('تغيير الصورة')}>
+        <Avatar name={name || t('كابتن')} size={84} />
+        <Pressable style={s.camera} onPress={() => notAvailable(t('تغيير الصورة'))}>
           <Camera size={15} color="#fff" />
         </Pressable>
-        <Text style={s.avatarHint}>رفع الصور لسه مش متاح من التطبيق</Text>
+        <Text style={s.avatarHint}>{t('رفع الصور لسه مش متاح من التطبيق')}</Text>
       </View>
 
       <View style={{ gap: 16, marginTop: 8 }}>
-        <Field label="الاسم" value={name} onChangeText={setName} />
-        <Field label="المسمى" placeholder="مدرب كمال أجسام وتغذية" value={title} onChangeText={setTitle} />
-        <Field label="المدينة" placeholder="القاهرة" value={city} onChangeText={setCity} />
-        <Field label="نبذة" multilineRows={3} value={bio} onChangeText={setBio} />
+        <Field label={t('الاسم')} value={name} onChangeText={setName} />
+        <Field label={t('المسمى')} placeholder={t('مدرب كمال أجسام وتغذية')} value={title} onChangeText={setTitle} />
+        <Field label={t('المدينة')} placeholder={t('القاهرة')} value={city} onChangeText={setCity} />
+        <Field label={t('نبذة')} multilineRows={3} value={bio} onChangeText={setBio} />
         <View style={{ gap: 10 }}>
-          <Text style={s.label}>التخصصات</Text>
+          <Text style={s.label}>{t('التخصصات')}</Text>
           <View style={s.chips}>
             {specialties.map((sp) => (
               <Chip key={sp} label={sp} active={tags.includes(sp)} onPress={() => toggle(sp)} />
@@ -88,7 +89,7 @@ export const EditProfileScreen: React.FC<any> = ({ navigation }) => {
           </View>
         </View>
 
-        <Btn label={saveUser.busy || saveProfile.busy ? 'بنحفظ…' : 'احفظ التعديلات'} full onPress={saveUser.busy || saveProfile.busy ? undefined : save} />
+        <Btn label={saveUser.busy || saveProfile.busy ? t('بنحفظ…') : t('احفظ التعديلات')} full onPress={saveUser.busy || saveProfile.busy ? undefined : save} />
       </View>
     </Screen>
   );

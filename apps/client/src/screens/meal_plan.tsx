@@ -7,6 +7,7 @@ import { mealPlans as mealPlansApi } from '../data/store';
 import type { MealPlan } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
   const list = useApiResource<{ plans: MealPlan[] }>(() => mealPlansApi.list() as Promise<{ plans: MealPlan[] }>, { plans: [] });
@@ -26,7 +27,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
     if (!plan) return;
     const res = await mark.run(plan.id, { mealId, status });
     if (res) list.refresh();
-    else Alert.alert('مش عارفين نسجل الوجبة', mark.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نسجل الوجبة'), mark.error || t('حاول تاني'));
   };
 
   const statusOf = (mealId: string) => plan?.adherence.find((a) => a.mealId === mealId)?.status ?? null;
@@ -37,16 +38,16 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>خطة الأكل</Text>
+        <Text style={s.title}>{t('خطة الأكل')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       {list.loading && !plans.length ? (
-        <SectionLoading label="بنجيب خطتك" />
+        <SectionLoading label={t('بنجيب خطتك')} />
       ) : list.error && !plans.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : !plan ? (
-        <EmptyState title="مفيش خطة أكل" hint="كابتنك لسه مبعتلكش خطة. كلّمه على الشات لو محتاجها." action={{ label: 'افتح الشات', onPress: () => navigation?.navigate?.('Chat') }} />
+        <EmptyState title={t('مفيش خطة أكل')} hint={t('كابتنك لسه مبعتلكش خطة. كلّمه على الشات لو محتاجها.')} action={{ label: t('افتح الشات'), onPress: () => navigation?.navigate?.('Chat') }} />
       ) : (
         <>
           {plans.length > 1 ? (
@@ -65,7 +66,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
               <View style={{ flex: 1 }}>
                 <Text style={s.planTitle}>{plan.title}</Text>
                 <Text style={s.planMeta}>
-                  من {plan.captainName || 'كابتنك'} · {plan.meals.length} وجبات
+                  من {plan.captainName || t('كابتنك')} · {plan.meals.length} وجبات
                 </Text>
               </View>
               <Pill label={`${adherence.done}/${adherence.total} النهاردة`} tone={adherence.done === adherence.total && adherence.total > 0 ? 'mint' : 'neutral'} />
@@ -76,9 +77,9 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
             </View>
           </Card>
 
-          <Section title="وجبات النهاردة" />
+          <Section title={t('وجبات النهاردة')} />
           {plan.meals.length === 0 ? (
-            <EmptyState title="الخطة لسه فاضية" hint="كابتنك لسه بيضيف الوجبات" />
+            <EmptyState title={t('الخطة لسه فاضية')} hint={t('كابتنك لسه بيضيف الوجبات')} />
           ) : (
             <View style={{ gap: 10 }}>
               {plan.meals.map((meal) => {
@@ -107,8 +108,8 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
                     ) : null}
 
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-                      <Btn label="اتاكلت" small style={{ flex: 1 }} icon={<Check size={15} color="#fff" />} onPress={() => setStatus(meal.id, 'done')} />
-                      <Btn label="متخطية" small variant="ghost" style={{ flex: 1 }} icon={<X size={15} color={colors.ink2} />} onPress={() => setStatus(meal.id, 'skipped')} />
+                      <Btn label={t('اتاكلت')} small style={{ flex: 1 }} icon={<Check size={15} color="#fff" />} onPress={() => setStatus(meal.id, 'done')} />
+                      <Btn label={t('متخطية')} small variant="ghost" style={{ flex: 1 }} icon={<X size={15} color={colors.ink2} />} onPress={() => setStatus(meal.id, 'skipped')} />
                     </View>
                   </Card>
                 );
@@ -116,7 +117,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
             </View>
           )}
 
-          <Text style={s.note}>الخطة إرشادية ومبنية على هدفك، ومش بديل عن استشارة طبية.</Text>
+          <Text style={s.note}>{t('الخطة إرشادية ومبنية على هدفك، ومش بديل عن استشارة طبية.')}</Text>
         </>
       )}
     </Screen>

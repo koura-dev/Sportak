@@ -6,6 +6,7 @@ import { GoogleButton } from '../components/GoogleButton';
 import { auth, isApiConfigured } from '../data/store';
 import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 export const LoginScreen: React.FC<any> = ({ navigation }) => {
   const [phone, setPhone] = useState('');
@@ -21,11 +22,11 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     if (busy) return;
     setError(null);
     if (!isApiConfigured) {
-      setError('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول');
+      setError(t('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول'));
       return;
     }
     if (!phone.trim() || !password) {
-      setError('اكتب رقم الموبايل والباسورد');
+      setError(t('اكتب رقم الموبايل والباسورد'));
       return;
     }
     setBusy(true);
@@ -33,7 +34,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       await auth.login(phone.trim(), password);
       finish();
     } catch (err: any) {
-      setError(err?.message ?? 'الرقم أو الباسورد غلط');
+      setError(err?.message ?? t('الرقم أو الباسورد غلط'));
     } finally {
       setBusy(false);
     }
@@ -53,7 +54,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       await auth.google(result.idToken, 'captain');
       finish();
     } catch (err: any) {
-      setError(err?.message ?? 'فشل تسجيل الدخول بجوجل');
+      setError(err?.message ?? t('فشل تسجيل الدخول بجوجل'));
     } finally {
       setBusy(false);
     }
@@ -63,14 +64,14 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll bottomPad={40}>
       <View style={s.head}>
         <Image source={require('../../assets/logo.jpg')} style={s.logo} />
-        <Text style={s.kicker}>سبورتاك كابتن</Text>
-        <Text style={s.title}>ادخل على حسابك</Text>
-        <Text style={s.sub}>سجّل دخولك برقم الموبايل والباسورد، أو كمل بجوجل.</Text>
+        <Text style={s.kicker}>{t('سبورتاك كابتن')}</Text>
+        <Text style={s.title}>{t('ادخل على حسابك')}</Text>
+        <Text style={s.sub}>{t('سجّل دخولك برقم الموبايل والباسورد، أو كمل بجوجل.')}</Text>
       </View>
 
       <View style={{ marginTop: 26, gap: 16 }}>
         <Field
-          label="رقم الموبايل"
+          label={t('رقم الموبايل')}
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
@@ -79,7 +80,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
           icon={<Phone size={18} color={colors.textFaint} />}
         />
         <Field
-          label="الباسورد"
+          label={t('الباسورد')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -92,26 +93,24 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       {error ? <Text style={s.error}>{error}</Text> : null}
 
       <View style={{ marginTop: 22, gap: 12 }}>
-        <Btn label={busy ? 'لحظة…' : 'دخول'} onPress={submit} />
+        <Btn label={busy ? t('لحظة…') : t('دخول')} onPress={submit} />
         <View style={s.orRow}>
           <View style={s.orLine} />
-          <Text style={s.orText}>أو</Text>
+          <Text style={s.orText}>{t('أو')}</Text>
           <View style={s.orLine} />
         </View>
-        <GoogleButton onPress={google} busy={busy} label="المتابعة بجوجل" />
+        <GoogleButton onPress={google} busy={busy} label={t('المتابعة بجوجل')} />
       </View>
 
       <View style={s.note}>
         <ShieldCheck size={16} color={colors.success} />
-        <Text style={s.noteText}>
-          بياناتك محفوظة ومش بتظهر لأي حد غير المتدربين المشتركين معاك.
-        </Text>
+        <Text style={s.noteText}>{t('بياناتك محفوظة ومش بتظهر لأي حد غير المتدربين المشتركين معاك.')}</Text>
       </View>
 
       <View style={s.bottom}>
-        <Text style={s.bottomText}>لسه مش كابتن في سبورتاك؟</Text>
+        <Text style={s.bottomText}>{t('لسه مش كابتن في سبورتاك؟')}</Text>
         <Pressable onPress={() => navigation?.navigate?.('SignupBasic')}>
-          <Text style={s.bottomLink}>سجّل ككابتن</Text>
+          <Text style={s.bottomLink}>{t('سجّل ككابتن')}</Text>
         </Pressable>
       </View>
     </Screen>

@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isApiConfigured } from './api';
+import { t } from '../i18n';
 
 export function useApiResource<T>(load: () => Promise<T>, fallback: T, deps: unknown[] = []) {
   const [data, setData] = useState<T>(fallback);
@@ -37,7 +38,7 @@ export function useApiResource<T>(load: () => Promise<T>, fallback: T, deps: unk
       setLive(true);
     } catch (err) {
       setData(fallbackRef.current);
-      setError(err instanceof Error ? err.message : 'حصل خطأ');
+      setError(err instanceof Error ? err.message : t('حصل خطأ'));
       setLive(false);
     } finally {
       setLoading(false);
@@ -64,7 +65,7 @@ export function useApiAction<Args extends unknown[], Result>(action: (...args: A
       try {
         return await action(...args);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'حصل خطأ');
+        setError(err instanceof Error ? err.message : t('حصل خطأ'));
         return null;
       } finally {
         setBusy(false);

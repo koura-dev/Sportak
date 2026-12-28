@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, reviews as reviewsApi } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Review = { id: string; traineeName?: string; rating: number; comment: string | null; createdAt: string };
 
@@ -38,17 +39,17 @@ export const ReviewsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>تقييماتي</Text>
+        <Text style={s.title}>{t('تقييماتي')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب التقييمات" />
+        <SectionLoading label={t('بنجيب التقييمات')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="لسه مفيش تقييمات" hint="أول ما متدرب يقيّمك، هتلاقي التقييم وملخص النجوم هنا" />
+          <EmptyState title={t('لسه مفيش تقييمات')} hint={t('أول ما متدرب يقيّمك، هتلاقي التقييم وملخص النجوم هنا')} />
         </View>
       ) : (
         <>
@@ -79,14 +80,14 @@ export const ReviewsScreen: React.FC<any> = ({ navigation }) => {
             <Pill label={`${summary.happy}% راضيين`} tone="success" />
           </View>
 
-          <SectionTitle title="آخر التقييمات" />
+          <SectionTitle title={t('آخر التقييمات')} />
           <View style={{ gap: 10 }}>
             {rows.map((r) => (
               <Card key={r.id}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <Avatar name={r.traineeName || 'متدرب'} size={38} />
+                  <Avatar name={r.traineeName || t('متدرب')} size={38} />
                   <View style={{ flex: 1 }}>
-                    <Text style={s.name}>{r.traineeName || 'متدرب'}</Text>
+                    <Text style={s.name}>{r.traineeName || t('متدرب')}</Text>
                     <View style={{ flexDirection: 'row', gap: 2, marginTop: 3 }}>
                       {Array.from({ length: r.rating }).map((_, i) => (
                         <Star key={i} size={11} color={colors.gold} fill={colors.gold} />

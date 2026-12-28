@@ -5,11 +5,12 @@ import { ArrowLeft, CalendarCheck, MessageCircle, Sparkles } from 'lucide-react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Pill } from '../components/ui';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const slides = [
-  { step: '01', kicker: 'اختار كابتنك', title: 'كابتن واحد\nيفهم هدفك', body: 'شوف بروفايلات الكباتن وتقييماتهم وباقاتهم، واختار اللي يناسب هدفك وميزانيتك.', icon: <Sparkles size={14} color={colors.primary} />, points: ['بروفايل كامل لكل كابتن', 'تقييم من مشتركين حقيقيين', 'أسعار الباقات واضحة من الأول'] },
-  { step: '02', kicker: 'برنامجك الشخصي', title: 'تمرين وأكل\nمتظبطين عليك', body: 'الكابتن يبني لك برنامج تمرين على هدفك، وتلاقي أيام التمارين ومجموعاتها في التطبيق.', icon: <CalendarCheck size={14} color={colors.primary} />, points: ['برنامج تمرين من كابتنك', 'مؤقت لكل تمرين', 'متابعة وزن وقياسات'] },
-  { step: '03', kicker: 'متابعة مستمرة', title: 'كابتنك معاك\nعلى الشات', body: 'اسأل كابتنك وخد تعديلات على البرنامج في أي وقت، وكل قياساتك محفوظة في مكان واحد.', icon: <MessageCircle size={14} color={colors.primary} />, points: ['شات مباشر مع الكابتن', 'سجل كامل لقياساتك', 'اشتراكك وحالته واضحة'] },
+  { step: '01', kicker: t('اختار كابتنك'), title: t('كابتن واحد\nيفهم هدفك'), body: t('شوف بروفايلات الكباتن وتقييماتهم وباقاتهم، واختار اللي يناسب هدفك وميزانيتك.'), icon: <Sparkles size={14} color={colors.primary} />, points: [t('بروفايل كامل لكل كابتن'), t('تقييم من مشتركين حقيقيين'), t('أسعار الباقات واضحة من الأول')] },
+  { step: '02', kicker: t('برنامجك الشخصي'), title: t('تمرين وأكل\nمتظبطين عليك'), body: t('الكابتن يبني لك برنامج تمرين على هدفك، وتلاقي أيام التمارين ومجموعاتها في التطبيق.'), icon: <CalendarCheck size={14} color={colors.primary} />, points: [t('برنامج تمرين من كابتنك'), t('مؤقت لكل تمرين'), t('متابعة وزن وقياسات')] },
+  { step: '03', kicker: t('متابعة مستمرة'), title: t('كابتنك معاك\nعلى الشات'), body: t('اسأل كابتنك وخد تعديلات على البرنامج في أي وقت، وكل قياساتك محفوظة في مكان واحد.'), icon: <MessageCircle size={14} color={colors.primary} />, points: [t('شات مباشر مع الكابتن'), t('سجل كامل لقياساتك'), t('اشتراكك وحالته واضحة')] },
 ];
 
 export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
@@ -22,7 +23,7 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
     <SafeAreaView style={s.root}>
       <View style={s.top}>
         <Image source={require('../../assets/logo.jpg')} style={s.logo} />
-        <Pressable onPress={() => navigation?.replace?.('Login')} hitSlop={10}><Text style={s.skip}>تخطي</Text></Pressable>
+        <Pressable onPress={() => navigation?.replace?.('Login')} hitSlop={10}><Text style={s.skip}>{t('تخطي')}</Text></Pressable>
       </View>
 
       <View style={{ flex: 1, paddingHorizontal: space.screenX }}>
@@ -47,12 +48,12 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
           {slides.map((_, i) => <View key={i} style={[s.dot, i === index && s.dotActive]} />)}
         </View>
         {!last ? (
-          <Btn label="التالي" variant="soft" onPress={() => go(index + 1)} icon={<ArrowLeft size={18} color={colors.primary} />} />
+          <Btn label={t('التالي')} variant="soft" onPress={() => go(index + 1)} icon={<ArrowLeft size={18} color={colors.primary} />} />
         ) : (
-          <Btn label="يلا نبدأ" onPress={() => go(index + 1)} />
+          <Btn label={t('يلا نبدأ')} onPress={() => go(index + 1)} />
         )}
         <Pressable onPress={() => navigation?.replace?.('Login')} style={{ alignItems: 'center', marginTop: 12 }}>
-          <Text style={s.have}>عندك حساب؟ <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>دخول</Text></Text>
+          <Text style={s.have}>{t('عندك حساب؟')}<Text style={{ color: colors.primary, fontFamily: fonts.bold }}>{t('دخول')}</Text></Text>
         </Pressable>
       </View>
     </SafeAreaView>

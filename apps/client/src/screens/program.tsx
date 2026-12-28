@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { programs as programsApi, subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Program = {
   id: string;
@@ -44,27 +45,27 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.iconBtn} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>برنامجي</Text>
+        <Text style={s.title}>{t('برنامجي')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       {list.loading && !programs.length ? (
-        <SectionLoading label="بنجيب برنامجك" />
+        <SectionLoading label={t('بنجيب برنامجك')} />
       ) : list.error && !programs.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : !program ? (
         <EmptyState
-          title="مفيش برنامج لسه"
-          hint="الكابتن بيبني البرنامج بعد ما اشتراكك يتأكد. كلّمه على الشات لو محتاج حاجة."
-          action={{ label: 'افتح الشات', onPress: () => navigation?.navigate?.('Chat') }}
+          title={t('مفيش برنامج لسه')}
+          hint={t('الكابتن بيبني البرنامج بعد ما اشتراكك يتأكد. كلّمه على الشات لو محتاج حاجة.')}
+          action={{ label: t('افتح الشات'), onPress: () => navigation?.navigate?.('Chat') }}
         />
       ) : (
         <>
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Avatar name={activeSub?.captainName || 'الكابتن'} size={42} />
+              <Avatar name={activeSub?.captainName || t('الكابتن')} size={42} />
               <View style={{ flex: 1 }}>
-                <Text style={s.coachName}>{activeSub?.captainName || 'الكابتن'}</Text>
+                <Text style={s.coachName}>{activeSub?.captainName || t('الكابتن')}</Text>
                 <Text style={s.coachMeta}>{activeSub?.planName || program.name}</Text>
               </View>
               {daysLeft !== null ? <Pill label={`فاضل ${daysLeft} يوم`} tone="primary" /> : null}
@@ -79,7 +80,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
             ) : null}
           </Card>
 
-          <Section title="البرنامج" />
+          <Section title={t('البرنامج')} />
           <Card>
             <Text style={s.coachName}>{program.name}</Text>
             <Text style={s.coachMeta}>
@@ -88,9 +89,9 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
             {program.description ? <Text style={[s.coachMeta, { marginTop: 8, lineHeight: 20 }]}>{program.description}</Text> : null}
           </Card>
 
-          <Section title="أيام التمرين" />
+          <Section title={t('أيام التمرين')} />
           {program.days.length === 0 ? (
-            <EmptyState title="البرنامج لسه فاضي" hint="الكابتن لسه بيضيف الأيام والتمارين" />
+            <EmptyState title={t('البرنامج لسه فاضي')} hint={t('الكابتن لسه بيضيف الأيام والتمارين')} />
           ) : (
             <View style={{ gap: 10 }}>
               {program.days.map((d, i) => {
@@ -107,7 +108,7 @@ export const ProgramScreen: React.FC<any> = ({ navigation }) => {
                       <View style={{ flex: 1 }}>
                         <Text style={s.weekTitle}>{d.name}</Text>
                         <Text style={s.weekMeta}>
-                          {d.exercises.length ? `${done} من ${d.exercises.length} خلصوا` : 'مفيش تمارين لسه'}
+                          {d.exercises.length ? `${done} من ${d.exercises.length} خلصوا` : t('مفيش تمارين لسه')}
                         </Text>
                       </View>
                       <ChevronLeft size={16} color={colors.faint} />

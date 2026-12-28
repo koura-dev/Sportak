@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, programs as programsApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Program = {
   id: string;
@@ -32,7 +33,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
 
   const copyToTrainee = async (template: Program) => {
     if (!traineeId) {
-      Alert.alert('اختار متدرب الأول', 'اختار المتدرب من فوق عشان تنزل له القالب');
+      Alert.alert(('اختار متدرب الأول'), t('اختار المتدرب من فوق عشان تنزل له القالب'));
       return;
     }
     setBusyId(template.id);
@@ -45,7 +46,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
 
     if (!created) {
       setBusyId(null);
-      Alert.alert('مش عارفين ننزل القالب', create.error || 'حاول تاني');
+      Alert.alert(('مش عارفين ننزل القالب'), create.error || t('حاول تاني'));
       return;
     }
 
@@ -67,10 +68,10 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
     setBusyId(null);
 
     if (failed) {
-      Alert.alert('البرنامج اتنزل', `بس ${failed} تمرين مش اتنقلوا. افتح البرنامج وزودهم.`);
+      Alert.alert(('البرنامج اتنزل'), `بس ${failed} تمرين مش اتنقلوا. افتح البرنامج وزودهم.`);
     } else {
-      Alert.alert('تم', 'القالب اتنزل للمتدرب وكل تمارينه اتنقلت', [
-        { text: 'تمام', onPress: () => navigation?.navigate?.('ProgramBuilder', { programId: created.program.id }) },
+      Alert.alert(('تم'), t('القالب اتنزل للمتدرب وكل تمارينه اتنقلت'), [
+        { text: t('تمام'), onPress: () => navigation?.navigate?.('ProgramBuilder', { programId: created.program.id }) },
       ]);
     }
   };
@@ -81,15 +82,15 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>مكتبة القوالب</Text>
+        <Text style={s.title}>{t('مكتبة القوالب')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
-      <Field placeholder="ابحث في القوالب" value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.textFaint} />} />
+      <Field placeholder={t('ابحث في القوالب')} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.textFaint} />} />
 
       {traineeList.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Text style={s.pickLabel}>تنزل القالب لمين؟</Text>
+          <Text style={s.pickLabel}>{t('تنزل القالب لمين؟')}</Text>
           <View style={s.chips}>
             {traineeList.map((tr) => (
               <Chip key={tr.id} label={tr.name} active={traineeId === tr.id} onPress={() => setTraineeId(traineeId === tr.id ? null : tr.id)} />
@@ -97,23 +98,23 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
           </View>
         </View>
       ) : (
-        <Text style={s.pickLabel}>لسه مفيش متدربين، فمش هتقدر تنزل قالب لحد دلوقتي.</Text>
+        <Text style={s.pickLabel}>{t('لسه مفيش متدربين، فمش هتقدر تنزل قالب لحد دلوقتي.')}</Text>
       )}
 
       {list.loading && !templates.length ? (
-        <SectionLoading label="بنجيب القوالب" />
+        <SectionLoading label={t('بنجيب القوالب')} />
       ) : list.error && !templates.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : templates.length === 0 ? (
         <View style={{ marginTop: 8 }}>
           <EmptyState
-            title="مفيش قوالب لسه"
-            hint="أي برنامج بتعمله وتخليه قالب هيظهر هنا وتقدر تنزله لأي متدرب"
-            action={{ label: 'اعمل قالب', onPress: () => navigation?.navigate?.('ProgramBuilder') }}
+            title={t('مفيش قوالب لسه')}
+            hint={t('أي برنامج بتعمله وتخليه قالب هيظهر هنا وتقدر تنزله لأي متدرب')}
+            action={{ label: t('اعمل قالب'), onPress: () => navigation?.navigate?.('ProgramBuilder') }}
           />
         </View>
       ) : rows.length === 0 ? (
-        <EmptyState title="مفيش نتايج" hint="جرّب اسم تاني" />
+        <EmptyState title={t('مفيش نتايج')} hint={t('جرّب اسم تاني')} />
       ) : (
         <View style={{ gap: 12, marginTop: 4 }}>
           {rows.map((tp) => (
@@ -126,7 +127,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
                     {tp.days.length} أيام · {tp.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
                   </Text>
                 </View>
-                <Pill label="قالب" tone="info" />
+                <Pill label={t('قالب')} tone="info" />
               </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
                 <Btn
@@ -135,7 +136,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
                   style={{ flex: 1 }}
                   onPress={busyId ? undefined : () => copyToTrainee(tp)}
                 />
-                <Btn label="معاينة" small variant="ghost" style={{ width: 96 }} onPress={() => navigation?.navigate?.('ProgramBuilder', { programId: tp.id })} />
+                <Btn label={t('معاينة')} small variant="ghost" style={{ width: 96 }} onPress={() => navigation?.navigate?.('ProgramBuilder', { programId: tp.id })} />
               </View>
             </Card>
           ))}

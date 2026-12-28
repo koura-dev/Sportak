@@ -5,6 +5,7 @@ import { Btn, Card, Screen } from '../components/ui';
 import { captains } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 /**
  * Post-signup step. Nothing here is uploaded from the app: the backend has no
@@ -28,17 +29,17 @@ export const VerificationScreen: React.FC<any> = ({ navigation }) => {
         <Text style={s.step}>3 / 3</Text>
       </View>
 
-      <Text style={s.title}>توثيق حسابك</Text>
-      <Text style={s.sub}>التوثيق بيخلي علامة «موثّق» تظهر جنب اسمك للمتدربين. بيتم من فريق سبورتك بعد مراجعة بياناتك.</Text>
+      <Text style={s.title}>{t('توثيق حسابك')}</Text>
+      <Text style={s.sub}>{t('التوثيق بيخلي علامة «موثّق» تظهر جنب اسمك للمتدربين. بيتم من فريق سبورتك بعد مراجعة بياناتك.')}</Text>
 
       <View style={{ marginTop: 22, gap: 12 }}>
         <Card>
           <View style={s.row}>
             <View style={s.icon}><Mail size={18} color={colors.info} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={s.rowTitle}>تأكيد الإيميل</Text>
+              <Text style={s.rowTitle}>{t('تأكيد الإيميل')}</Text>
               <Text style={s.rowHint}>
-                {user ? (user.emailVerified ? `متأكد: ${user.email ?? ''}` : user.email ? `لسه متأكدش: ${user.email}` : 'مفيش إيميل مسجل') : 'بنجيب بياناتك'}
+                {user ? (user.emailVerified ? `متأكد: ${user.email ?? ''}` : user.email ? `لسه متأكدش: ${user.email}` : t('مفيش إيميل مسجل')) : t('بنجيب بياناتك')}
               </Text>
             </View>
             {user?.emailVerified ? <BadgeCheck size={18} color={colors.success} /> : null}
@@ -49,9 +50,9 @@ export const VerificationScreen: React.FC<any> = ({ navigation }) => {
           <View style={s.row}>
             <View style={[s.icon, { backgroundColor: colors.warnSoft }]}><ShieldCheck size={18} color={colors.warn} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={s.rowTitle}>توثيق الكابتن</Text>
+              <Text style={s.rowTitle}>{t('توثيق الكابتن')}</Text>
               <Text style={s.rowHint}>
-                {user?.verified ? 'حسابك موثّق' : 'بيتم بمراجعة بياناتك وشهاداتك من فريق سبورتك — رفع الشهادات من التطبيق لسه مش متاح'}
+                {user?.verified ? t('حسابك موثّق') : t('بيتم بمراجعة بياناتك وشهاداتك من فريق سبورتك — رفع الشهادات من التطبيق لسه مش متاح')}
               </Text>
             </View>
             {user?.verified ? <BadgeCheck size={18} color={colors.success} /> : null}
@@ -60,13 +61,11 @@ export const VerificationScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       <View style={s.note}>
-        <Text style={s.noteText}>
-          عشان التوثيق يمشي أسرع، كمّل بروفايلك (نبذة، تخصصات، باقات) — الكابتن اللي بروفايله كامل بيتوثق أسرع.
-        </Text>
+        <Text style={s.noteText}>{t(('عشان التوثيق يمشي أسرع، كمّل بروفايلك (نبذة، تخصصات، باقات) — الكابتن اللي بروفايله كامل بيتوثق أسرع.'))}</Text>
       </View>
 
       <View style={{ marginTop: 26 }}>
-        <Btn label="ابدأ استخدام سبورتك" full onPress={() => navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] })} />
+        <Btn label={t('ابدأ استخدام سبورتك')} full onPress={() => navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] })} />
       </View>
     </Screen>
   );

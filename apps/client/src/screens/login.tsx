@@ -6,6 +6,7 @@ import { GoogleButton } from '../components/GoogleButton';
 import { auth, isApiConfigured } from '../data/store';
 import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, softShadow } from '../theme/tokens';
+import { t } from '../i18n';
 
 export const LoginScreen: React.FC<any> = ({ navigation }) => {
   const [phone, setPhone] = useState('');
@@ -21,11 +22,11 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     if (busy) return;
     setError(null);
     if (!isApiConfigured) {
-      setError('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول');
+      setError(t('النسخة دي مش متظبط عليها سيرفر، مش هتقدر تسجل دخول'));
       return;
     }
     if (!phone.trim() || !password) {
-      setError('اكتب رقم الموبايل والباسورد');
+      setError(t('اكتب رقم الموبايل والباسورد'));
       return;
     }
     setBusy(true);
@@ -33,7 +34,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       await auth.login(phone.trim(), password);
       finish();
     } catch (err: any) {
-      setError(err?.message ?? 'الرقم أو الباسورد غلط');
+      setError(err?.message ?? t('الرقم أو الباسورد غلط'));
     } finally {
       setBusy(false);
     }
@@ -53,7 +54,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       await auth.google(result.idToken, 'trainee');
       finish();
     } catch (err: any) {
-      setError(err?.message ?? 'فشل تسجيل الدخول بجوجل');
+      setError(err?.message ?? t('فشل تسجيل الدخول بجوجل'));
     } finally {
       setBusy(false);
     }
@@ -63,14 +64,14 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
     <Screen bottomPad={40}>
       <View style={s.head}>
         <Image source={require('../../assets/logo.jpg')} style={s.logo} />
-        <Text style={s.kicker}>سبورتاك</Text>
-        <Text style={s.title}>ادخل على حسابك</Text>
-        <Text style={s.sub}>سجّل دخولك برقم الموبايل والباسورد، أو كمل بجوجل.</Text>
+        <Text style={s.kicker}>{t('سبورتاك')}</Text>
+        <Text style={s.title}>{t('ادخل على حسابك')}</Text>
+        <Text style={s.sub}>{t('سجّل دخولك برقم الموبايل والباسورد، أو كمل بجوجل.')}</Text>
       </View>
 
       <View style={{ marginTop: 26, gap: 16 }}>
         <View>
-          <Text style={s.label}>رقم الموبايل</Text>
+          <Text style={s.label}>{t('رقم الموبايل')}</Text>
           <Field
             value={phone}
             onChangeText={setPhone}
@@ -81,7 +82,7 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
           />
         </View>
         <View>
-          <Text style={s.label}>الباسورد</Text>
+          <Text style={s.label}>{t('الباسورد')}</Text>
           <Field
             value={password}
             onChangeText={setPassword}
@@ -96,22 +97,22 @@ export const LoginScreen: React.FC<any> = ({ navigation }) => {
       {error ? <Text style={s.error}>{error}</Text> : null}
 
       <View style={{ marginTop: 22, gap: 12 }}>
-        <Btn label={busy ? 'لحظة…' : 'دخول'} onPress={submit} />
+        <Btn label={busy ? t('لحظة…') : t('دخول')} onPress={submit} />
         <View style={s.orRow}>
           <View style={s.orLine} />
-          <Text style={s.orText}>أو</Text>
+          <Text style={s.orText}>{t('أو')}</Text>
           <View style={s.orLine} />
         </View>
-        <GoogleButton onPress={google} busy={busy} label="المتابعة بجوجل" />
+        <GoogleButton onPress={google} busy={busy} label={t('المتابعة بجوجل')} />
       </View>
 
       <View style={s.note}>
         <ShieldCheck size={16} color={colors.mint} />
-        <Text style={s.noteText}>بياناتك محفوظة ومش بتظهر لحد غير كابتنك.</Text>
+        <Text style={s.noteText}>{t('بياناتك محفوظة ومش بتظهر لحد غير كابتنك.')}</Text>
       </View>
 
       <Pressable onPress={() => navigation?.navigate?.('Signup')} style={{ marginTop: 26, alignItems: 'center' }}>
-        <Text style={s.have}>لسه جديد؟ <Text style={{ color: colors.primary, fontFamily: fonts.bold }}>اعمل حساب</Text></Text>
+        <Text style={s.have}>{t('لسه جديد؟')}<Text style={{ color: colors.primary, fontFamily: fonts.bold }}>{t('اعمل حساب')}</Text></Text>
       </Pressable>
     </Screen>
   );

@@ -12,6 +12,7 @@ import {
   SubscriptionsScreen, WorkoutScreen,
   AboutScreen,
 } from '../screens';
+import { t } from '../i18n';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -21,11 +22,11 @@ export const setShotTab = (t?: string) => { SHOT_TAB = t; };
 
 const Tabs = () => (
   <Tab.Navigator initialRouteName={SHOT_TAB ?? 'Home'} tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-    <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'الرئيسية' }} />
-    <Tab.Screen name="Subscriptions" component={ExploreScreen} options={{ tabBarLabel: 'استكشف' }} />
-    <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarLabel: 'المحادثات' }} />
-    <Tab.Screen name="Saved" component={ProgramScreen} options={{ tabBarLabel: 'برنامجي' }} />
-    <Tab.Screen name="Profile" component={AccountScreen} options={{ tabBarLabel: 'حسابي' }} />
+    <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t('الرئيسية') }} />
+    <Tab.Screen name="Subscriptions" component={ExploreScreen} options={{ tabBarLabel: t('استكشف') }} />
+    <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarLabel: t('المحادثات') }} />
+    <Tab.Screen name="Saved" component={ProgramScreen} options={{ tabBarLabel: t('برنامجي') }} />
+    <Tab.Screen name="Profile" component={AccountScreen} options={{ tabBarLabel: t('حسابي') }} />
   </Tab.Navigator>
 );
 
@@ -38,9 +39,9 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Onboarding" component={OnboardingScreen} initialParams={{ index: 0 }} />
     <Stack.Screen name="Login" component={LoginScreen} />
     <Stack.Screen name="Signup" component={SignupScreen} />
-    <Stack.Screen name="ChatThread" component={ChatThreadScreen} initialParams={{ chatId: 'c1' }} />
-    <Stack.Screen name="Checkout" component={CheckoutScreen} initialParams={{ planId: 'p1' }} />
-    <Stack.Screen name="Payment" component={PaymentScreen} initialParams={{ planId: 'p1', method: 'فودافون كاش' }} />
+    <Stack.Screen name="ChatThread" component={ChatThreadScreen} initialParams={{ chatId: '' }} />
+    <Stack.Screen name="Checkout" component={CheckoutScreen} initialParams={{ planId: '' }} />
+    <Stack.Screen name="Payment" component={PaymentScreen} initialParams={{ planId: '', method: 'vodafone_cash' }} />
     <Stack.Screen name="PaymentPending" component={PaymentPendingScreen} />
     <Stack.Screen name="SubscriptionDone" component={SubscriptionDoneScreen} />
     <Stack.Screen name="MealPlan" component={MealPlanScreen} />

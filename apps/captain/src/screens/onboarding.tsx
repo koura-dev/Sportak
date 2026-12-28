@@ -5,31 +5,32 @@ import { ArrowLeft, BarChart3, MessagesSquare, ShieldCheck, Users } from 'lucide
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Pill } from '../components/ui';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const slides = [
   {
     step: '01',
-    kicker: 'إدارة كاملة',
-    title: 'متدربينك وبرامجهم\nفي مكان واحد',
-    body: 'تابع كل متدرب، برنامجه وقياساته من شاشة واحدة بدل ما تدور بين واتساب وملفات الإكسل.',
+    kicker: t('إدارة كاملة'),
+    title: t('متدربينك وبرامجهم\nفي مكان واحد'),
+    body: t('تابع كل متدرب، برنامجه وقياساته من شاشة واحدة بدل ما تدور بين واتساب وملفات الإكسل.'),
     icon: <Users size={20} color={colors.accent} />,
-    points: ['ملف كامل لكل متدرب', 'متابعة قياسات وأوزان', 'حالة الاشتراك وتاريخ انتهائه'],
+    points: [t('ملف كامل لكل متدرب'), t('متابعة قياسات وأوزان'), t('حالة الاشتراك وتاريخ انتهائه')],
   },
   {
     step: '02',
-    kicker: 'برامج وتغذية',
-    title: 'ابني البرنامج\nفي دقايق',
-    body: 'قوالب برامج ومكتبة تمارين، تبني البرنامج وتنزله لأي متدرب وتعدله في أي وقت.',
+    kicker: t('برامج وتغذية'),
+    title: t('ابني البرنامج\nفي دقايق'),
+    body: t('قوالب برامج ومكتبة تمارين، تبني البرنامج وتنزله لأي متدرب وتعدله في أي وقت.'),
     icon: <BarChart3 size={20} color={colors.accent} />,
-    points: ['قوالب برامج قابلة للتعديل', 'مكتبة تمارين كاملة', 'تنزيل القالب لمتدرب'],
+    points: [t('قوالب برامج قابلة للتعديل'), t('مكتبة تمارين كاملة'), t('تنزيل القالب لمتدرب')],
   },
   {
     step: '03',
-    kicker: 'شغل وأرباح',
-    title: 'شغل احترافي\nوأرباح واضحة',
-    body: 'طلبات اشتراك، أرباحك من الاشتراكات، وتقييمات حقيقية من المتدربين المشتركين فقط.',
+    kicker: t('شغل وأرباح'),
+    title: t('شغل احترافي\nوأرباح واضحة'),
+    body: t('طلبات اشتراك، أرباحك من الاشتراكات، وتقييمات حقيقية من المتدربين المشتركين فقط.'),
     icon: <ShieldCheck size={20} color={colors.accent} />,
-    points: ['قبول أو رفض طلبات الاشتراك', 'أرباحك من الاشتراكات واضحة', 'تقييم من مشتركين حقيقيين'],
+    points: [t('قبول أو رفض طلبات الاشتراك'), t('أرباحك من الاشتراكات واضحة'), t('تقييم من مشتركين حقيقيين')],
   },
 ];
 
@@ -45,7 +46,7 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
       <View style={s.top}>
         <Image source={require('../../assets/logo.jpg')} style={s.logo} />
         <Pressable onPress={() => navigation?.replace?.('Login')} hitSlop={10}>
-          <Text style={s.skip}>تخطي</Text>
+          <Text style={s.skip}>{t('تخطي')}</Text>
         </Pressable>
       </View>
 
@@ -75,13 +76,13 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {!last ? (
-            <Btn label="التالي" variant="soft" style={{ flex: 1 }} onPress={() => go(index + 1)} icon={<ArrowLeft size={18} color={colors.text} />} />
+            <Btn label={t('التالي')} variant="soft" style={{ flex: 1 }} onPress={() => go(index + 1)} icon={<ArrowLeft size={18} color={colors.text} />} />
           ) : (
-            <Btn label="ابدأ دلوقتي" style={{ flex: 1 }} onPress={() => go(index + 1)} />
+            <Btn label={t('ابدأ دلوقتي')} style={{ flex: 1 }} onPress={() => go(index + 1)} />
           )}
         </View>
         <Pressable onPress={() => navigation?.replace?.('Login')} style={{ alignItems: 'center' }}>
-          <Text style={s.have}>عندك حساب؟ <Text style={{ color: colors.accent, fontFamily: fonts.bold }}>دخول</Text></Text>
+          <Text style={s.have}>{t('عندك حساب؟')}<Text style={{ color: colors.accent, fontFamily: fonts.bold }}>{t('دخول')}</Text></Text>
         </Pressable>
       </View>
       <LinearGradient colors={gradients.glow as any} style={s.glow} pointerEvents="none" />

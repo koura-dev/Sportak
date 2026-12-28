@@ -8,11 +8,12 @@ import { captains, certificates as certificatesApi } from '../data/store';
 import type { CaptainCertificate } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const statusPill = (status: CaptainCertificate['status']) => {
   if (status === 'approved') return { label: 'مقبولة', tone: 'success' as const };
   if (status === 'rejected') return { label: 'مرفوضة', tone: 'danger' as const };
-  return { label: 'في انتظار المراجعة', tone: 'warn' as const };
+  return { label: t('في انتظار المراجعة'), tone: 'warn' as const };
 };
 
 export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
@@ -33,7 +34,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
   const pick = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('محتاجين إذن الصور', 'عشان ترفع شهادة، لازم تسمح للتطبيق يفتح صورك');
+      Alert.alert(('محتاجين إذن الصور'), t('عشان ترفع شهادة، لازم تسمح للتطبيق يفتح صورك'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -45,17 +46,17 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
     if (result.canceled || !result.assets?.[0]) return;
     const asset = result.assets[0];
     if (!asset.base64) {
-      Alert.alert('مش قادرين نقرا الصورة', 'جرّب صورة تانية');
+      Alert.alert(('مش قادرين نقرا الصورة'), t('جرّب صورة تانية'));
       return;
     }
     const mimeType = asset.mimeType || 'image/jpeg';
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
-      Alert.alert('نوع الملف مش مدعوم', 'ارفع صورة JPG أو PNG');
+      Alert.alert(('نوع الملف مش مدعوم'), t('ارفع صورة JPG أو PNG'));
       return;
     }
     // The API caps uploads at 3 MB, and base64 adds about a third.
     if (asset.base64.length * 0.75 > 3 * 1024 * 1024) {
-      Alert.alert('الصورة كبيرة', 'اختار صورة أصغر من 3 ميجا');
+      Alert.alert(('الصورة كبيرة'), t('اختار صورة أصغر من 3 ميجا'));
       return;
     }
     setFile({ uri: asset.uri, base64: asset.base64, mimeType, fileName: asset.fileName || 'certificate.jpg' });
@@ -64,11 +65,11 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
   const submit = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      Alert.alert('اسم الشهادة ناقص', 'اكتب اسم الشهادة');
+      Alert.alert(('اسم الشهادة ناقص'), t('اكتب اسم الشهادة'));
       return;
     }
     if (!file) {
-      Alert.alert('مفيش صورة', 'اختار صورة الشهادة الأول');
+      Alert.alert(('مفيش صورة'), t('اختار صورة الشهادة الأول'));
       return;
     }
     const res = await upload.run({ title: cleanTitle, mimeType: file.mimeType, fileName: file.fileName, dataBase64: file.base64 });
@@ -77,22 +78,22 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
       setFile(null);
       setFormOpen(false);
       list.refresh();
-      Alert.alert('تم الإرسال', 'شهادتك في انتظار مراجعة فريق سبورتك');
+      Alert.alert(('تم الإرسال'), t('شهادتك في انتظار مراجعة فريق سبورتك'));
     } else {
-      Alert.alert('مش عارفين نرفع الشهادة', upload.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نرفع الشهادة'), upload.error || t('حاول تاني'));
     }
   };
 
   const confirmDelete = (certificate: CaptainCertificate) => {
-    Alert.alert('تحذف الشهادة؟', 'هتتشال من حسابك ومن بروفايلك', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تحذف الشهادة؟'), t('هتتشال من حسابك ومن بروفايلك'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'احذف',
+        text: t('احذف'),
         style: 'destructive',
         onPress: async () => {
           const ok = await remove.run(certificate.id);
           if (ok) list.refresh();
-          else Alert.alert('مش عارفين نحذف', remove.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);
@@ -106,7 +107,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>الشهادات</Text>
+        <Text style={s.title}>{t('الشهادات')}</Text>
         <Pressable style={s.back} onPress={() => setFormOpen((v) => !v)}>
           <Plus size={18} color={colors.accent} />
         </Pressable>
@@ -116,13 +117,13 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <BadgeCheck size={20} color={user?.verified ? colors.success : colors.textFaint} />
           <View style={{ flex: 1 }}>
-            <Text style={s.okTitle}>{user?.verified ? 'حسابك موثّق' : 'حسابك لسه مش موثّق'}</Text>
+            <Text style={s.okTitle}>{user?.verified ? t('حسابك موثّق') : t('حسابك لسه مش موثّق')}</Text>
             <Text style={s.okSub}>
               {user?.verified
-                ? 'العلامة ظاهرة للمتدربين على بروفايلك'
+                ? t('العلامة ظاهرة للمتدربين على بروفايلك')
                 : approved > 0
-                ? 'عندك شهادة مقبولة — التوثيق بيتفعل من فريق سبورتك بعد المراجعة'
-                : 'ارفع شهادة معتمدة، وفريق سبورتك بيراجعها ويفعّل التوثيق'}
+                ? t('عندك شهادة مقبولة — التوثيق بيتفعل من فريق سبورتك بعد المراجعة')
+                : t('ارفع شهادة معتمدة، وفريق سبورتك بيراجعها ويفعّل التوثيق')}
             </Text>
           </View>
         </View>
@@ -130,39 +131,39 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
 
       {formOpen ? (
         <Card>
-          <Text style={s.formTitle}>شهادة جديدة</Text>
+          <Text style={s.formTitle}>{t('شهادة جديدة')}</Text>
           <View style={{ gap: 10, marginTop: 10 }}>
-            <Field label="اسم الشهادة" placeholder="مثال: ISSA Personal Trainer" value={title} onChangeText={setTitle} />
+            <Field label={t('اسم الشهادة')} placeholder={t('مثال: ISSA Personal Trainer')} value={title} onChangeText={setTitle} />
             <Pressable style={s.picker} onPress={pick}>
               {file ? (
                 <Image source={{ uri: file.uri }} style={s.preview} />
               ) : (
                 <>
                   <FileText size={20} color={colors.accent} />
-                  <Text style={s.pickerText}>اختار صورة الشهادة (JPG أو PNG، أقل من 3 ميجا)</Text>
+                  <Text style={s.pickerText}>{t(('اختار صورة الشهادة (JPG أو PNG، أقل من 3 ميجا)'))}</Text>
                 </>
               )}
             </Pressable>
             {file ? (
               <Pressable onPress={() => setFile(null)}>
-                <Text style={s.removeFile}>شيل الصورة واختار غيرها</Text>
+                <Text style={s.removeFile}>{t('شيل الصورة واختار غيرها')}</Text>
               </Pressable>
             ) : null}
-            <Btn label={upload.busy ? 'بنرفع…' : 'ارفع للمراجعة'} full onPress={upload.busy ? undefined : submit} />
+            <Btn label={upload.busy ? t('بنرفع…') : t('ارفع للمراجعة')} full onPress={upload.busy ? undefined : submit} />
           </View>
         </Card>
       ) : null}
 
-      <SectionTitle title="شهاداتك" />
+      <SectionTitle title={t('شهاداتك')} />
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب شهاداتك" />
+        <SectionLoading label={t('بنجيب شهاداتك')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <EmptyState
-          title="مفيش شهادات"
-          hint="ارفع شهادة معتمدة (ISSA أو أي شهادة تدريب) وفريق سبورتك هيراجعها"
-          action={{ label: 'ارفع شهادة', onPress: () => setFormOpen(true) }}
+          title={t('مفيش شهادات')}
+          hint={t(('ارفع شهادة معتمدة (ISSA أو أي شهادة تدريب) وفريق سبورتك هيراجعها'))}
+          action={{ label: t('ارفع شهادة'), onPress: () => setFormOpen(true) }}
         />
       ) : (
         <View style={{ gap: 10 }}>

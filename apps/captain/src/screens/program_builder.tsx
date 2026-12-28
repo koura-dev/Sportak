@@ -6,15 +6,16 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, programs as programsApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const WEEK = [
-  { key: 'sat', label: 'السبت' },
-  { key: 'sun', label: 'الأحد' },
-  { key: 'mon', label: 'الاثنين' },
-  { key: 'tue', label: 'الثلاثاء' },
-  { key: 'wed', label: 'الأربعاء' },
-  { key: 'thu', label: 'الخميس' },
-  { key: 'fri', label: 'الجمعة' },
+  { key: 'sat', label: t('السبت') },
+  { key: 'sun', label: t('الأحد') },
+  { key: 'mon', label: t('الاثنين') },
+  { key: 'tue', label: t('الثلاثاء') },
+  { key: 'wed', label: t('الأربعاء') },
+  { key: 'thu', label: t('الخميس') },
+  { key: 'fri', label: t('الجمعة') },
 ];
 
 type LibraryExercise = { id: string; name: string; muscleGroup: string | null };
@@ -94,7 +95,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
 
   const addToDay = (ex: LibraryExercise) => {
     if (!currentDraft) {
-      Alert.alert('اختار يوم الأول', 'حدد يوم من أيام الأسبوع قبل ما تضيف تمرين');
+      Alert.alert(('اختار يوم الأول'), t('حدد يوم من أيام الأسبوع قبل ما تضيف تمرين'));
       return;
     }
     setDrafts((prev) =>
@@ -113,11 +114,11 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
   const save = async () => {
     const title = name.trim();
     if (!title) {
-      Alert.alert('اسم البرنامج ناقص', 'اكتب اسم للبرنامج الأول');
+      Alert.alert(('اسم البرنامج ناقص'), t('اكتب اسم للبرنامج الأول'));
       return;
     }
     if (drafts.length === 0) {
-      Alert.alert('مفيش أيام', 'اختار يوم واحد على الأقل');
+      Alert.alert(('مفيش أيام'), t('اختار يوم واحد على الأقل'));
       return;
     }
     const created = await create.run({
@@ -127,7 +128,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
       days: drafts.map((d) => ({ dayKey: d.dayKey, name: d.label, workoutTitle: d.label })),
     } as any);
     if (!created) {
-      Alert.alert('مش عارفين نحفظ البرنامج', create.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نحفظ البرنامج'), create.error || t('حاول تاني'));
       return;
     }
     // Push the exercises into the days the server just created.
@@ -143,9 +144,9 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
     }
     setSaved(created.program.id);
     if (failed) {
-      Alert.alert('البرنامج اتحفظ', `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
+      Alert.alert(('البرنامج اتحفظ'), `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
     } else {
-      Alert.alert('تم', 'البرنامج اتحفظ وكل تمارينه اتسجلت');
+      Alert.alert(('تم'), t('البرنامج اتحفظ وكل تمارينه اتسجلت'));
     }
     navigation?.replace?.('ProgramBuilder', { programId: created.program.id });
   };
@@ -153,18 +154,18 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
   const removeCurrentExercise = async (id: string) => {
     const ok = await removeExercise.run(id);
     if (ok) existing.refresh();
-    else Alert.alert('مش عارفين نحذف التمرين', removeExercise.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نحذف التمرين'), removeExercise.error || t('حاول تاني'));
   };
 
   const addExerciseToExisting = async (ex: LibraryExercise) => {
     const day = program?.days?.[0];
     if (!day) {
-      Alert.alert('البرنامج مفيش فيه أيام', 'ضيف يوم الأول من الشاشة دي');
+      Alert.alert(('البرنامج مفيش فيه أيام'), t('ضيف يوم الأول من الشاشة دي'));
       return;
     }
     const ok = await addExercise.run(day.id, { exerciseId: ex.id, sets: '3', reps: 12, restSeconds: 60 });
     if (ok) existing.refresh();
-    else Alert.alert('مش عارفين نضيف التمرين', addExercise.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نضيف التمرين'), addExercise.error || t('حاول تاني'));
   };
 
   const addFirstDay = async () => {
@@ -177,20 +178,20 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
     }
     const ok = await addDay.run(program.id, { dayKey: next.key, name: next.label, workoutTitle: next.label });
     if (ok) existing.refresh();
-    else Alert.alert('مش عارفين نضيف يوم', addDay.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نضيف يوم'), addDay.error || t('حاول تاني'));
   };
 
   const deleteProgram = () => {
     if (!program) return;
-    Alert.alert('تحذف البرنامج؟', 'ده هيمسح كل أيامه وتمارينه', [
-      { text: 'إلغاء', style: 'cancel' },
+    Alert.alert(('تحذف البرنامج؟'), t('ده هيمسح كل أيامه وتمارينه'), [
+      { text: t('إلغاء'), style: 'cancel' },
       {
-        text: 'احذف',
+        text: t('احذف'),
         style: 'destructive',
         onPress: async () => {
           const ok = await removeProgram.run(program.id);
           if (ok) navigation?.goBack?.();
-          else Alert.alert('مش عارفين نحذف', removeProgram.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نحذف'), removeProgram.error || t('حاول تاني'));
         },
       },
     ]);
@@ -199,7 +200,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
   /* ------------------------------------------------------------- editing */
 
   if (programId && existing.loading && !program) {
-    return <Screen><SectionLoading label="بنجيب البرنامج" /></Screen>;
+    return <Screen><SectionLoading label={t('بنجيب البرنامج')} /></Screen>;
   }
   if (programId && existing.error && !program) {
     return <Screen><ErrorState message={existing.error} onRetry={existing.refresh} /></Screen>;
@@ -221,19 +222,19 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         <Card>
           <Text style={s.progName}>{program.name}</Text>
           <Text style={s.progMeta}>
-            {program.isTemplate ? 'قالب' : 'برنامج متدرب'} · {program.days.length} أيام ·{' '}
+            {program.isTemplate ? t('قالب') : t('برنامج متدرب')} · {program.days.length} أيام ·{' '}
             {program.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
           </Text>
         </Card>
 
         {program.days.length === 0 ? (
-          <EmptyState title="مفيش أيام في البرنامج" hint="ضيف يوم عشان تبدأ تحط تمارين" action={{ label: 'ضيف يوم', onPress: addFirstDay }} />
+          <EmptyState title={t('مفيش أيام في البرنامج')} hint={t('ضيف يوم عشان تبدأ تحط تمارين')} action={{ label: t('ضيف يوم'), onPress: addFirstDay }} />
         ) : (
           program.days.map((day) => (
             <View key={day.id}>
               <SectionTitle title={day.name} action={`${day.exercises.length} تمرين`} />
               {day.exercises.length === 0 ? (
-                <EmptyState title="اليوم فاضي" hint="اختار تمرين من المكتبة تحت" />
+                <EmptyState title={t('اليوم فاضي')} hint={t('اختار تمرين من المكتبة تحت')} />
               ) : (
                 <Card padded={false} style={{ overflow: 'hidden' }}>
                   {day.exercises.map((ex, i) => (
@@ -256,12 +257,12 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
           ))
         )}
 
-        <SectionTitle title="مكتبة التمارين" action="ضيف لأول يوم" onPress={addFirstDay} />
-        <Field placeholder="دوّر على تمرين" value={exerciseQuery} onChangeText={setExerciseQuery} />
+        <SectionTitle title={t('مكتبة التمارين')} action={t('ضيف لأول يوم')} onPress={addFirstDay} />
+        <Field placeholder={t('دوّر على تمرين')} value={exerciseQuery} onChangeText={setExerciseQuery} />
         <Card padded={false} style={{ overflow: 'hidden' }}>
           {libraryFiltered.length === 0 ? (
             <View style={{ padding: space.x3 }}>
-              <Text style={s.exMeta}>مفيش تمارين مطابقة</Text>
+              <Text style={s.exMeta}>{t('مفيش تمارين مطابقة')}</Text>
             </View>
           ) : (
             libraryFiltered.map((ex, i) => (
@@ -273,7 +274,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
                 <Plus size={16} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={s.exName}>{ex.name}</Text>
-                  <Text style={s.exMeta}>{ex.muscleGroup || 'عام'}</Text>
+                  <Text style={s.exMeta}>{ex.muscleGroup || t('عام')}</Text>
                 </View>
               </Pressable>
             ))
@@ -291,15 +292,15 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>برنامج جديد</Text>
+        <Text style={s.title}>{t('برنامج جديد')}</Text>
         <View style={{ width: 38 }} />
       </View>
 
-      <Field label="اسم البرنامج" placeholder="مثال: تضخيم 4 أيام" value={name} onChangeText={setName} />
+      <Field label={t('اسم البرنامج')} placeholder={t('مثال: تضخيم 4 أيام')} value={name} onChangeText={setName} />
 
-      <SectionTitle title="لمين البرنامج؟" />
+      <SectionTitle title={t('لمين البرنامج؟')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-        <Chip label="قالب عام" active={isTemplate} onPress={() => { setIsTemplate(true); setTraineeId(null); }} />
+        <Chip label={t('قالب عام')} active={isTemplate} onPress={() => { setIsTemplate(true); setTraineeId(null); }} />
         {traineeOptions.map((tr) => (
           <Chip
             key={tr.id}
@@ -310,21 +311,21 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         ))}
       </ScrollView>
       {traineeOptions.length === 0 ? (
-        <Text style={s.hint}>لسه مفيش متدربين. تقدر تعمل قالب عام وتنزله لأي متدرب بعدين.</Text>
+        <Text style={s.hint}>{t('لسه مفيش متدربين. تقدر تعمل قالب عام وتنزله لأي متدرب بعدين.')}</Text>
       ) : activeTrainee ? (
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Avatar name={activeTrainee.name} size={42} />
             <View style={{ flex: 1 }}>
               <Text style={s.exName}>{activeTrainee.name}</Text>
-              <Text style={s.exMeta}>{activeTrainee.goal || 'مفيش هدف'} · {activeTrainee.planName}</Text>
+              <Text style={s.exMeta}>{activeTrainee.goal || t('مفيش هدف')} · {activeTrainee.planName}</Text>
             </View>
-            <Pill label="مختار" tone="accent" />
+            <Pill label={t('مختار')} tone="accent" />
           </View>
         </Card>
       ) : null}
 
-      <SectionTitle title="أيام التمرين" action={`${drafts.length} أيام`} />
+      <SectionTitle title={t('أيام التمرين')} action={`${drafts.length} أيام`} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
         {WEEK.map((d) => (
           <Chip key={d.key} label={d.label} active={drafts.some((x) => x.dayKey === d.key)} onPress={() => toggleDay(d.key)} />
@@ -332,7 +333,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
       </ScrollView>
 
       {drafts.length === 0 ? (
-        <EmptyState title="اختار أيام التمرين" hint="دوس على أي يوم فوق، وبعدها ضيف تمارينه" />
+        <EmptyState title={t('اختار أيام التمرين')} hint={t('دوس على أي يوم فوق، وبعدها ضيف تمارينه')} />
       ) : (
         <>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
@@ -357,19 +358,19 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
               ))}
             </Card>
           ) : (
-            <EmptyState title="اليوم لسه فاضي" hint="اختار تمرين من المكتبة تحت" />
+            <EmptyState title={t('اليوم لسه فاضي')} hint={t('اختار تمرين من المكتبة تحت')} />
           )}
         </>
       )}
 
-      <SectionTitle title="مكتبة التمارين" />
-      <Field placeholder="دوّر على تمرين" value={exerciseQuery} onChangeText={setExerciseQuery} />
+      <SectionTitle title={t('مكتبة التمارين')} />
+      <Field placeholder={t('دوّر على تمرين')} value={exerciseQuery} onChangeText={setExerciseQuery} />
       {library.loading && !library.data.exercises.length ? (
-        <SectionLoading label="بنجيب التمارين" />
+        <SectionLoading label={t('بنجيب التمارين')} />
       ) : library.error && !library.data.exercises.length ? (
         <ErrorState message={library.error} onRetry={library.refresh} />
       ) : libraryFiltered.length === 0 ? (
-        <EmptyState title="مفيش تمارين" hint="جرّب كلمة تانية" />
+        <EmptyState title={t('مفيش تمارين')} hint={t('جرّب كلمة تانية')} />
       ) : (
         <Card padded={false} style={{ overflow: 'hidden' }}>
           {libraryFiltered.map((ex, i) => (
@@ -381,7 +382,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
               <Plus size={16} color={colors.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={s.exName}>{ex.name}</Text>
-                <Text style={s.exMeta}>{ex.muscleGroup || 'عام'}</Text>
+                <Text style={s.exMeta}>{ex.muscleGroup || t('عام')}</Text>
               </View>
             </Pressable>
           ))}
@@ -390,12 +391,12 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
 
       <View style={{ marginTop: 18 }}>
         <Btn
-          label={create.busy ? 'بنحفظ…' : 'احفظ البرنامج'}
+          label={create.busy ? t('بنحفظ…') : t('احفظ البرنامج')}
           full
           onPress={create.busy ? undefined : save}
         />
       </View>
-      {saved ? <Text style={s.hint}>البرنامج اتحفظ. تقدر ترجعله من شاشة البرامج.</Text> : null}
+      {saved ? <Text style={s.hint}>{t('البرنامج اتحفظ. تقدر ترجعله من شاشة البرامج.')}</Text> : null}
     </Screen>
   );
 };

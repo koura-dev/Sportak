@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { bookings as bookingsApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Availability = { weekly: { weekday: number; startTime: string; endTime: string }[]; slots: string[]; slotMinutes: number };
 
@@ -17,7 +18,7 @@ const timeLabel = (iso: string) =>
 
 export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
   const captainId: string | undefined = route?.params?.captainId;
-  const captainName: string = route?.params?.captainName ?? 'الكابتن';
+  const captainName: string = route?.params?.captainName ?? t('الكابتن');
 
   const availability = useApiResource<Availability>(
     () => (captainId ? (bookingsApi.availability(captainId) as unknown as Promise<Availability>) : Promise.resolve({ weekly: [], slots: [], slotMinutes: 60 })),
@@ -43,19 +44,19 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
   const times = byDay.find(([d]) => d === activeDay)?.[1] ?? [];
 
   const book = (iso: string) => {
-    Alert.alert('تأكيد الحجز', `${dayLabel(iso)} · ${timeLabel(iso)}`, [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تأكيد الحجز'), `${dayLabel(iso)} · ${timeLabel(iso)}`, [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'احجز',
+        text: t('احجز'),
         onPress: async () => {
           const res = await create.run({ captainId, startsAt: iso });
           if (res) {
             availability.refresh();
-            Alert.alert('تم إرسال الطلب', 'الكابتن هيأكد الحصة وهيوصلك إشعار', [
-              { text: 'تمام', onPress: () => navigation?.navigate?.('Bookings') },
+            Alert.alert(('تم إرسال الطلب'), t('الكابتن هيأكد الحصة وهيوصلك إشعار'), [
+              { text: t('تمام'), onPress: () => navigation?.navigate?.('Bookings') },
             ]);
           } else {
-            Alert.alert('مش عارفين نحجز', create.error || 'حاول تاني');
+            Alert.alert(('مش عارفين نحجز'), create.error || t('حاول تاني'));
           }
         },
       },
@@ -68,7 +69,7 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>احجز حصة</Text>
+        <Text style={s.title}>{t('احجز حصة')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
@@ -80,27 +81,27 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.meta}>الحصة {availability.data.slotMinutes || 60} دقيقة</Text>
           </View>
           <Pressable onPress={() => navigation?.navigate?.('Bookings')}>
-            <Text style={s.link}>حجوزاتي</Text>
+            <Text style={s.link}>{t('حجوزاتي')}</Text>
           </Pressable>
         </View>
       </Card>
 
       {availability.loading && !slots.length ? (
-        <SectionLoading label="بنجيب المواعيد" />
+        <SectionLoading label={t('بنجيب المواعيد')} />
       ) : availability.error && !slots.length ? (
         <ErrorState message={availability.error} onRetry={availability.refresh} />
       ) : slots.length === 0 ? (
-        <EmptyState title="مفيش مواعيد فاضية" hint="الكابتن لسه مضبطش مواعيده أو كل المواعيد محجوزة. جرّب تاني بعدين أو كلّمه على الشات." />
+        <EmptyState title={t('مفيش مواعيد فاضية')} hint={t('الكابتن لسه مضبطش مواعيده أو كل المواعيد محجوزة. جرّب تاني بعدين أو كلّمه على الشات.')} />
       ) : (
         <>
-          <Section title="اختار اليوم" />
+          <Section title={t('اختار اليوم')} />
           <View style={s.chips}>
             {byDay.map(([d, list]) => (
               <Chip key={d} label={`${dayLabel(d)} (${list.length})`} active={activeDay === d} onPress={() => setDay(d)} />
             ))}
           </View>
 
-          <Section title="اختار الميعاد" />
+          <Section title={t('اختار الميعاد')} />
           <View style={{ gap: 8 }}>
             {times.map((iso) => (
               <Card key={iso} onPress={() => book(iso)}>
@@ -108,12 +109,12 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
                   <Check size={16} color={colors.mint} />
                   <Text style={s.slot}>{timeLabel(iso)}</Text>
                   <View style={{ flex: 1 }} />
-                  <Text style={s.link}>احجز</Text>
+                  <Text style={s.link}>{t('احجز')}</Text>
                 </View>
               </Card>
             ))}
           </View>
-          <Text style={s.note}>الحجز متاح للمتدربين المشتركين مع الكابتن، والكابتن بيأكد الطلب.</Text>
+          <Text style={s.note}>{t('الحجز متاح للمتدربين المشتركين مع الكابتن، والكابتن بيأكد الطلب.')}</Text>
         </>
       )}
     </Screen>

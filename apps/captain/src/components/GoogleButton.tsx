@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { t } from '../i18n';
 
 /** The Google "G" mark, drawn as the four official colour paths. */
 export const GoogleMark: React.FC<{ size?: number }> = ({ size = 20 }) => (
@@ -32,7 +33,7 @@ type Props = {
 };
 
 /** "المتابعة بجوجل" — white pill, thin border, real Google mark. */
-export const GoogleButton: React.FC<Props> = ({ onPress, label = 'المتابعة بجوجل', busy, disabled }) => (
+export const GoogleButton: React.FC<Props> = ({ onPress, label = t('المتابعة بجوجل'), busy, disabled }) => (
   <Pressable
     onPress={onPress}
     disabled={busy || disabled}

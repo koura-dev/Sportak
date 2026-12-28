@@ -19,26 +19,27 @@ import { useApiResource } from '../data/useApi';
 import { SectionLoading } from '../components/states';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { auth } from '../data/store';
+import { t } from '../i18n';
 
 export const AccountScreen: React.FC<any> = ({ navigation }) => {
   const groups = [
     {
-      title: 'الشغل',
+      title: t('الشغل'),
       items: [
-        { id: 'i1', label: 'الباقات والأسعار', icon: <Dumbbell size={18} color={colors.accent} />, go: 'Plans', badge: '4 باقات' },
-        { id: 'i2', label: 'الأرباح والمحفظة', icon: <Wallet size={18} color={colors.success} />, go: 'Earnings', badge: '4,820 ج.م' },
-        { id: 'i3', label: 'تقييماتي', icon: <Star size={18} color={colors.warn} />, go: 'Reviews', badge: '4.8' },
-        { id: 'i4', label: 'الشهادات والنتايج', icon: <ShieldCheck size={18} color={colors.info} />, go: 'Certificates' },
+        { id: 'i1', label: t('الباقات والأسعار'), icon: <Dumbbell size={18} color={colors.accent} />, go: 'Plans', badge: t('4 باقات') },
+        { id: 'i2', label: t('الأرباح والمحفظة'), icon: <Wallet size={18} color={colors.success} />, go: 'Earnings', badge: t('4,820 ج.م') },
+        { id: 'i3', label: t('تقييماتي'), icon: <Star size={18} color={colors.warn} />, go: 'Reviews', badge: '4.8' },
+        { id: 'i4', label: t('الشهادات والنتايج'), icon: <ShieldCheck size={18} color={colors.info} />, go: 'Certificates' },
       ],
     },
     {
-      title: 'الحساب',
+      title: t('الحساب'),
       items: [
-        { id: 'i5', label: 'تعديل البروفايل', icon: <User size={18} color={colors.textDim} />, go: 'EditProfile' },
-        { id: 'i6', label: 'الإعدادات والإشعارات', icon: <SettingsIcon size={18} color={colors.textDim} />, go: 'Settings' },
-        { id: 'i7', label: 'طرق استلام الأرباح', icon: <CreditCard size={18} color={colors.textDim} />, go: 'PaymentMethods' },
-        { id: 'i8', label: 'المساعدة', icon: <HelpCircle size={18} color={colors.textDim} />, go: 'Settings' },
-        { id: 'i9', label: 'عن التطبيق', icon: <ShieldCheck size={18} color={colors.textDim} />, go: 'About' },
+        { id: 'i5', label: t('تعديل البروفايل'), icon: <User size={18} color={colors.textDim} />, go: 'EditProfile' },
+        { id: 'i6', label: t('الإعدادات والإشعارات'), icon: <SettingsIcon size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i7', label: t('طرق استلام الأرباح'), icon: <CreditCard size={18} color={colors.textDim} />, go: 'PaymentMethods' },
+        { id: 'i8', label: t('المساعدة'), icon: <HelpCircle size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i9', label: t('عن التطبيق'), icon: <ShieldCheck size={18} color={colors.textDim} />, go: 'About' },
       ],
     },
   ];
@@ -46,13 +47,13 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
   return (
     <Screen scroll>
       <View style={s.head}>
-        <Text style={s.title}>حسابي</Text>
+        <Text style={s.title}>{t('حسابي')}</Text>
         <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('Settings')}>
           <SettingsIcon size={18} color={colors.textDim} />
         </Pressable>
       </View>
 
-      {me.loading && !user ? <SectionLoading label="بنجيب بياناتك" /> : null}
+      {me.loading && !user ? <SectionLoading label={t('بنجيب بياناتك')} /> : null}
       <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Avatar name={captain.name} size={56} online />
@@ -63,7 +64,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
             </View>
             <Text style={s.role}>{captain.title}</Text>
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>
-              {captain.rating ? <Pill label={`${captain.rating} ★`} tone="warn" /> : <Pill label="مفيش تقييم" tone="neutral" />}
+              {captain.rating ? <Pill label={`${captain.rating} ★`} tone="warn" /> : <Pill label={t('مفيش تقييم')} tone="neutral" />}
               {captain.reviews ? <Pill label={`${captain.reviews} تقييم`} tone="neutral" /> : null}
             </View>
           </View>
@@ -71,9 +72,9 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
 
         <View style={s.statsRow}>
           {[
-            { l: 'متدربين', v: `${captain.trainees}` },
-            { l: 'سنين خبرة', v: `${captain.experience}` },
-            { l: 'أرباح الشهر', v: captain.monthEarnings ? `${(captain.monthEarnings / 1000).toFixed(1)}k` : '0' },
+            { l: t('متدربين'), v: `${captain.trainees}` },
+            { l: t('سنين خبرة'), v: `${captain.experience}` },
+            { l: t('أرباح الشهر'), v: captain.monthEarnings ? `${(captain.monthEarnings / 1000).toFixed(1)}k` : '0' },
           ].map((x) => (
             <View key={x.l} style={s.stat}>
               <Text style={s.statValue}>{x.v}</Text>
@@ -114,11 +115,11 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
         }}
       >
         <LogOut size={17} color={colors.danger} />
-        <Text style={s.logoutText}>تسجيل الخروج</Text>
+        <Text style={s.logoutText}>{t('تسجيل الخروج')}</Text>
       </Pressable>
-      <Text style={s.version}>سبورتاك كابتن · الإصدار 1.0.0</Text>
+      <Text style={s.version}>{t('سبورتاك كابتن · الإصدار 1.0.0')}</Text>
       <Pressable onPress={() => navigation?.navigate?.('About')}>
-        <Text style={[s.version, { color: colors.accent, marginTop: 4 }]}>تم التطوير بواسطة KOURA</Text>
+        <Text style={[s.version, { color: colors.accent, marginTop: 4 }]}>{t('تم التطوير بواسطة KOURA')}</Text>
       </Pressable>
     </Screen>
   );

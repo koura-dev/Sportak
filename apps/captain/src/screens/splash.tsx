@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, size } from '../theme/tokens';
+import { t } from '../i18n';
 
 export const SplashScreen: React.FC<any> = ({ navigation }) => {
   const fade = useRef(new Animated.Value(0)).current;
@@ -25,13 +26,13 @@ export const SplashScreen: React.FC<any> = ({ navigation }) => {
         <Image source={require('../../assets/logo.jpg')} style={s.logo} />
         <Text style={s.brand}>SPORTAK</Text>
         <View style={s.rule} />
-        <Text style={s.tag}>أدوات الكابتن</Text>
+        <Text style={s.tag}>{t('أدوات الكابتن')}</Text>
       </Animated.View>
       <View style={s.footer}>
         <View style={s.track}>
           <Animated.View style={[s.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['8%', '100%'] }) }]} />
         </View>
-        <Text style={s.foot}>الإصدار 1.0 · نسخة الكابتن</Text>
+        <Text style={s.foot}>{t('الإصدار 1.0 · نسخة الكابتن')}</Text>
       </View>
     </View>
   );

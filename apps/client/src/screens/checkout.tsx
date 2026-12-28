@@ -2,66 +2,53 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react-native';
 import { Avatar, Btn, Card, Pill, Screen } from '../components/ui';
-import { coaches, plans as demoPlans } from '../data/mock';
 import { isApiConfigured, request } from '../data/api';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const METHOD_LABEL: Record<string, string> = {
-  vodafone_cash: 'فودافون كاش',
-  orange_cash: 'أورنج كاش',
-  etisalat_cash: 'اتصالات كاش',
-  instapay: 'إنستاباي',
+  vodafone_cash: t('فودافون كاش'),
+  orange_cash: t('أورنج كاش'),
+  etisalat_cash: t('اتصالات كاش'),
+  instapay: t('إنستاباي'),
 };
 
 type CaptainMethod = { method: string; accountNumber: string };
 
-const DEMO_METHODS: CaptainMethod[] = [
-  { method: 'vodafone_cash', accountNumber: '01000000000' },
-  { method: 'instapay', accountNumber: 'coach@instapay' },
-];
-
 export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
-  const demoPlan = demoPlans.find((p) => p.id === route?.params?.planId) || demoPlans[0];
-  const planId: string = route?.params?.planId ?? demoPlan.id;
+  const planId: string | undefined = route?.params?.planId;
   const captainId: string | undefined = route?.params?.captainId;
-  const planTitle: string = route?.params?.planTitle ?? demoPlan.title;
-  const planPrice: number = route?.params?.planPrice ?? demoPlan.price;
-  const planDuration: string = route?.params?.planDuration ?? demoPlan.duration;
-  const coach = coaches[0];
+  const planTitle: string = route?.params?.planTitle ?? '';
+  const planPrice: number = route?.params?.planPrice ?? 0;
+  const planDuration: string = route?.params?.planDuration ?? '';
 
-  const [methods, setMethods] = useState<CaptainMethod[]>(isApiConfigured ? [] : DEMO_METHODS);
-  const [method, setMethod] = useState<string>(isApiConfigured ? '' : 'vodafone_cash');
-  const [loading, setLoading] = useState(isApiConfigured);
+  const [methods, setMethods] = useState<CaptainMethod[]>([]);
+  const [method, setMethod] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [coach, setCoach] = useState<{ name: string; title: string }>({ name: '', title: '' });
   const [live, setLive] = useState({ planId, captainId, planPrice, planTitle, planDuration });
 
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   useEffect(() => {
-    if (!isApiConfigured) {
-      setLoading(false);
-      return;
-    }
     let alive = true;
     (async () => {
       try {
-        // Resolve a real captain and plan when the screen was opened from the
-        // demo profile, so the numbers shown are the captain's real ones.
-        let realCaptain = captainId && UUID.test(captainId) ? captainId : undefined;
-        if (!realCaptain) {
-          const list = await request<{ captains: { id: string }[] }>('/api/captains?limit=1');
-          realCaptain = list.captains?.[0]?.id;
-        }
+        const realCaptain = captainId && UUID.test(captainId) ? captainId : undefined;
         if (!realCaptain) throw new Error('no captain');
 
-        let realPlanId = planId && UUID.test(planId) ? planId : undefined;
+        const profile = await request<{
+          captain?: { name?: string; headline?: string; title?: string };
+          plans: { id: string; name: string; price: number; period: string }[];
+        }>(`/api/captains/${realCaptain}`);
+        if (alive && profile.captain) {
+          setCoach({ name: profile.captain.name ?? '', title: profile.captain.headline ?? profile.captain.title ?? '' });
+        }
+
         let resolved = { planId, captainId: realCaptain, planPrice, planTitle, planDuration };
-        if (!realPlanId) {
-          const profile = await request<{ plans: { id: string; name: string; price: number; period: string }[] }>(
-            `/api/captains/${realCaptain}`
-          );
+        if (!(planId && UUID.test(planId))) {
           const first = profile.plans?.[0];
           if (!first) throw new Error('no plan');
-          realPlanId = first.id;
           resolved = {
             planId: first.id,
             captainId: realCaptain,
@@ -73,7 +60,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
         if (alive) setLive(resolved);
 
         const result = await request<{ methods: CaptainMethod[] }>(
-          `/api/captains/${realCaptain}/payment-methods?planId=${realPlanId}`
+          `/api/captains/${realCaptain}/payment-methods?planId=${resolved.planId}`
         );
         if (!alive) return;
         const list = result.methods ?? [];
@@ -96,7 +83,7 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
     <Screen bottomPad={120}>
       <View style={s.top}>
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
-        <Text style={s.title}>تأكيد الاشتراك</Text>
+        <Text style={s.title}>{t('تأكيد الاشتراك')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
@@ -107,40 +94,36 @@ export const CheckoutScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.coach}>{coach.name}</Text>
             <Text style={s.coachMeta}>{coach.title}</Text>
           </View>
-          <Pill label="موثّق" tone="mint" />
+          <Pill label={t('موثّق')} tone="mint" />
         </View>
         <View style={s.divider} />
         <View style={{ gap: 10 }}>
-          <View style={s.line}><Text style={s.lineLabel}>الباقة</Text><Text style={s.lineValue}>{live.planTitle}</Text></View>
-          <View style={s.line}><Text style={s.lineLabel}>المدة</Text><Text style={s.lineValue}>{live.planDuration}</Text></View>
-          <View style={s.line}><Text style={s.lineLabel}>سعر الباقة</Text><Text style={s.lineValue}>{live.planPrice} ج.م</Text></View>
-          <View style={s.line}><Text style={s.lineLabel}>رسوم المنصة</Text><Text style={s.lineValue}>0 ج.م</Text></View>
+          <View style={s.line}><Text style={s.lineLabel}>{t('الباقة')}</Text><Text style={s.lineValue}>{live.planTitle}</Text></View>
+          <View style={s.line}><Text style={s.lineLabel}>{t('المدة')}</Text><Text style={s.lineValue}>{live.planDuration}</Text></View>
+          <View style={s.line}><Text style={s.lineLabel}>{t('سعر الباقة')}</Text><Text style={s.lineValue}>{live.planPrice} ج.م</Text></View>
+          <View style={s.line}><Text style={s.lineLabel}>{t('رسوم المنصة')}</Text><Text style={s.lineValue}>{t('0 ج.م')}</Text></View>
         </View>
         <View style={s.divider} />
         <View style={s.line}>
-          <Text style={s.totalLabel}>الإجمالي</Text>
+          <Text style={s.totalLabel}>{t('الإجمالي')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-            <Text style={s.total}>{live.planPrice}</Text><Text style={s.totalCur}>ج.م</Text>
+            <Text style={s.total}>{live.planPrice}</Text><Text style={s.totalCur}>{t('ج.م')}</Text>
           </View>
         </View>
       </Card>
 
       <View style={s.freeNote}>
         <ShieldCheck size={16} color={colors.mint} />
-        <Text style={s.freeText}>
-          استخدام سبورتاك مجاني دلوقتي. المبلغ ده بيتبعت للكابتن مباشرة على رقمه، ومفيش أي رسوم للمنصة.
-        </Text>
+        <Text style={s.freeText}>{t('استخدام سبورتاك مجاني دلوقتي. المبلغ ده بيتبعت للكابتن مباشرة على رقمه، ومفيش أي رسوم للمنصة.')}</Text>
       </View>
 
-      <Text style={s.section}>طريقة الدفع</Text>
+      <Text style={s.section}>{t('طريقة الدفع')}</Text>
 
       {loading ? <ActivityIndicator color={colors.primary} /> : null}
 
       {!loading && methods.length === 0 ? (
         <Card>
-          <Text style={s.empty}>
-            الكابتن لسه مضافش طرق دفع. كلمه على الشات وهو هيضيفها من حسابه.
-          </Text>
+          <Text style={s.empty}>{t('الكابتن لسه مضافش طرق دفع. كلمه على الشات وهو هيضيفها من حسابه.')}</Text>
         </Card>
       ) : null}
 

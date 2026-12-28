@@ -5,12 +5,13 @@ import { Btn, Card, Pill, Screen } from '../components/ui';
 import { isApiConfigured } from '../data/api';
 import { subscriptions } from '../data/store';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const METHOD_LABEL: Record<string, string> = {
-  vodafone_cash: 'فودافون كاش',
-  orange_cash: 'أورنج كاش',
-  etisalat_cash: 'اتصالات كاش',
-  instapay: 'إنستاباي',
+  vodafone_cash: t('فودافون كاش'),
+  orange_cash: t('أورنج كاش'),
+  etisalat_cash: t('اتصالات كاش'),
+  instapay: t('إنستاباي'),
 };
 
 function loadPicker(): any | null {
@@ -38,14 +39,14 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
     setError(null);
     const picker = loadPicker();
     if (!picker) {
-      setError('رفع الصور مش متاح في النسخة دي، اكتب رقم عملية التحويل');
+      setError(t('رفع الصور مش متاح في النسخة دي، اكتب رقم عملية التحويل'));
       return;
     }
     setPicking(true);
     try {
       const permission = await picker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        setError('محتاجين إذن الصور عشان ترفع الإيصال');
+        setError(t('محتاجين إذن الصور عشان ترفع الإيصال'));
         return;
       }
       const result = await picker.launchImageLibraryAsync({
@@ -56,18 +57,18 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
       if (result.canceled || !result.assets?.length) return;
       const asset = result.assets[0];
       if (!asset.base64) {
-        setError('مش قادر أقرا الصورة، جرب صورة تانية');
+        setError(t('مش قادر أقرا الصورة، جرب صورة تانية'));
         return;
       }
       const mime = asset.mimeType || 'image/jpeg';
       const dataUrl = `data:${mime};base64,${asset.base64}`;
       if (dataUrl.length > 1_500_000) {
-        setError('الصورة كبيرة، جرب صورة أصغر');
+        setError(t('الصورة كبيرة، جرب صورة أصغر'));
         return;
       }
       setReceipt(dataUrl);
     } catch (err: any) {
-      setError(err?.message ?? 'مش قادر أفتح الصور');
+      setError(err?.message ?? t('مش قادر أفتح الصور'));
     } finally {
       setPicking(false);
     }
@@ -77,7 +78,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
     if (busy) return;
     setError(null);
     if (!reference.trim() && !receipt) {
-      setError('اكتب رقم عملية التحويل أو ارفع صورة الإيصال');
+      setError(t('اكتب رقم عملية التحويل أو ارفع صورة الإيصال'));
       return;
     }
     if (!isApiConfigured || !planId) {
@@ -94,7 +95,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
       } as any);
       navigation?.navigate?.('PaymentPending', { subscriptionId: result.subscription?.id });
     } catch (err: any) {
-      setError(err?.message ?? 'الطلب مبعتش، جرب تاني');
+      setError(err?.message ?? t('الطلب مبعتش، جرب تاني'));
     } finally {
       setBusy(false);
     }
@@ -104,40 +105,38 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
     <Screen bottomPad={120}>
       <View style={s.top}>
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}><ArrowRight size={20} color={colors.ink2} /></Pressable>
-        <Text style={s.title}>الدفع</Text>
+        <Text style={s.title}>{t('الدفع')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={s.label}>حوّل المبلغ ده</Text>
+          <Text style={s.label}>{t('حوّل المبلغ ده')}</Text>
           <Pill label={METHOD_LABEL[method] ?? method} tone="primary" />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, justifyContent: 'flex-start' }}>
           <Text style={s.amount}>{amount}</Text>
-          <Text style={s.currency}>ج.م</Text>
+          <Text style={s.currency}>{t('ج.م')}</Text>
         </View>
         <View style={s.divider} />
-        <Text style={s.label}>على رقم الكابتن</Text>
+        <Text style={s.label}>{t('على رقم الكابتن')}</Text>
         <View style={s.copyRow}>
           <Text style={s.number}>{accountNumber || '—'}</Text>
         </View>
-        <Text style={s.hint}>
-          التحويل بيروح للكابتن على رقمه هو. إحنا مش بنطلب أي PIN أو كلمة سر المحفظة.
-        </Text>
+        <Text style={s.hint}>{t('التحويل بيروح للكابتن على رقمه هو. إحنا مش بنطلب أي PIN أو كلمة سر المحفظة.')}</Text>
       </Card>
 
-      <Text style={s.section}>رقم عملية التحويل</Text>
+      <Text style={s.section}>{t('رقم عملية التحويل')}</Text>
       <TextInput
         value={reference}
         onChangeText={setReference}
-        placeholder="مثال: 778812"
+        placeholder={t('مثال: 778812')}
         placeholderTextColor={colors.faint}
         autoCapitalize="none"
         style={s.input}
       />
 
-      <Text style={s.section}>صورة الإيصال (اختياري)</Text>
+      <Text style={s.section}>{t(('صورة الإيصال (اختياري)'))}</Text>
       <Pressable style={[s.upload, receipt && s.uploadDone]} onPress={pickReceipt}>
         {receipt ? (
           <Image source={{ uri: receipt }} style={s.preview} resizeMode="cover" />
@@ -146,8 +145,8 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         ) : (
           <>
             <ImagePlus size={22} color={colors.primary} />
-            <Text style={s.uploadTitle}>اختار صورة الإيصال</Text>
-            <Text style={s.uploadSub}>JPG أو PNG</Text>
+            <Text style={s.uploadTitle}>{t('اختار صورة الإيصال')}</Text>
+            <Text style={s.uploadSub}>{t('JPG أو PNG')}</Text>
           </>
         )}
       </Pressable>
@@ -156,8 +155,8 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={s.icon}><Receipt size={17} color={colors.primary} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.tipTitle}>بعد ما تبعت</Text>
-            <Text style={s.tipText}>الكابتن بيراجع التحويل ويأكد الاشتراك من تطبيقه.</Text>
+            <Text style={s.tipTitle}>{t('بعد ما تبعت')}</Text>
+            <Text style={s.tipText}>{t('الكابتن بيراجع التحويل ويأكد الاشتراك من تطبيقه.')}</Text>
           </View>
         </View>
       </Card>
@@ -165,7 +164,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
       {error ? <Text style={s.error}>{error}</Text> : null}
 
       <View style={{ marginTop: 20 }}>
-        <Btn label={busy ? 'بيبعت…' : 'ابعت للكابتن للتأكيد'} onPress={submit} />
+        <Btn label={busy ? t('بيبعت…') : t('ابعت للكابتن للتأكيد')} onPress={submit} />
       </View>
     </Screen>
   );

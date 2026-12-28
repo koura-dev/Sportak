@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Sub = { id: string; status: string; captainName?: string; planName?: string; startDate: string | null; endDate: string | null };
 
@@ -22,27 +23,27 @@ export const SubscriptionDoneScreen: React.FC<any> = ({ navigation, route }) => 
   return (
     <Screen scroll>
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب اشتراكك" />
+        <SectionLoading label={t('بنجيب اشتراكك')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : !sub ? (
-        <EmptyState title="مفيش اشتراك شغال" hint="لما اشتراكك يتفعل هتلاقي تفاصيله هنا" action={{ label: 'استكشف الكباتن', onPress: () => navigation?.navigate?.('Explore') }} />
+        <EmptyState title={t('مفيش اشتراك شغال')} hint={t('لما اشتراكك يتفعل هتلاقي تفاصيله هنا')} action={{ label: t('استكشف الكباتن'), onPress: () => navigation?.navigate?.('Explore') }} />
       ) : (
         <>
           <LinearGradient colors={gradients.hero as any} style={s.hero}>
             <CheckCircle2 size={44} color="#fff" />
             <Text style={s.heroTitle}>{sub.status === 'active' ? 'اشتراكك شغال' : 'حالة اشتراكك'}</Text>
             <Text style={s.heroSub}>
-              مع {sub.captainName || 'كابتنك'} · {sub.planName || 'باقة'}
+              مع {sub.captainName || t('كابتنك')} · {sub.planName || t('باقة')}
             </Text>
           </LinearGradient>
 
           <Card style={{}}>
             <View style={{ gap: 12 }}>
               {[
-                { t: 'برنامجك في تبويب «برنامجي»', d: sub.startDate ? `بدأ ${new Date(sub.startDate).toLocaleDateString('ar-EG')}` : 'لسه بيتبني' },
-                { t: 'كابتنك متاح على الشات', d: 'اسأل في أي وقت' },
-                { t: 'متابعة القياسات', d: sub.endDate ? `اشتراكك بينتهي ${new Date(sub.endDate).toLocaleDateString('ar-EG')}` : 'سجل قياسك من متابعتي' },
+                { t: t('برنامجك في تبويب «برنامجي»'), d: sub.startDate ? `بدأ ${new Date(sub.startDate).toLocaleDateString('ar-EG')}` : t('لسه بيتبني') },
+                { t: t('كابتنك متاح على الشات'), d: t('اسأل في أي وقت') },
+                { t: t('متابعة القياسات'), d: sub.endDate ? `اشتراكك بينتهي ${new Date(sub.endDate).toLocaleDateString('ar-EG')}` : t('سجل قياسك من متابعتي') },
               ].map((x) => (
                 <View key={x.t} style={s.row}>
                   <View style={s.dot} />
@@ -56,8 +57,8 @@ export const SubscriptionDoneScreen: React.FC<any> = ({ navigation, route }) => 
           </Card>
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-            <Btn label="برنامجي" style={{ flex: 1 }} icon={<CalendarCheck size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Program')} />
-            <Btn label="الشات" variant="soft" style={{ flex: 1 }} icon={<MessageCircle size={16} color={colors.ink2} />} onPress={() => navigation?.navigate?.('Chat')} />
+            <Btn label={t('برنامجي')} style={{ flex: 1 }} icon={<CalendarCheck size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Program')} />
+            <Btn label={t('الشات')} variant="soft" style={{ flex: 1 }} icon={<MessageCircle size={16} color={colors.ink2} />} onPress={() => navigation?.navigate?.('Chat')} />
           </View>
         </>
       )}

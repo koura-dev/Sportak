@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, chat, progress as progressApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Trainee = {
   id: string;
@@ -65,20 +66,20 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
     if (!trainee) return;
     const res = await openChat.run(trainee.id);
     if (res) navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: trainee.name, peerId: trainee.id });
-    else Alert.alert('مش عارفين نفتح الشات', openChat.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
   };
 
   const call = () => {
     if (!trainee?.phone) {
-      Alert.alert('مفيش رقم', 'المتدرب مسجلش رقم موبايل');
+      Alert.alert(('مفيش رقم'), t('المتدرب مسجلش رقم موبايل'));
       return;
     }
     Linking.openURL(`tel:${trainee.phone}`).catch(() => Alert.alert('مش قادرين نفتح الاتصال'));
   };
 
-  if (list.loading && !trainee) return <Screen><SectionLoading label="بنجيب بيانات المتدرب" /></Screen>;
+  if (list.loading && !trainee) return <Screen><SectionLoading label={t('بنجيب بيانات المتدرب')} /></Screen>;
   if (list.error && !trainee) return <Screen><ErrorState message={list.error} onRetry={list.refresh} /></Screen>;
-  if (!trainee) return <Screen><EmptyState title="المتدرب مش موجود" hint="ممكن يكون مش من متدربينك" /></Screen>;
+  if (!trainee) return <Screen><EmptyState title={t('المتدرب مش موجود')} hint={t('ممكن يكون مش من متدربينك')} /></Screen>;
 
   return (
     <Screen scroll>
@@ -86,7 +87,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.topTitle}>ملف المتدرب</Text>
+        <Text style={s.topTitle}>{t('ملف المتدرب')}</Text>
         <Pressable style={s.back} onPress={call}>
           <Phone size={18} color={colors.textDim} />
         </Pressable>
@@ -109,8 +110,8 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
         <View style={s.statsRow}>
           {[
-            { label: 'الوزن الحالي', value: weightNow ? `${weightNow} كجم` : '—' },
-            { label: 'دهون الجسم', value: bodyFat ? `${bodyFat}%` : '—' },
+            { label: t('الوزن الحالي'), value: weightNow ? `${weightNow} كجم` : '—' },
+            { label: t('دهون الجسم'), value: bodyFat ? `${bodyFat}%` : '—' },
             { label: 'فاضل', value: daysLeft !== null ? `${daysLeft} يوم` : '—' },
           ].map((x) => (
             <View key={x.label} style={s.stat}>
@@ -122,9 +123,9 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-        <Btn label="محادثة" variant="soft" style={{ flex: 1 }} icon={<MessageSquare size={17} color={colors.text} />} onPress={message} />
+        <Btn label={t('محادثة')} variant="soft" style={{ flex: 1 }} icon={<MessageSquare size={17} color={colors.text} />} onPress={message} />
         <Btn
-          label="البرنامج"
+          label={t('البرنامج')}
           style={{ flex: 1 }}
           icon={<Dumbbell size={17} color="#fff" />}
           onPress={() => navigation?.navigate?.('ProgramBuilder', { traineeId: trainee.id })}
@@ -132,8 +133,8 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
       </View>
 
       <SectionTitle
-        title="تقدم الوزن"
-        action="كل القياسات"
+        title={t('تقدم الوزن')}
+        action={t('كل القياسات')}
         onPress={() => navigation?.navigate?.('TraineeProgress', { traineeId: trainee.id })}
       />
       {history.loading && !measurements.length ? (
@@ -141,7 +142,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
       ) : history.error && !measurements.length ? (
         <ErrorState message={history.error} onRetry={history.refresh} />
       ) : weights.length === 0 ? (
-        <EmptyState title="مفيش قياسات لسه" hint="سجل أول قياس للمتدرب من زرار كل القياسات" action={{ label: "سجل قياس", onPress: () => navigation?.navigate?.("TraineeProgress", { traineeId: trainee.id }) }} />
+        <EmptyState title={t('مفيش قياسات لسه')} hint={t('سجل أول قياس للمتدرب من زرار كل القياسات')} action={{ label: "سجل قياس", onPress: () => navigation?.navigate?.("TraineeProgress", { traineeId: trainee.id }) }} />
       ) : (
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -149,7 +150,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
               <Text style={s.cardLabel}>آخر {weights.length} قياس</Text>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                 <Text style={s.bigValue}>{weights[weights.length - 1]}</Text>
-                <Text style={s.unit}>كجم</Text>
+                <Text style={s.unit}>{t('كجم')}</Text>
                 {delta !== null ? <Pill label={`${delta > 0 ? '+' : ''}${delta}`} tone={delta <= 0 ? 'success' : 'warn'} /> : null}
               </View>
             </View>
@@ -163,13 +164,13 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
       {latest ? (
         <>
-          <SectionTitle title="آخر قياس" />
+          <SectionTitle title={t('آخر قياس')} />
           <View style={s.grid}>
             {[
-              { label: 'الصدر', value: latest.chest },
-              { label: 'الوسط', value: latest.waist },
-              { label: 'الذراع', value: latest.arms },
-              { label: 'الفخذ', value: latest.thighs },
+              { label: t('الصدر'), value: latest.chest },
+              { label: t('الوسط'), value: latest.waist },
+              { label: t('الذراع'), value: latest.arms },
+              { label: t('الفخذ'), value: latest.thighs },
             ].map((m) => (
               <View key={m.label} style={s.cell}>
                 <Text style={s.cellLabel}>{m.label}</Text>
@@ -181,7 +182,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
         </>
       ) : null}
 
-      <SectionTitle title="الاشتراك" />
+      <SectionTitle title={t('الاشتراك')} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={s.progIcon}><Target size={18} color={colors.accent} /></View>
@@ -200,7 +201,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
         {trainee.nextSession ? (
           <Text style={s.note}>الحصة الجاية: {new Date(trainee.nextSession).toLocaleString('ar-EG')}</Text>
         ) : (
-          <Text style={s.note}>مفيش حصة محجوزة جاية</Text>
+          <Text style={s.note}>{t('مفيش حصة محجوزة جاية')}</Text>
         )}
       </Card>
     </Screen>

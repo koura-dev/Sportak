@@ -6,16 +6,17 @@ import { GoogleButton } from '../components/GoogleButton';
 import { auth, isApiConfigured } from '../data/store';
 import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
-const goals = ['أخس وزن', 'أضخم عضل', 'أشد الجسم', 'أتحسن في رياضة', 'لياقة عامة'];
-const levels = ['مبتدئ', 'متوسط', 'متقدم'];
+const goals = [t('أخس وزن'), t('أضخم عضل'), t('أشد الجسم'), t('أتحسن في رياضة'), t('لياقة عامة')];
+const levels = [t('مبتدئ'), t('متوسط'), t('متقدم')];
 
 export const SignupScreen: React.FC<any> = ({ navigation }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [goal, setGoal] = useState('أشد الجسم');
-  const [level, setLevel] = useState('متوسط');
+  const [goal, setGoal] = useState(t('أشد الجسم'));
+  const [level, setLevel] = useState(t('متوسط'));
   const [email, setEmail] = useState('');
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
@@ -27,7 +28,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
       await auth.resendVerification();
       setResent(true);
     } catch (err: any) {
-      setError(err?.message ?? 'مش قادر أبعت تاني');
+      setError(err?.message ?? t('مش قادر أبعت تاني'));
     }
   };
 
@@ -39,7 +40,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
       return;
     }
     if (!name.trim() || !phone.trim() || password.length < 8) {
-      setError('اكتب الاسم والموبايل وباسورد 8 حروف على الأقل');
+      setError(t('اكتب الاسم والموبايل وباسورد 8 حروف على الأقل'));
       return;
     }
     setBusy(true);
@@ -59,7 +60,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
       }
       navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] });
     } catch (err: any) {
-      setError(err?.message ?? 'مش قادر أعمل الحساب');
+      setError(err?.message ?? t('مش قادر أعمل الحساب'));
     } finally {
       setBusy(false);
     }
@@ -79,7 +80,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
       await auth.google(result.idToken, 'trainee');
       navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] });
     } catch (err: any) {
-      setError(err?.message ?? 'فشل تسجيل الدخول بجوجل');
+      setError(err?.message ?? t('فشل تسجيل الدخول بجوجل'));
     } finally {
       setBusy(false);
     }
@@ -91,16 +92,16 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
         <Pressable onPress={() => navigation?.goBack?.()} style={s.back}><ArrowRight size={20} color={colors.ink2} /></Pressable>
         <Text style={s.step}>1 / 2</Text>
       </View>
-      <Text style={s.title}>بياناتك وهدفك</Text>
-      <Text style={s.sub}>الكابتن بيستخدم البيانات دي عشان يبني برنامجك من أول أسبوع.</Text>
+      <Text style={s.title}>{t('بياناتك وهدفك')}</Text>
+      <Text style={s.sub}>{t('الكابتن بيستخدم البيانات دي عشان يبني برنامجك من أول أسبوع.')}</Text>
 
       <View style={{ marginTop: 24, gap: 16 }}>
         <View>
-          <Text style={s.label}>الاسم</Text>
-          <Field value={name} onChangeText={setName} placeholder="اسمك" icon={<User size={18} color={colors.faint} />} />
+          <Text style={s.label}>{t('الاسم')}</Text>
+          <Field value={name} onChangeText={setName} placeholder={t('اسمك')} icon={<User size={18} color={colors.faint} />} />
         </View>
         <View>
-          <Text style={s.label}>رقم الموبايل</Text>
+          <Text style={s.label}>{t('رقم الموبايل')}</Text>
           <Field
             value={phone}
             onChangeText={setPhone}
@@ -110,7 +111,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
           />
         </View>
         <View>
-          <Text style={s.label}>الإيميل (اختياري)</Text>
+          <Text style={s.label}>{t(('الإيميل (اختياري)'))}</Text>
           <Field
             value={email}
             onChangeText={setEmail}
@@ -120,23 +121,23 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
           />
         </View>
         <View>
-          <Text style={s.label}>الباسورد</Text>
+          <Text style={s.label}>{t('الباسورد')}</Text>
           <Field
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            placeholder="8 حروف على الأقل"
+            placeholder={t('8 حروف على الأقل')}
             icon={<Lock size={18} color={colors.faint} />}
           />
         </View>
         <View>
-          <Text style={s.label}>هدفك</Text>
+          <Text style={s.label}>{t('هدفك')}</Text>
           <View style={s.chips}>
             {goals.map((g) => <Chip key={g} label={g} active={goal === g} onPress={() => setGoal(g)} />)}
           </View>
         </View>
         <View>
-          <Text style={s.label}>مستواك</Text>
+          <Text style={s.label}>{t('مستواك')}</Text>
           <View style={s.chips}>
             {levels.map((l) => <Chip key={l} label={l} active={level === l} onPress={() => setLevel(l)} />)}
           </View>
@@ -145,7 +146,7 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={s.icon}><Target size={17} color={colors.mint} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={s.cardTitle}>هدفك في 3 شهور</Text>
+              <Text style={s.cardTitle}>{t('هدفك في 3 شهور')}</Text>
               <Text style={s.cardSub}>{goal} · {level}</Text>
             </View>
           </View>
@@ -159,28 +160,26 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
           <Text style={{ fontSize: 14, fontWeight: '600', textAlign: 'right' }}>
             بعتنالك رابط تأكيد على {pendingEmail}
           </Text>
-          <Text style={{ fontSize: 12, textAlign: 'right', opacity: 0.75 }}>
-            افتح الإيميل واضغط على الرابط عشان تأكد حسابك. تقدر تكمل في التطبيق عادي.
-          </Text>
+          <Text style={{ fontSize: 12, textAlign: 'right', opacity: 0.75 }}>{t('افتح الإيميل واضغط على الرابط عشان تأكد حسابك. تقدر تكمل في التطبيق عادي.')}</Text>
           <Pressable onPress={resend}>
             <Text style={{ fontSize: 13, fontWeight: '700', textAlign: 'right', color: '#F97316' }}>
-              {resent ? 'اتبعت تاني ✓' : 'إعادة إرسال الرابط'}
+              {resent ? t('اتبعت تاني ✓') : t('إعادة إرسال الرابط')}
             </Text>
           </Pressable>
         </View>
       ) : null}
 
       <View style={{ marginTop: 24 }}>
-        <Btn label={busy ? 'لحظة…' : 'إنشاء الحساب'} onPress={next} />
+        <Btn label={busy ? t('لحظة…') : t('إنشاء الحساب')} onPress={next} />
       </View>
 
       <View style={{ marginTop: 14, gap: 10 }}>
         <View style={s.orRow}>
           <View style={s.orLine} />
-          <Text style={s.orText}>أو</Text>
+          <Text style={s.orText}>{t('أو')}</Text>
           <View style={s.orLine} />
         </View>
-        <GoogleButton onPress={google} busy={busy} label="إنشاء حساب بجوجل" />
+        <GoogleButton onPress={google} busy={busy} label={t('إنشاء حساب بجوجل')} />
       </View>
     </Screen>
   );

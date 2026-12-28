@@ -7,13 +7,14 @@ import { bookings as bookingsApi } from '../data/store';
 import type { Booking } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const pill = (status: Booking['status']) => {
   if (status === 'pending') return { label: 'في انتظار تأكيد الكابتن', tone: 'amber' as const };
   if (status === 'confirmed' || status === 'scheduled') return { label: 'مؤكدة', tone: 'mint' as const };
   if (status === 'cancelled') return { label: 'ملغية', tone: 'rose' as const };
   if (status === 'completed') return { label: 'خلصت', tone: 'neutral' as const };
-  return { label: 'مفيش حضور', tone: 'neutral' as const };
+  return { label: t('مفيش حضور'), tone: 'neutral' as const };
 };
 
 const when = (iso: string) => {
@@ -30,10 +31,10 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
   const history = past.data.bookings || [];
 
   const doCancel = (id: string) => {
-    Alert.alert('تلغي الحصة؟', 'الكابتن هيوصله إشعار بالإلغاء', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تلغي الحصة؟'), t('الكابتن هيوصله إشعار بالإلغاء'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'إلغاء',
+        text: t('إلغاء'),
         style: 'destructive',
         onPress: async () => {
           const res = await cancel.run(id);
@@ -41,7 +42,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
             upcoming.refresh();
             past.refresh();
           } else {
-            Alert.alert('مش عارفين نلغي', cancel.error || 'حاول تاني');
+            Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
           }
         },
       },
@@ -54,17 +55,17 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>حجوزاتي</Text>
+        <Text style={s.title}>{t('حجوزاتي')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
-      <Section title="الجاية" />
+      <Section title={t('الجاية')} />
       {upcoming.loading && !rows.length ? (
-        <SectionLoading label="بنجيب حجوزاتك" />
+        <SectionLoading label={t('بنجيب حجوزاتك')} />
       ) : upcoming.error && !rows.length ? (
         <ErrorState message={upcoming.error} onRetry={upcoming.refresh} />
       ) : rows.length === 0 ? (
-        <EmptyState title="مفيش حجوزات جاية" hint="افتح بروفايل كابتنك واحجز حصة من مواعيده" action={{ label: 'استكشف الكباتن', onPress: () => navigation?.navigate?.('Explore') }} />
+        <EmptyState title={t('مفيش حجوزات جاية')} hint={t('افتح بروفايل كابتنك واحجز حصة من مواعيده')} action={{ label: t('استكشف الكباتن'), onPress: () => navigation?.navigate?.('Explore') }} />
       ) : (
         <View style={{ gap: 10 }}>
           {rows.map((b) => {
@@ -74,14 +75,14 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
                   <View style={s.icon}><CalendarClock size={17} color={colors.primary} /></View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.name}>{b.captainName || 'الكابتن'}</Text>
+                    <Text style={s.name}>{b.captainName || t('الكابتن')}</Text>
                     <Text style={s.meta}>{when(b.scheduledAt)} · {b.durationMinutes} دقيقة</Text>
                   </View>
                   <Pill label={p.label} tone={p.tone} />
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-                  <Btn label="كلّم الكابتن" small variant="ghost" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Chat')} />
-                  <Btn label="إلغاء الحصة" small variant="ghost" style={{ flex: 1 }} onPress={() => doCancel(b.id)} />
+                  <Btn label={t('كلّم الكابتن')} small variant="ghost" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Chat')} />
+                  <Btn label={t('إلغاء الحصة')} small variant="ghost" style={{ flex: 1 }} onPress={() => doCancel(b.id)} />
                 </View>
               </Card>
             );
@@ -89,9 +90,9 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
         </View>
       )}
 
-      <Section title="اللي فات" />
+      <Section title={t('اللي فات')} />
       {history.length === 0 ? (
-        <Text style={s.note}>مفيش حصص فاتت لسه</Text>
+        <Text style={s.note}>{t('مفيش حصص فاتت لسه')}</Text>
       ) : (
         <Card padded={false} style={{ overflow: 'hidden' }}>
           {history.slice(0, 20).map((b, i) => {
@@ -99,7 +100,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
             return (
               <View key={b.id} style={[s.row, i < Math.min(history.length, 20) - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.name}>{b.captainName || 'الكابتن'}</Text>
+                  <Text style={s.name}>{b.captainName || t('الكابتن')}</Text>
                   <Text style={s.meta}>{when(b.scheduledAt)}</Text>
                 </View>
                 <Pill label={p.label} tone={p.tone} />

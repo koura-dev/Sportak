@@ -7,6 +7,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { t } from '../i18n';
 
 export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
 export const isApiConfigured = API_BASE_URL.length > 0;
@@ -118,7 +119,7 @@ async function refreshTokens(): Promise<boolean> {
 /** Calls the API, refreshing the access token once when it has expired. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (!isApiConfigured) {
-    throw new ApiError(0, 'not_configured', 'مفيش سيرفر متظبط، التطبيق شغال على البيانات التجريبية');
+    throw new ApiError(0, 'not_configured', t('مفيش سيرفر متظبط، التطبيق شغال على البيانات التجريبية'));
   }
 
   const useAuth = options.auth !== false;

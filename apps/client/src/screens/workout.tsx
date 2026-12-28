@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { programs as programsApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Exercise = {
   id: string;
@@ -109,7 +110,7 @@ const Timer: React.FC<{ exercise: Exercise; onFinished: () => void }> = ({ exerc
 
   const label =
     phase === 'done'
-      ? 'خلصت التمرين'
+      ? t('خلصت التمرين')
       : phase === 'rest'
       ? `راحة قبل السِت ${setIndex + 1}`
       : phase === 'work'
@@ -132,13 +133,13 @@ const Timer: React.FC<{ exercise: Exercise; onFinished: () => void }> = ({ exerc
 
       <View style={s.timerActions}>
         {phase === 'done' ? (
-          <Btn label="إعادة" small variant="soft" style={{ flex: 1 }} icon={<RotateCcw size={15} color={colors.ink2} />} onPress={reset} />
+          <Btn label={t('إعادة')} small variant="soft" style={{ flex: 1 }} icon={<RotateCcw size={15} color={colors.ink2} />} onPress={reset} />
         ) : running ? (
-          <Btn label="وقف مؤقت" small variant="soft" style={{ flex: 1 }} icon={<Pause size={15} color={colors.ink2} />} onPress={pause} />
+          <Btn label={t('وقف مؤقت')} small variant="soft" style={{ flex: 1 }} icon={<Pause size={15} color={colors.ink2} />} onPress={pause} />
         ) : (
           <Btn label={phase === 'idle' ? 'ابدأ' : 'كمّل'} small style={{ flex: 1 }} icon={<Play size={15} color="#fff" />} onPress={start} />
         )}
-        <Btn label="خلصت السِت" small variant="ghost" style={{ flex: 1 }} onPress={endSet} />
+        <Btn label={t('خلصت السِت')} small variant="ghost" style={{ flex: 1 }} onPress={endSet} />
         <Pressable style={s.resetBtn} onPress={reset} hitSlop={8}>
           <RotateCcw size={16} color={colors.muted} />
         </Pressable>
@@ -177,7 +178,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
       program.refresh();
       list.refresh();
     } else {
-      Alert.alert('مش عارفين نسجل التمرين', toggle.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نسجل التمرين'), toggle.error || t('حاول تاني'));
     }
   };
 
@@ -186,7 +187,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
     setOpenId(null);
   };
 
-  if ((program.loading || list.loading) && !loaded) return <Screen><SectionLoading label="بنجيب تمرين النهاردة" /></Screen>;
+  if ((program.loading || list.loading) && !loaded) return <Screen><SectionLoading label={t('بنجيب تمرين النهاردة')} /></Screen>;
   if (program.error && list.error && !loaded) return <Screen><ErrorState message={program.error} onRetry={program.refresh} /></Screen>;
 
   return (
@@ -195,15 +196,15 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.iconBtn} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>تمرين النهاردة</Text>
+        <Text style={s.title}>{t('تمرين النهاردة')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
       {!loaded || !day ? (
         <EmptyState
-          title="مفيش تمرين"
-          hint="مفيش برنامج نشط أو مفيش أيام لسه. الكابتن بيجهز البرنامج."
-          action={{ label: 'شوف برنامجي', onPress: () => navigation?.navigate?.('Program') }}
+          title={t('مفيش تمرين')}
+          hint={t('مفيش برنامج نشط أو مفيش أيام لسه. الكابتن بيجهز البرنامج.')}
+          action={{ label: t('شوف برنامجي'), onPress: () => navigation?.navigate?.('Program') }}
         />
       ) : (
         <>
@@ -230,9 +231,9 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
             </View>
           </LinearGradient>
 
-          <Section title="تمارين اليوم" />
+          <Section title={t('تمارين اليوم')} />
           {total === 0 ? (
-            <EmptyState title="اليوم فاضي" hint="الكابتن لسه مضافش تمارين لليوم ده" />
+            <EmptyState title={t('اليوم فاضي')} hint={t('الكابتن لسه مضافش تمارين لليوم ده')} />
           ) : (
             <View style={{ gap: 10 }}>
               {day.exercises.map((ex, i) => {
@@ -249,7 +250,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
                           {ex.sets} مجموعات × {ex.reps} تكرار · راحة {ex.restSeconds} ثانية
                         </Text>
                       </View>
-                      <Pill label={ex.completed ? 'خلص' : open ? 'شغال' : 'ابدأ'} tone={ex.completed ? 'mint' : open ? 'primary' : 'neutral'} />
+                      <Pill label={ex.completed ? t('خلص') : open ? t('شغال') : t('ابدأ')} tone={ex.completed ? 'mint' : open ? 'primary' : 'neutral'} />
                     </Pressable>
 
                     {open ? (
@@ -257,11 +258,11 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
                         <Timer exercise={ex} onFinished={() => finishExercise(ex.id)} />
                         {!ex.completed ? (
                           <Pressable onPress={() => mark(ex.id, true)} style={{ marginTop: 10, alignItems: 'center' }}>
-                            <Text style={s.markDone}>علّمه خلص من غير المؤقت</Text>
+                            <Text style={s.markDone}>{t('علّمه خلص من غير المؤقت')}</Text>
                           </Pressable>
                         ) : (
                           <Pressable onPress={() => mark(ex.id, false)} style={{ marginTop: 10, alignItems: 'center' }}>
-                            <Text style={s.markDone}>رجّعه مش مخلص</Text>
+                            <Text style={s.markDone}>{t('رجّعه مش مخلص')}</Text>
                           </Pressable>
                         )}
                       </>
@@ -271,7 +272,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
               })}
             </View>
           )}
-          <Text style={s.footNote}>دوس على التمرين تفتح المؤقت، ولما تخلص آخر سِت بيتعلم خلص عند كابتنك.</Text>
+          <Text style={s.footNote}>{t('دوس على التمرين تفتح المؤقت، ولما تخلص آخر سِت بيتعلم خلص عند كابتنك.')}</Text>
         </>
       )}
     </Screen>

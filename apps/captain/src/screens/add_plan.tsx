@@ -6,8 +6,9 @@ import { SectionLoading } from '../components/states';
 import { plans as plansApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
-const PERIODS = ['شهر واحد', 'شهرين', '3 شهور', '6 شهور', 'سنة'];
+const PERIODS = [t('شهر واحد'), t('شهرين'), t('3 شهور'), t('6 شهور'), t('سنة')];
 
 export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
   const planId: string | undefined = route?.params?.planId;
@@ -53,11 +54,11 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
     const title = name.trim();
     const amount = Number(price);
     if (!title) {
-      Alert.alert('اسم الباقة ناقص', 'اكتب اسم للباقة');
+      Alert.alert(('اسم الباقة ناقص'), t('اكتب اسم للباقة'));
       return;
     }
     if (!Number.isFinite(amount) || amount <= 0) {
-      Alert.alert('السعر غلط', 'اكتب سعر صحيح بالجنيه');
+      Alert.alert(('السعر غلط'), t('اكتب سعر صحيح بالجنيه'));
       return;
     }
 
@@ -67,12 +68,12 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
     if (result) {
       navigation?.goBack?.();
     } else {
-      Alert.alert('مش عارفين نحفظ الباقة', create.error || update.error || 'حاول تاني');
+      Alert.alert(('مش عارفين نحفظ الباقة'), create.error || update.error || t('حاول تاني'));
     }
   };
 
   if (planId && existing.loading && !hydrated) {
-    return <Screen><SectionLoading label="بنجيب الباقة" /></Screen>;
+    return <Screen><SectionLoading label={t('بنجيب الباقة')} /></Screen>;
   }
 
   return (
@@ -81,18 +82,18 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>{planId ? 'تعديل الباقة' : 'باقة جديدة'}</Text>
+        <Text style={s.title}>{planId ? t('تعديل الباقة') : t('باقة جديدة')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <View style={{ gap: 16 }}>
-        <Field label="اسم الباقة" placeholder="باقة التضخيم" value={name} onChangeText={setName} />
+        <Field label={t('اسم الباقة')} placeholder={t('باقة التضخيم')} value={name} onChangeText={setName} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
-            <Field label="السعر (ج.م)" placeholder="1200" keyboardType="numeric" value={price} onChangeText={setPrice} />
+            <Field label={t(('السعر (ج.م)'))} placeholder="1200" keyboardType="numeric" value={price} onChangeText={setPrice} />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="المدة" value={period} onChangeText={setPeriod} />
+            <Field label={t('المدة')} value={period} onChangeText={setPeriod} />
           </View>
         </View>
 
@@ -104,10 +105,10 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
           ))}
         </View>
 
-        <Field label="وصف قصير" placeholder="برنامج تمرين وأكل كامل مع متابعة أسبوعية على الشات." multilineRows={2} value={description} onChangeText={setDescription} />
+        <Field label={t('وصف قصير')} placeholder={t('برنامج تمرين وأكل كامل مع متابعة أسبوعية على الشات.')} multilineRows={2} value={description} onChangeText={setDescription} />
 
         <View style={{ gap: 10 }}>
-          <Text style={s.label}>اللي داخل في الباقة</Text>
+          <Text style={s.label}>{t('اللي داخل في الباقة')}</Text>
           {features.map((f, i) => (
             <View key={`${f}-${i}`} style={s.featureRow}>
               <Text style={s.featureText}>{f}</Text>
@@ -118,7 +119,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
           ))}
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <View style={{ flex: 1 }}>
-              <Field placeholder="مثال: متابعة أسبوعية" value={featureDraft} onChangeText={setFeatureDraft} onSubmitEditing={addFeature} />
+              <Field placeholder={t('مثال: متابعة أسبوعية')} value={featureDraft} onChangeText={setFeatureDraft} onSubmitEditing={addFeature} />
             </View>
             <Pressable style={s.addFeature} onPress={addFeature}>
               <Plus size={16} color={colors.accent} />
@@ -129,14 +130,14 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
         <Card>
           <View style={s.toggleRow}>
             <View style={{ flex: 1 }}>
-              <Text style={s.toggleTitle}>الباقة متاحة للمتدربين</Text>
-              <Text style={s.toggleSub}>هتظهر في بروفايلك ويقدروا يشتركوا فيها</Text>
+              <Text style={s.toggleTitle}>{t('الباقة متاحة للمتدربين')}</Text>
+              <Text style={s.toggleSub}>{t('هتظهر في بروفايلك ويقدروا يشتركوا فيها')}</Text>
             </View>
             <Toggle on={active} onChange={() => setActive((v) => !v)} />
           </View>
         </Card>
 
-        <Btn label={create.busy || update.busy ? 'بنحفظ…' : 'احفظ الباقة'} full onPress={create.busy || update.busy ? undefined : save} />
+        <Btn label={create.busy || update.busy ? t('بنحفظ…') : t('احفظ الباقة')} full onPress={create.busy || update.busy ? undefined : save} />
       </View>
     </Screen>
   );

@@ -7,6 +7,7 @@ import { captains, programs as programsApi } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 type Program = {
   id: string;
@@ -29,7 +30,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
   const all = list.data.programs || [];
   const nameOf = useMemo(() => {
     const map = new Map((trainees.data.trainees || []).map((tr) => [tr.id, tr.name]));
-    return (id: string | null) => (id ? map.get(id) || 'متدرب' : null);
+    return (id: string | null) => (id ? map.get(id) || t('متدرب') : null);
   }, [trainees.data.trainees]);
 
   const assigned = all.filter((p) => !p.isTemplate && p.traineeId);
@@ -39,8 +40,8 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll>
       <View style={s.head}>
         <View>
-          <Text style={s.title}>البرامج</Text>
-          <Text style={s.sub}>{all.length ? `${all.length} برنامج` : 'لسه مفيش برامج'}</Text>
+          <Text style={s.title}>{t('البرامج')}</Text>
+          <Text style={s.sub}>{all.length ? `${all.length} برنامج` : t('لسه مفيش برامج')}</Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('ProgramBuilder')}>
           <Plus size={19} color={colors.accent} />
@@ -51,20 +52,20 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={s.ctaIcon}><Dumbbell size={20} color={colors.accent} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.ctaTitle}>ابني برنامج جديد</Text>
-            <Text style={s.ctaSub}>اختار المتدرب، الأيام، والتمارين</Text>
+            <Text style={s.ctaTitle}>{t('ابني برنامج جديد')}</Text>
+            <Text style={s.ctaSub}>{t('اختار المتدرب، الأيام، والتمارين')}</Text>
           </View>
           <ChevronLeft size={18} color={colors.accent} />
         </View>
       </Card>
 
-      <SectionTitle title="برامج المتدربين" />
+      <SectionTitle title={t('برامج المتدربين')} />
       {list.loading && !all.length ? (
-        <SectionLoading label="بنجيب البرامج" />
+        <SectionLoading label={t('بنجيب البرامج')} />
       ) : list.error && !all.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : assigned.length === 0 ? (
-        <EmptyState title="مفيش برامج مخصصة" hint="ابني برنامج لأي متدرب من الزرار فوق" />
+        <EmptyState title={t('مفيش برامج مخصصة')} hint={t('ابني برنامج لأي متدرب من الزرار فوق')} />
       ) : (
         <View style={{ gap: 10 }}>
           {assigned.map((p) => (
@@ -77,7 +78,7 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
                     {nameOf(p.traineeId)} · {p.days.length} أيام · {p.days.reduce((n, d) => n + d.exercises.length, 0)} تمرين
                   </Text>
                 </View>
-                {!p.active ? <Pill label="موقوف" tone="neutral" /> : null}
+                {!p.active ? <Pill label={t('موقوف')} tone="neutral" /> : null}
                 <ChevronLeft size={16} color={colors.textFaint} />
               </View>
             </Card>
@@ -85,9 +86,9 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
         </View>
       )}
 
-      <SectionTitle title="قوالب جاهزة" action={templates.length ? 'الكل' : undefined} onPress={() => navigation?.navigate?.('Templates')} />
+      <SectionTitle title={t('قوالب جاهزة')} action={templates.length ? t('الكل') : undefined} onPress={() => navigation?.navigate?.('Templates')} />
       {templates.length === 0 ? (
-        <EmptyState title="مفيش قوالب" hint="أي برنامج بتعمله كقالب هيظهر هنا وتقدر تنزله لأي متدرب" />
+        <EmptyState title={t('مفيش قوالب')} hint={t('أي برنامج بتعمله كقالب هيظهر هنا وتقدر تنزله لأي متدرب')} />
       ) : (
         <View style={{ gap: 10 }}>
           {templates.slice(0, 3).map((tp) => (
@@ -105,13 +106,13 @@ export const ProgramsScreen: React.FC<any> = ({ navigation }) => {
         </View>
       )}
 
-      <SectionTitle title="خطط التغذية" />
-      <Card onPress={() => notAvailable('خطط التغذية')}>
+      <SectionTitle title={t('خطط التغذية')} />
+      <Card onPress={() => notAvailable(t('خطط التغذية'))}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={[s.tplIcon, { backgroundColor: colors.successSoft }]}><Utensils size={16} color={colors.success} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.tplTitle}>خطط الأكل</Text>
-            <Text style={s.tplMeta}>مش متاحة دلوقتي — هتيجي في تحديث جاي</Text>
+            <Text style={s.tplTitle}>{t('خطط الأكل')}</Text>
+            <Text style={s.tplMeta}>{t('مش متاحة دلوقتي — هتيجي في تحديث جاي')}</Text>
           </View>
         </View>
       </Card>

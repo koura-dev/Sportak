@@ -35,17 +35,18 @@ import {
   WelcomeScreen,
   AboutScreen,
 } from '../screens';
+import { t } from '../i18n';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const Tabs = () => (
   <Tab.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-    <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ tabBarLabel: 'الرئيسية' }} />
-    <Tab.Screen name="Trainees" component={TraineesScreen} options={{ tabBarLabel: 'متدربيني' }} />
-    <Tab.Screen name="Programs" component={ProgramsScreen} options={{ tabBarLabel: 'البرامج' }} />
-    <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarLabel: 'المحادثات' }} />
-    <Tab.Screen name="Account" component={AccountScreen} options={{ tabBarLabel: 'حسابي' }} />
+    <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ tabBarLabel: t('الرئيسية') }} />
+    <Tab.Screen name="Trainees" component={TraineesScreen} options={{ tabBarLabel: t('متدربيني') }} />
+    <Tab.Screen name="Programs" component={ProgramsScreen} options={{ tabBarLabel: t('البرامج') }} />
+    <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarLabel: t('المحادثات') }} />
+    <Tab.Screen name="Account" component={AccountScreen} options={{ tabBarLabel: t('حسابي') }} />
   </Tab.Navigator>
 );
 

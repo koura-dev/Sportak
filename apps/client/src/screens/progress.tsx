@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { progress as progressApi } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Measurement = {
   id: string;
@@ -41,22 +42,22 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>متابعتي</Text>
+        <Text style={s.title}>{t('متابعتي')}</Text>
         <Pressable style={s.back} onPress={() => navigation?.navigate?.('LogMeasurement')}>
           <Plus size={18} color={colors.primary} />
         </Pressable>
       </View>
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب قياساتك" />
+        <SectionLoading label={t('بنجيب قياساتك')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
           <EmptyState
-            title="لسه مسجلتش قياس"
-            hint="سجل وزنك وقياساتك عشان تتابع الفرق، وكابتنك بيشوفها"
-            action={{ label: 'سجّل قياس', onPress: () => navigation?.navigate?.('LogMeasurement') }}
+            title={t('لسه مسجلتش قياس')}
+            hint={t('سجل وزنك وقياساتك عشان تتابع الفرق، وكابتنك بيشوفها')}
+            action={{ label: t('سجّل قياس'), onPress: () => navigation?.navigate?.('LogMeasurement') }}
           />
         </View>
       ) : (
@@ -64,10 +65,10 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
           <Card>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View>
-                <Text style={s.label}>الوزن الحالي</Text>
+                <Text style={s.label}>{t('الوزن الحالي')}</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
                   <Text style={s.big}>{last ?? '—'}</Text>
-                  <Text style={s.unit}>كجم</Text>
+                  <Text style={s.unit}>{t('كجم')}</Text>
                 </View>
                 {delta !== null ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 }}>
@@ -91,11 +92,11 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
           {latest ? (
             <View style={s.grid}>
               {[
-                { label: 'دهون الجسم', value: latest.bodyFat, suffix: '%' },
-                { label: 'الصدر', value: latest.chest, suffix: 'سم' },
-                { label: 'الوسط', value: latest.waist, suffix: 'سم' },
-                { label: 'الذراع', value: latest.arms, suffix: 'سم' },
-                { label: 'الفخذ', value: latest.thighs, suffix: 'سم' },
+                { label: t('دهون الجسم'), value: latest.bodyFat, suffix: '%' },
+                { label: t('الصدر'), value: latest.chest, suffix: t('سم') },
+                { label: t('الوسط'), value: latest.waist, suffix: t('سم') },
+                { label: t('الذراع'), value: latest.arms, suffix: t('سم') },
+                { label: t('الفخذ'), value: latest.thighs, suffix: t('سم') },
               ]
                 .filter((x) => x.value !== null && x.value !== undefined)
                 .map((x) => (
@@ -109,7 +110,7 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
             </View>
           ) : null}
 
-          <Section title="كل القياسات" />
+          <Section title={t('كل القياسات')} />
           <View style={{ gap: 10 }}>
             {rows.map((m) => (
               <Card key={m.id}>
@@ -118,10 +119,10 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
                   {m.weight ? (
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                       <Text style={s.weight}>{m.weight}</Text>
-                      <Text style={s.unit}>كجم</Text>
+                      <Text style={s.unit}>{t('كجم')}</Text>
                     </View>
                   ) : (
-                    <Text style={s.date}>مفيش وزن</Text>
+                    <Text style={s.date}>{t('مفيش وزن')}</Text>
                   )}
                 </View>
                 {m.notes ? <Text style={s.note}>{m.notes}</Text> : null}
@@ -130,7 +131,7 @@ export const ProgressScreen: React.FC<any> = ({ navigation }) => {
           </View>
 
           <View style={{ marginTop: 16 }}>
-            <Btn label="سجّل قياس جديد" full onPress={() => navigation?.navigate?.('LogMeasurement')} />
+            <Btn label={t('سجّل قياس جديد')} full onPress={() => navigation?.navigate?.('LogMeasurement')} />
           </View>
         </>
       )}

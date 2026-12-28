@@ -2,41 +2,23 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, CheckCircle2, Receipt, XCircle } from 'lucide-react-native';
 import { Avatar, Btn, Card, Chip, Pill, Screen } from '../components/ui';
-import { requests as demoRequests } from '../data/mock';
 import { subscriptions, type Subscription } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const METHOD_LABEL: Record<string, string> = {
-  vodafone_cash: 'فودافون كاش',
-  orange_cash: 'أورنج كاش',
-  etisalat_cash: 'اتصالات كاش',
-  instapay: 'إنستاباي',
+  vodafone_cash: t('فودافون كاش'),
+  orange_cash: t('أورنج كاش'),
+  etisalat_cash: t('اتصالات كاش'),
+  instapay: t('إنستاباي'),
 };
 
 const TABS = [
-  { key: 'pending', label: 'جديدة' },
-  { key: 'active', label: 'مقبولة' },
-  { key: 'rejected', label: 'مرفوضة' },
+  { key: 'pending', label: t('جديدة') },
+  { key: 'active', label: t('مقبولة') },
+  { key: 'rejected', label: t('مرفوضة') },
 ];
-
-const demo: Subscription[] = (demoRequests as any[]).map((r, i) => ({
-  id: r.id ?? `demo-${i}`,
-  traineeId: r.traineeId ?? `t${i}`,
-  captainId: '',
-  planId: '',
-  status: 'pending',
-  price: r.price ?? 0,
-  period: 'monthly',
-  startDate: null,
-  endDate: null,
-  paymentMethod: 'vodafone_cash',
-  receiptUrl: null,
-  note: r.note ?? '',
-  createdAt: new Date().toISOString(),
-  traineeName: r.name ?? r.traineeName ?? 'متدرب',
-  planName: r.plan ?? '',
-}));
 
 export const RequestsScreen: React.FC<any> = ({ navigation }) => {
   const [tab, setTab] = useState('pending');
@@ -65,7 +47,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>طلبات الاشتراك</Text>
+        <Text style={s.title}>{t('طلبات الاشتراك')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -75,22 +57,22 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
         ))}
       </View>
 
-      {!live && !loading ? <Text style={s.demoNote}>مش قادرين نجيب الطلبات من السيرفر دلوقتي</Text> : null}
+      {!live && !loading ? <Text style={s.demoNote}>{t('مش قادرين نجيب الطلبات من السيرفر دلوقتي')}</Text> : null}
 
       <View style={{ gap: 12, marginTop: 16 }}>
         {list.length === 0 ? (
           <Card style={{ alignItems: 'center', paddingVertical: 30 }}>
-            <Text style={s.empty}>مفيش طلبات في القسم ده</Text>
+            <Text style={s.empty}>{t('مفيش طلبات في القسم ده')}</Text>
           </Card>
         ) : null}
 
         {list.map((item) => (
           <Card key={item.id} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Avatar name={item.traineeName ?? 'متدرب'} size={40} />
+              <Avatar name={item.traineeName ?? t('متدرب')} size={40} />
               <View style={{ flex: 1 }}>
-                <Text style={s.name}>{item.traineeName ?? 'متدرب'}</Text>
-                <Text style={s.meta}>{item.planName ?? 'باقة'} · {item.price} ج.م</Text>
+                <Text style={s.name}>{item.traineeName ?? t('متدرب')}</Text>
+                <Text style={s.meta}>{item.planName ?? t('باقة')} · {item.price} ج.م</Text>
               </View>
               <Pill label={METHOD_LABEL[item.paymentMethod] ?? item.paymentMethod} tone="primary" />
             </View>
@@ -115,7 +97,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
                   full
                 />
                 <Btn
-                  label="رفض"
+                  label={t('رفض')}
                   variant="ghost"
                   icon={<XCircle size={16} color={colors.textDim} />}
                   onPress={() => act(item.id, 'reject')}

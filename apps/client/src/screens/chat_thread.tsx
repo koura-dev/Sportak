@@ -3,35 +3,26 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowRight, CheckCheck, Paperclip, Phone, Send } from 'lucide-react-native';
 import { Avatar } from '../components/ui';
-import { thread as demoThread } from '../data/mock';
 import { chat as chatApi, isApiConfigured, type Message } from '../data/store';
 import { conversationChannel, subscribe } from '../data/realtime';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 const timeLabel = (iso: string) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const h = d.getHours();
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`;
+  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? t('ص') : t('م')}`;
 };
-
-const demoMessages: Message[] = demoThread.map((m: any, i: number) => ({
-  id: m.id,
-  conversationId: 'demo',
-  senderId: m.me ? 'me' : 'peer',
-  text: m.text,
-  readAt: null,
-  createdAt: new Date(Date.now() - (demoThread.length - i) * 60000).toISOString(),
-}));
 
 export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
   const conversationId: string = route?.params?.chatId ?? '';
   const peerId: string = route?.params?.peerId ?? '';
-  const peerName: string = route?.params?.name ?? 'المحادثة';
+  const peerName: string = route?.params?.name ?? t('المحادثة');
 
-  const [messages, setMessages] = useState<Message[]>(isApiConfigured ? [] : demoMessages);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +54,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
         }
         chatApi.markRead(conversationId).catch(() => {});
       } catch (err: any) {
-        if (!cancelled) setError(err?.message ?? 'مش قادر أجيب الرسايل');
+        if (!cancelled) setError(err?.message ?? t('مش قادر أجيب الرسايل'));
       }
     })();
 
@@ -126,7 +117,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
       setDraft('');
       if (result?.message) append(result.message);
     } catch (err: any) {
-      setError(err?.message ?? 'الرسالة مبعتتش');
+      setError(err?.message ?? t('الرسالة مبعتتش'));
     } finally {
       setBusy(false);
     }
@@ -140,13 +131,13 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
           <Avatar name={peerName} size={38} />
           <View style={{ flex: 1 }}>
             <Text style={s.name} numberOfLines={1}>{peerName}</Text>
-            <Text style={s.status}>{peerTyping ? 'بيكتب…' : isApiConfigured ? 'متصل' : 'نسخة تجريبية'}</Text>
+            <Text style={s.status}>{peerTyping ? t('بيكتب…') : isApiConfigured ? t('متصل') : t('نسخة تجريبية')}</Text>
           </View>
           <Pressable style={s.icon} onPress={() => notAvailable()}><Phone size={17} color={colors.ink2} /></Pressable>
         </View>
 
         <ScrollView ref={scrollRef} contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
-          <View style={s.dayChip}><Text style={s.dayText}>النهاردة</Text></View>
+          <View style={s.dayChip}><Text style={s.dayText}>{t('النهاردة')}</Text></View>
           {messages.map((m) => {
             const mine = m.senderId !== peerId;
             return (
@@ -165,7 +156,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
         </ScrollView>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.quickRow}>
-          {['تمام يا كابتن', 'ابعتلي القياسات', 'التمرين النهاردة إيه؟'].map((q) => (
+          {[t('تمام يا كابتن'), t('ابعتلي القياسات'), t('التمرين النهاردة إيه؟')].map((q) => (
             <Pressable key={q} style={s.quick} onPress={() => setDraft(q)}>
               <Text style={s.quickText}>{q}</Text>
             </Pressable>
@@ -176,7 +167,7 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
           <TextInput
             value={draft}
             onChangeText={setDraft}
-            placeholder="اكتب رسالة..."
+            placeholder={t('اكتب رسالة...')}
             placeholderTextColor={colors.faint}
             style={s.input}
             multiline

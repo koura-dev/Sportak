@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 /** Shown when a screen has nothing to list yet. Never filled with demo data. */
 export const EmptyState: React.FC<{ title: string; hint?: string; action?: { label: string; onPress: () => void } }> = ({
@@ -22,11 +23,11 @@ export const EmptyState: React.FC<{ title: string; hint?: string; action?: { lab
 /** Shown when the API call failed, with a way to try again. */
 export const ErrorState: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
   <View style={s.wrap}>
-    <Text style={s.title}>مش قادرين نجيب البيانات</Text>
+    <Text style={s.title}>{t('مش قادرين نجيب البيانات')}</Text>
     <Text style={s.hint}>{message}</Text>
     {onRetry ? (
       <Pressable style={s.btn} onPress={onRetry}>
-        <Text style={s.btnText}>حاول تاني</Text>
+        <Text style={s.btnText}>{t('حاول تاني')}</Text>
       </Pressable>
     ) : null}
   </View>

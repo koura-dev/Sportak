@@ -2,11 +2,12 @@ import React from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowRight, Award, BadgeCheck, Bookmark, ChevronLeft, MessageCircle, Star, Users } from 'lucide-react-native';
-import { Avatar, Btn, Card, Pill, Screen, Section, Stars, t } from '../components/ui';
+import { Avatar, Btn, Card, Pill, Screen, Section, Stars } from '../components/ui';
 import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, chat, misc } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Profile = {
   captain: {
@@ -54,19 +55,19 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
     if (res) {
       navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: data.captain.name, peerId: data.captain.id });
     } else {
-      Alert.alert('مش عارفين نفتح الشات', openChat.error || 'حاول تاني بعد شوية');
+      Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني بعد شوية'));
     }
   };
 
   const toggleFavorite = async () => {
     const res = isFavorite ? await removeFav.run(captainId) : await addFav.run(captainId);
     if (res) favorites.refresh();
-    else Alert.alert('مش عارفين نحفظ', addFav.error || removeFav.error || 'حاول تاني بعد شوية');
+    else Alert.alert(('مش عارفين نحفظ'), addFav.error || removeFav.error || t('حاول تاني بعد شوية'));
   };
 
-  if (profile.loading && !data) return <Screen><SectionLoading label="بنجيب بروفايل الكابتن" /></Screen>;
+  if (profile.loading && !data) return <Screen><SectionLoading label={t('بنجيب بروفايل الكابتن')} /></Screen>;
   if (profile.error && !data) return <Screen><ErrorState message={profile.error} onRetry={profile.refresh} /></Screen>;
-  if (!data) return <Screen><EmptyState title="الكابتن مش موجود" hint="ممكن يكون الرابط قديم" /></Screen>;
+  if (!data) return <Screen><EmptyState title={t('الكابتن مش موجود')} hint={t('ممكن يكون الرابط قديم')} /></Screen>;
 
   const coach = data.captain;
   const plans = (data.plans || []).filter((p) => p.active);
@@ -106,7 +107,7 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.name}>{coach.name}</Text>
             {coach.verified ? <BadgeCheck size={17} color={colors.primary} /> : null}
           </View>
-          <Text style={s.title}>{coach.title || 'كابتن'}</Text>
+          <Text style={s.title}>{coach.title || t('كابتن')}</Text>
           {coach.tags.length ? (
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
               {coach.tags.map((tg) => (
@@ -118,9 +119,9 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
 
         <View style={s.stats}>
           {[
-            { l: 'التقييم', v: coach.rating ? `${coach.rating}` : '—', icon: <Star size={13} color={colors.gold} fill={colors.gold} /> },
-            { l: 'متدربين', v: `${coach.traineesCount ?? 0}`, icon: <Users size={13} color={colors.primary} /> },
-            { l: 'سنين خبرة', v: `${coach.experienceYears ?? 0}`, icon: <Award size={13} color={colors.mint} /> },
+            { l: t('التقييم'), v: coach.rating ? `${coach.rating}` : '—', icon: <Star size={13} color={colors.gold} fill={colors.gold} /> },
+            { l: t('متدربين'), v: `${coach.traineesCount ?? 0}`, icon: <Users size={13} color={colors.primary} /> },
+            { l: t('سنين خبرة'), v: `${coach.experienceYears ?? 0}`, icon: <Award size={13} color={colors.mint} /> },
           ].map((x) => (
             <View key={x.l} style={s.stat}>
               {x.icon}
@@ -131,9 +132,9 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
         </View>
       </Card>
 
-      <Section title="عن الكابتن" />
+      <Section title={t('عن الكابتن')} />
       <Card>
-        <Text style={s.bio}>{coach.bio || 'الكابتن لسه مكتبش نبذة عنه.'}</Text>
+        <Text style={s.bio}>{coach.bio || t('الكابتن لسه مكتبش نبذة عنه.')}</Text>
         {data.certificates?.length ? (
           <View style={s.certRow}>
             {data.certificates.map((c) => (
@@ -146,9 +147,9 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
         ) : null}
       </Card>
 
-      <Section title="الباقات" />
+      <Section title={t('الباقات')} />
       {plans.length === 0 ? (
-        <EmptyState title="مفيش باقات منشورة" hint="الكابتن لسه منزلش باقات، جرّب كابتن تاني أو كلّمه على الشات" action={{ label: 'كلّمه', onPress: message }} />
+        <EmptyState title={t('مفيش باقات منشورة')} hint={t('الكابتن لسه منزلش باقات، جرّب كابتن تاني أو كلّمه على الشات')} action={{ label: t('كلّمه'), onPress: message }} />
       ) : (
         <View style={{ gap: 10 }}>
           {plans.map((p) => (
@@ -157,15 +158,15 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text style={s.planTitle}>{p.name}</Text>
-                    {p.popular ? <Pill label="الأكثر طلباً" tone="amber" /> : null}
+                    {p.popular ? <Pill label={t('الأكثر طلباً')} tone="amber" /> : null}
                   </View>
                   <Text style={s.planMeta}>
-                    {p.period} · {p.features.length ? `${p.features.length} مميزات` : 'من غير مميزات مكتوبة'}
+                    {p.period} · {p.features.length ? `${p.features.length} مميزات` : t('من غير مميزات مكتوبة')}
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                   <Text style={s.planPrice}>{p.price.toLocaleString('en-US')}</Text>
-                  <Text style={s.planCur}>ج.م</Text>
+                  <Text style={s.planCur}>{t('ج.م')}</Text>
                 </View>
                 <ChevronLeft size={16} color={colors.faint} />
               </View>
@@ -174,25 +175,25 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
         </View>
       )}
 
-      <Section title="تقييمات المتدربين" />
+      <Section title={t('تقييمات المتدربين')} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Text style={s.bigRating}>{coach.rating ? coach.rating : '—'}</Text>
           <View style={{ flex: 1 }}>
             <Stars value={coach.rating ?? 0} count={coach.reviewsCount ?? 0} size={13} />
             <Text style={s.ratingHint}>
-              {coach.reviewsCount ? `بناءً على ${coach.reviewsCount} تقييم` : 'لسه مفيش تقييمات'}
+              {coach.reviewsCount ? `بناءً على ${coach.reviewsCount} تقييم` : t('لسه مفيش تقييمات')}
             </Text>
           </View>
         </View>
         {reviews.length === 0 ? (
-          <Text style={[s.ratingHint, { marginTop: 12 }]}>أول ما المتدربين يقيّموه، التقييمات هتظهر هنا.</Text>
+          <Text style={[s.ratingHint, { marginTop: 12 }]}>{t('أول ما المتدربين يقيّموه، التقييمات هتظهر هنا.')}</Text>
         ) : (
           reviews.slice(0, 5).map((r) => (
             <View key={r.id} style={s.review}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Avatar name={r.traineeName || 'متدرب'} size={32} />
-                <Text style={s.reviewName}>{r.traineeName || 'متدرب'}</Text>
+                <Avatar name={r.traineeName || t('متدرب')} size={32} />
+                <Text style={s.reviewName}>{r.traineeName || t('متدرب')}</Text>
                 <View style={{ flex: 1 }} />
                 <Stars value={r.rating} />
               </View>
@@ -205,19 +206,19 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
       {cheapest ? (
         <View style={s.sticky}>
           <View>
-            <Text style={s.stickyLabel}>يبدأ من</Text>
+            <Text style={s.stickyLabel}>{t('يبدأ من')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Text style={s.stickyPrice}>{cheapest.price.toLocaleString('en-US')}</Text>
-              <Text style={s.stickyCur}>ج.م</Text>
+              <Text style={s.stickyCur}>{t('ج.م')}</Text>
             </View>
           </View>
           <Btn
-            label="احجز حصة"
+            label={t('احجز حصة')}
             variant="soft"
             style={{ flex: 1 }}
             onPress={() => navigation?.navigate?.('Booking', { captainId: coach.id, captainName: coach.name })}
           />
-          <Btn label="اشترك دلوقتي" style={{ flex: 1 }} onPress={() => goCheckout(cheapest)} />
+          <Btn label={t('اشترك دلوقتي')} style={{ flex: 1 }} onPress={() => goCheckout(cheapest)} />
         </View>
       ) : null}
     </Screen>

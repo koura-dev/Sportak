@@ -1,9 +1,10 @@
 import { Alert } from 'react-native';
+import { t } from '../i18n';
 
 /**
  * A control that is visible but has no behaviour yet must say so when tapped.
  * A silent tap reads as a broken app, so every not-yet-wired control calls this.
  */
-export function notAvailable(what = 'الحاجة دي') {
-  Alert.alert('مش متاح دلوقتي', `${what} لسه مش جاهز في النسخة الحالية.`);
+export function notAvailable(what = t('الحاجة دي')) {
+  Alert.alert(('مش متاح دلوقتي'), `${what} لسه مش جاهز في النسخة الحالية.`);
 }

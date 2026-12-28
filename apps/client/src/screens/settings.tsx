@@ -5,33 +5,34 @@ import { Card, Pill, Screen, Section } from '../components/ui';
 import { auth } from '../data/store';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 const LEGAL = 'https://sportak-api-kappa.vercel.app';
 
-const open = (url: string) => Linking.openURL(url).catch(() => notAvailable('فتح الصفحة'));
+const open = (url: string) => Linking.openURL(url).catch(() => notAvailable(t('فتح الصفحة')));
 
 export const SettingsScreen: React.FC<any> = ({ navigation }) => {
   const confirmDelete = () => {
     Alert.alert(
-      'تحذف حسابك؟',
-      'ده هيمسح حسابك وبياناتك وقياساتك واشتراكاتك نهائي، ومش هتقدر ترجعهم.',
+      t('تحذف حسابك؟'),
+      t('ده هيمسح حسابك وبياناتك وقياساتك واشتراكاتك نهائي، ومش هتقدر ترجعهم.'),
       [
-        { text: 'إلغاء', style: 'cancel' },
+        { text: t('إلغاء'), style: 'cancel' },
         {
-          text: 'استمرار',
+          text: t('استمرار'),
           style: 'destructive',
           onPress: () => {
-            Alert.alert('تأكيد أخير', 'متأكد إنك عايز تمسح الحساب خلاص؟', [
-              { text: 'رجوع', style: 'cancel' },
+            Alert.alert(('تأكيد أخير'), t('متأكد إنك عايز تمسح الحساب خلاص؟'), [
+              { text: t('رجوع'), style: 'cancel' },
               {
-                text: 'امسح الحساب',
+                text: t('امسح الحساب'),
                 style: 'destructive',
                 onPress: async () => {
                   try {
                     await auth.deleteAccount();
                     navigation?.reset?.({ index: 0, routes: [{ name: 'Login' }] });
                   } catch (err: any) {
-                    Alert.alert('مش عارفين نمسح الحساب', err?.message ?? 'حاول تاني');
+                    Alert.alert(('مش عارفين نمسح الحساب'), err?.message ?? t('حاول تاني'));
                   }
                 },
               },
@@ -48,53 +49,51 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.ink2} />
         </Pressable>
-        <Text style={s.title}>الإعدادات</Text>
+        <Text style={s.title}>{t('الإعدادات')}</Text>
         <View style={{ width: 42 }} />
       </View>
 
-      <Section title="الإشعارات" />
+      <Section title={t('الإشعارات')} />
       <Card>
-        <Text style={s.note}>
-          إشعارات الكابتن والاشتراك بتوصلك جوه التطبيق في شاشة الإشعارات. الإشعارات الخارجية (push) لسه مش متاحة في النسخة دي.
-        </Text>
+        <Text style={s.note}>{t(('إشعارات الكابتن والاشتراك بتوصلك جوه التطبيق في شاشة الإشعارات. الإشعارات الخارجية (push) لسه مش متاحة في النسخة دي.'))}</Text>
       </Card>
 
-      <Section title="عام" />
+      <Section title={t('عام')} />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         <View style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
           <View style={s.rowIcon}><Globe size={17} color={colors.ink2} /></View>
-          <Text style={s.label}>اللغة</Text>
+          <Text style={s.label}>{t('اللغة')}</Text>
           <View style={{ flex: 1 }} />
-          <Pill label="العربية" tone="neutral" />
+          <Pill label={t('العربية')} tone="neutral" />
         </View>
         <View style={s.row}>
           <View style={s.rowIcon}><Moon size={17} color={colors.ink2} /></View>
-          <Text style={s.label}>المظهر</Text>
+          <Text style={s.label}>{t('المظهر')}</Text>
           <View style={{ flex: 1 }} />
-          <Pill label="فاتح" tone="neutral" />
+          <Pill label={t('فاتح')} tone="neutral" />
         </View>
       </Card>
 
-      <Section title="الحساب" />
+      <Section title={t('الحساب')} />
       <Card padded={false} style={{ overflow: 'hidden' }}>
         <Pressable style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => open(`${LEGAL}/terms/client`)}>
-          <Text style={s.label}>الشروط والأحكام</Text>
+          <Text style={s.label}>{t('الشروط والأحكام')}</Text>
           <View style={{ flex: 1 }} />
           <ChevronLeft size={15} color={colors.faint} />
         </Pressable>
         <Pressable style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={() => open(`${LEGAL}/privacy/client`)}>
-          <Text style={s.label}>سياسة الخصوصية</Text>
+          <Text style={s.label}>{t('سياسة الخصوصية')}</Text>
           <View style={{ flex: 1 }} />
           <ChevronLeft size={15} color={colors.faint} />
         </Pressable>
         <Pressable style={s.row} onPress={confirmDelete}>
-          <Text style={[s.label, { color: colors.rose }]}>حذف الحساب</Text>
+          <Text style={[s.label, { color: colors.rose }]}>{t('حذف الحساب')}</Text>
           <View style={{ flex: 1 }} />
           <ChevronLeft size={15} color={colors.faint} />
         </Pressable>
       </Card>
 
-      <Text style={s.version}>سبورتاك · الإصدار 1.0.0 · KOURA</Text>
+      <Text style={s.version}>{t('سبورتاك · الإصدار 1.0.0 · KOURA')}</Text>
     </Screen>
   );
 };

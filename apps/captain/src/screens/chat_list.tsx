@@ -2,30 +2,22 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PenSquare, Search } from 'lucide-react-native';
 import { Avatar, Chip, Field, Screen } from '../components/ui';
-import { chats as demoChats } from '../data/mock';
 import { chat, type Conversation } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, size, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 const timeLabel = (iso: string) => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const h = d.getHours();
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`;
+  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? t('ص') : t('م')}`;
 };
 
-const demoConversations: Conversation[] = demoChats.map((c) => ({
-  id: c.id,
-  peer: { id: c.id, name: c.name, avatarUrl: null, role: 'trainee' },
-  lastMessage: c.last,
-  lastMessageAt: new Date().toISOString(),
-  unreadCount: c.unread,
-}));
-
 export const ChatListScreen: React.FC<any> = ({ navigation }) => {
-  const [tab, setTab] = useState('الكل');
+  const [tab, setTab] = useState(t('الكل'));
   const [query, setQuery] = useState('');
   const { data, live } = useApiResource(() => chat.conversations(), { conversations: [] }, []);
 
@@ -43,7 +35,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll>
       <View style={s.head}>
         <View>
-          <Text style={s.title}>المحادثات</Text>
+          <Text style={s.title}>{t('المحادثات')}</Text>
           <Text style={s.sub}>
             {unread} رسايل مش مقروءة
           </Text>
@@ -57,13 +49,13 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
         <Field
           value={query}
           onChangeText={setQuery}
-          placeholder="ابحث في المحادثات"
+          placeholder={t('ابحث في المحادثات')}
           icon={<Search size={18} color={colors.textFaint} />}
         />
       </View>
 
       <View style={s.chips}>
-        {['الكل', 'غير مقروء'].map((x) => (
+        {[t('الكل'), t('غير مقروء')].map((x) => (
           <Chip key={x} label={x} active={tab === x} onPress={() => setTab(x)} />
         ))}
       </View>
@@ -89,7 +81,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
                 <Text numberOfLines={1} style={[s.last, (c.unreadCount ?? 0) > 0 && { color: colors.text }]}>
-                  {c.lastMessage || 'ابدأ المحادثة'}
+                  {c.lastMessage || t('ابدأ المحادثة')}
                 </Text>
                 {(c.unreadCount ?? 0) > 0 ? (
                   <View style={s.badge}>
@@ -100,7 +92,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
             </View>
           </Pressable>
         ))}
-        {list.length === 0 ? <Text style={s.empty}>مفيش محادثات لسه</Text> : null}
+        {list.length === 0 ? <Text style={s.empty}>{t('مفيش محادثات لسه')}</Text> : null}
       </View>
     </Screen>
   );

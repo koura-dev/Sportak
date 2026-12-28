@@ -7,6 +7,7 @@ import { captains } from '../data/store';
 import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
+import { t } from '../i18n';
 
 type Card_ = {
   id: string;
@@ -24,14 +25,14 @@ type Card_ = {
 };
 
 const sorts = [
-  { id: 'rating', label: 'الأعلى تقييم' },
-  { id: 'price', label: 'الأرخص' },
-  { id: 'verified', label: 'موثّق' },
+  { id: 'rating', label: t('الأعلى تقييم') },
+  { id: 'price', label: t('الأرخص') },
+  { id: 'verified', label: t('موثّق') },
 ];
 
 export const ExploreScreen: React.FC<any> = ({ navigation }) => {
   const [search, setSearch] = useState('');
-  const [sport, setSport] = useState('الكل');
+  const [sport, setSport] = useState(t('الكل'));
   const [sort, setSort] = useState('rating');
   const { data, loading, error, refresh } = useApiResource<{ captains: Card_[]; total: number }>(
     () => captains.list({ limit: 50 }) as Promise<{ captains: Card_[]; total: number }>,
@@ -45,7 +46,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
     all.forEach((c) => {
       if (c.category) seen.add(c.category);
     });
-    return ['الكل', ...Array.from(seen)];
+    return [t('الكل'), ...Array.from(seen)];
   }, [all]);
 
   const list = useMemo(() => {
@@ -67,17 +68,17 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
     <Screen scroll>
       <View style={s.head}>
         <View>
-          <Text style={s.title}>استكشف الكباتن</Text>
+          <Text style={s.title}>{t('استكشف الكباتن')}</Text>
           <Text style={s.sub}>
-            {loading ? 'بنجيب الكباتن…' : all.length ? `${list.length} كابتن من ${all.length}` : 'لسه مفيش كباتن مسجلين'}
+            {loading ? t('بنجيب الكباتن…') : all.length ? `${list.length} كابتن من ${all.length}` : t('لسه مفيش كباتن مسجلين')}
           </Text>
         </View>
-        <Pressable style={s.iconBtn} onPress={() => notAvailable('فلاتر متقدمة')}>
+        <Pressable style={s.iconBtn} onPress={() => notAvailable(t('فلاتر متقدمة'))}>
           <SlidersHorizontal size={18} color={colors.ink2} />
         </Pressable>
       </View>
 
-      <Field placeholder="ابحث باسم الكابتن" value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.faint} />} style={{}} />
+      <Field placeholder={t('ابحث باسم الكابتن')} value={search} onChangeText={setSearch} icon={<Search size={18} color={colors.faint} />} style={{}} />
 
       {sports.length > 1 ? (
         <View style={s.chips}>
@@ -98,18 +99,18 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
       ) : null}
 
       {loading && !all.length ? (
-        <SectionLoading label="بنجيب الكباتن" />
+        <SectionLoading label={t('بنجيب الكباتن')} />
       ) : error && !all.length ? (
         <View style={{ marginTop: 16 }}>
           <ErrorState message={error} onRetry={refresh} />
         </View>
       ) : all.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="لسه مفيش كباتن" hint="أول ما كابتن يسجل وينشر باقاته هتلاقيه هنا" action={{ label: 'تحديث', onPress: refresh }} />
+          <EmptyState title={t('لسه مفيش كباتن')} hint={t('أول ما كابتن يسجل وينشر باقاته هتلاقيه هنا')} action={{ label: t('تحديث'), onPress: refresh }} />
         </View>
       ) : list.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="مفيش نتايج" hint="جرّب اسم تاني أو شيل الفلتر" />
+          <EmptyState title={t('مفيش نتايج')} hint={t('جرّب اسم تاني أو شيل الفلتر')} />
         </View>
       ) : (
         <View style={{ gap: 12, marginTop: 16 }}>
@@ -122,7 +123,7 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
                     <Text style={s.name}>{c.name}</Text>
                     {c.verified ? <View style={s.verified}><Text style={s.tick}>✓</Text></View> : null}
                   </View>
-                  <Text style={s.title2}>{c.title || 'كابتن'}</Text>
+                  <Text style={s.title2}>{c.title || t('كابتن')}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5 }}>
                     <Stars value={c.rating ?? 0} count={c.reviewsCount ?? 0} />
                     <Text style={s.dot}>·</Text>
@@ -150,12 +151,12 @@ export const ExploreScreen: React.FC<any> = ({ navigation }) => {
                     <>
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                         <Text style={s.price}>{c.priceFrom.toLocaleString('en-US')}</Text>
-                        <Text style={s.priceCur}>ج.م</Text>
+                        <Text style={s.priceCur}>{t('ج.م')}</Text>
                       </View>
-                      <Text style={s.per}>يبدأ من</Text>
+                      <Text style={s.per}>{t('يبدأ من')}</Text>
                     </>
                   ) : (
-                    <Pill label="السعر مش متحدد" tone="neutral" />
+                    <Pill label={t('السعر مش متحدد')} tone="neutral" />
                   )}
                 </View>
               </View>

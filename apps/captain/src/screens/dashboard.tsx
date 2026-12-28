@@ -7,15 +7,16 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { captains, sessions, subscriptions } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 const quick = [
-  { id: 'q1', label: 'برنامج جديد', icon: <Dumbbell size={19} color={colors.accent} />, go: 'ProgramBuilder' },
-  { id: 'q2', label: 'باقة جديدة', icon: <Plus size={19} color={colors.info} />, go: 'AddPlan' },
-  { id: 'q3', label: 'متدرب جديد', icon: <UserPlus size={19} color={colors.success} />, go: 'Requests' },
-  { id: 'q4', label: 'الأرباح', icon: <Wallet size={19} color={colors.warn} />, go: 'Earnings' },
+  { id: 'q1', label: t('برنامج جديد'), icon: <Dumbbell size={19} color={colors.accent} />, go: 'ProgramBuilder' },
+  { id: 'q2', label: t('باقة جديدة'), icon: <Plus size={19} color={colors.info} />, go: 'AddPlan' },
+  { id: 'q3', label: t('متدرب جديد'), icon: <UserPlus size={19} color={colors.success} />, go: 'Requests' },
+  { id: 'q4', label: t('الأرباح'), icon: <Wallet size={19} color={colors.warn} />, go: 'Earnings' },
 ];
 
-const WEEK_LETTERS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+const WEEK_LETTERS = [t('ح'), t('ن'), t('ث'), t('ر'), t('خ'), t('ج'), t('س')];
 
 const startOfToday = () => {
   const d = new Date();
@@ -33,7 +34,7 @@ const clock = (iso: string) => {
   const d = new Date(iso);
   const h = d.getHours();
   const m = d.getMinutes();
-  const suffix = h >= 12 ? 'م' : 'ص';
+  const suffix = h >= 12 ? t('م') : t('ص');
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${hh}:${String(m).padStart(2, '0')} ${suffix}`;
 };
@@ -76,13 +77,13 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
     if (result) {
       await Promise.all([pending.refresh(), dash.refresh(), today.refresh()]);
     } else {
-      Alert.alert('مش عارفين ننفّذ الطلب', approve.error || reject.error || 'حاول تاني بعد شوية');
+      Alert.alert(('مش عارفين ننفّذ الطلب'), approve.error || reject.error || t('حاول تاني بعد شوية'));
     }
   };
 
-  if (dash.loading && !data) return <Screen scroll><SectionLoading label="بنجيب بياناتك" /></Screen>;
+  if (dash.loading && !data) return <Screen scroll><SectionLoading label={t('بنجيب بياناتك')} /></Screen>;
   if (dash.error && !data) return <Screen scroll><ErrorState message={dash.error} onRetry={dash.refresh} /></Screen>;
-  if (!data) return <Screen scroll><EmptyState title="مفيش بيانات لسه" hint="حاول تحدّث الصفحة" action={{ label: 'تحديث', onPress: dash.refresh }} /></Screen>;
+  if (!data) return <Screen scroll><EmptyState title={t('مفيش بيانات لسه')} hint={t('حاول تحدّث الصفحة')} action={{ label: t('تحديث'), onPress: dash.refresh }} /></Screen>;
 
   return (
     <Screen scroll>
@@ -91,7 +92,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
         <View style={s.userRow}>
           <Avatar name={data.captain.name} size={46} online />
           <View>
-            <Text style={s.hello}>مساء الخير، كابتن</Text>
+            <Text style={s.hello}>{t('مساء الخير، كابتن')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={s.name}>{data.captain.name}</Text>
               {data.captain.verified ? <View style={s.verified} /> : null}
@@ -107,32 +108,32 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       <LinearGradient colors={gradients.hero as any} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
         <View style={s.heroTop}>
           <View style={{ flex: 1 }}>
-            <Text style={s.heroLabel}>أرباح الشهر</Text>
+            <Text style={s.heroLabel}>{t('أرباح الشهر')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
               <Text style={s.heroValue}>{data.earnings.thisMonth.toLocaleString('en-US')}</Text>
-              <Text style={s.heroCur}>ج.م</Text>
+              <Text style={s.heroCur}>{t('ج.م')}</Text>
             </View>
             <View style={s.deltaRow}>
               {growth === null ? (
-                <Text style={s.deltaText}>أول شهر ليك على سبورتك</Text>
+                <Text style={s.deltaText}>{t('أول شهر ليك على سبورتك')}</Text>
               ) : (
                 <>
                   <Pill label={`${growth >= 0 ? '+' : ''}${growth}%`} tone={growth >= 0 ? 'success' : 'warn'} />
-                  <Text style={s.deltaText}>عن الشهر اللي فات</Text>
+                  <Text style={s.deltaText}>{t('عن الشهر اللي فات')}</Text>
                 </>
               )}
             </View>
           </View>
           <View style={s.pendingBox}>
-            <Text style={s.heroLabelSmall}>مستحق</Text>
+            <Text style={s.heroLabelSmall}>{t('مستحق')}</Text>
             <Text style={s.pendingValue}>{data.earnings.pending.toLocaleString('en-US')}</Text>
-            <Text style={s.heroLabelSmall}>ج.م</Text>
+            <Text style={s.heroLabelSmall}>{t('ج.م')}</Text>
           </View>
         </View>
         <View style={s.heroDivider} />
         <View style={s.heroBottom}>
           <View style={{ flex: 1 }}>
-            <Text style={s.heroLabelSmall}>حصص آخر 7 أيام</Text>
+            <Text style={s.heroLabelSmall}>{t('حصص آخر 7 أيام')}</Text>
             <Text style={s.heroSmall}>
               {data.week.reduce((sum, d) => sum + d.sessions, 0)} حصة
             </Text>
@@ -150,12 +151,12 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
 
       {/* stats */}
       <View style={s.statsRow}>
-        <StatTile label="متدربين نشطين" value={`${data.counts.activeSubscriptions}`} hint="اشتراك شغّال" icon={<Users size={15} color={colors.textFaint} />} />
-        <StatTile label="طلبات جديدة" value={`${data.counts.pendingRequests}`} hint="محتاجة ردك" hintTone={colors.warn} icon={<UserPlus size={15} color={colors.textFaint} />} />
+        <StatTile label={t('متدربين نشطين')} value={`${data.counts.activeSubscriptions}`} hint={t('اشتراك شغّال')} icon={<Users size={15} color={colors.textFaint} />} />
+        <StatTile label={t('طلبات جديدة')} value={`${data.counts.pendingRequests}`} hint={t('محتاجة ردك')} hintTone={colors.warn} icon={<UserPlus size={15} color={colors.textFaint} />} />
         <StatTile
-          label="التقييم"
+          label={t('التقييم')}
           value={data.captain.rating ? String(data.captain.rating) : '—'}
-          hint={data.captain.reviewsCount ? `${data.captain.reviewsCount} تقييم` : 'مفيش تقييمات'}
+          hint={data.captain.reviewsCount ? `${data.captain.reviewsCount} تقييم` : t('مفيش تقييمات')}
           hintTone={colors.textDim}
           icon={<Star size={15} color={colors.textFaint} />}
         />
@@ -172,13 +173,13 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {/* today */}
-      <SectionTitle title="حصة النهاردة" action={todayList.length ? `${todayList.length} مواعيد` : 'الحجوزات'} onPress={() => navigation?.navigate?.('Bookings')} />
+      <SectionTitle title={t('حصة النهاردة')} action={todayList.length ? `${todayList.length} مواعيد` : t('الحجوزات')} onPress={() => navigation?.navigate?.('Bookings')} />
       {today.loading && !todayList.length ? (
         <SectionLoading />
       ) : today.error && !todayList.length ? (
         <ErrorState message={today.error} onRetry={today.refresh} />
       ) : todayList.length === 0 ? (
-        <EmptyState title="مفيش حصص النهاردة" hint="أي حصة تحجزها للمتدربين هتظهر هنا" />
+        <EmptyState title={t('مفيش حصص النهاردة')} hint={t('أي حصة تحجزها للمتدربين هتظهر هنا')} />
       ) : (
         <Card padded={false} style={{ overflow: 'hidden' }}>
           {todayList.map((sess, i) => (
@@ -191,8 +192,8 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
                 <Text style={s.timeText}>{clock(sess.scheduledAt)}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={s.sessName}>{sess.traineeName || sess.title || 'حصة'}</Text>
-                <Text style={s.sessKind}>{sess.title || 'حصة تدريب'} · {sess.durationMinutes} دقيقة</Text>
+                <Text style={s.sessName}>{sess.traineeName || sess.title || t('حصة')}</Text>
+                <Text style={s.sessKind}>{sess.title || t('حصة تدريب')} · {sess.durationMinutes} دقيقة</Text>
               </View>
               <ChevronLeft size={18} color={colors.textFaint} />
             </Pressable>
@@ -201,34 +202,34 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       )}
 
       {/* requests */}
-      <SectionTitle title="طلبات محتاجة ردك" action={requests.length ? 'الكل' : undefined} onPress={() => navigation?.navigate?.('Requests')} />
+      <SectionTitle title={t('طلبات محتاجة ردك')} action={requests.length ? t('الكل') : undefined} onPress={() => navigation?.navigate?.('Requests')} />
       {pending.loading && !requests.length ? (
         <SectionLoading />
       ) : pending.error && !requests.length ? (
         <ErrorState message={pending.error} onRetry={pending.refresh} />
       ) : requests.length === 0 ? (
-        <EmptyState title="مفيش طلبات جديدة" hint="أول ما حد يطلب باقة منك هتلاقيها هنا" />
+        <EmptyState title={t('مفيش طلبات جديدة')} hint={t('أول ما حد يطلب باقة منك هتلاقيها هنا')} />
       ) : (
         <View style={{ gap: 10 }}>
           {requests.slice(0, 3).map((r) => (
             <Card key={r.id} onPress={() => navigation?.navigate?.('Requests')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Avatar name={r.traineeName || 'متدرب'} size={40} />
+                <Avatar name={r.traineeName || t('متدرب')} size={40} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.reqName}>{r.traineeName || 'متدرب'}</Text>
-                  <Text style={s.reqPlan}>{r.planName || 'باقة'}</Text>
+                  <Text style={s.reqName}>{r.traineeName || t('متدرب')}</Text>
+                  <Text style={s.reqPlan}>{r.planName || t('باقة')}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-start' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
                     <Text style={s.reqPrice}>{r.price.toLocaleString('en-US')}</Text>
-                    <Text style={s.reqCur}>ج.م</Text>
+                    <Text style={s.reqCur}>{t('ج.م')}</Text>
                   </View>
                   <Text style={s.reqWhen}>{new Date(r.createdAt).toLocaleDateString('ar-EG')}</Text>
                 </View>
               </View>
               <View style={s.reqActions}>
-                <Btn label="قبول" small style={{ flex: 1 }} onPress={() => decide(r.id, true)} />
-                <Btn label="رفض" small variant="ghost" style={{ flex: 1 }} onPress={() => decide(r.id, false)} />
+                <Btn label={t('قبول')} small style={{ flex: 1 }} onPress={() => decide(r.id, true)} />
+                <Btn label={t('رفض')} small variant="ghost" style={{ flex: 1 }} onPress={() => decide(r.id, false)} />
               </View>
             </Card>
           ))}
@@ -240,11 +241,11 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={s.payoutIcon}><CalendarClock size={18} color={colors.success} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.payoutTitle}>مستحقاتك</Text>
+            <Text style={s.payoutTitle}>{t('مستحقاتك')}</Text>
             <Text style={s.payoutSub}>{data.earnings.pending.toLocaleString('en-US')} ج.م في انتظار التحصيل</Text>
           </View>
           <Pressable onPress={() => navigation?.navigate?.('Earnings')}>
-            <Text style={[s.link, { color: colors.success }]}>التفاصيل</Text>
+            <Text style={[s.link, { color: colors.success }]}>{t('التفاصيل')}</Text>
           </Pressable>
         </View>
       </Card>

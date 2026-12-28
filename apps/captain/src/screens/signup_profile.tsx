@@ -3,12 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Minus, Plus } from 'lucide-react-native';
 import { Btn, Chip, Field, Screen } from '../components/ui';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
-const specialties = ['تضخيم', 'تنشيف', 'مبتدئين', 'إصابات وتأهيل', 'ناشئين', 'سيدات'];
+const specialties = [t('تضخيم'), t('تنشيف'), t('مبتدئين'), t('إصابات وتأهيل'), t('ناشئين'), t('سيدات')];
 
 export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
   const [years, setYears] = useState(6);
-  const [picked, setPicked] = useState<string[]>(['تضخيم', 'تنشيف']);
+  const [picked, setPicked] = useState<string[]>([t('تضخيم'), t('تنشيف')]);
   const toggle = (v: string) => setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : [...p, v]));
 
   return (
@@ -20,12 +21,12 @@ export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
         <Text style={s.step}>2 / 3</Text>
       </View>
 
-      <Text style={s.title}>بروفايلك المهني</Text>
-      <Text style={s.sub}>ده اللي بيبني ثقة المتدرب قبل ما يشترك معاك.</Text>
+      <Text style={s.title}>{t('بروفايلك المهني')}</Text>
+      <Text style={s.sub}>{t('ده اللي بيبني ثقة المتدرب قبل ما يشترك معاك.')}</Text>
 
       <View style={{ marginTop: 24, gap: 18 }}>
         <View style={s.card}>
-          <Text style={s.label}>سنين الخبرة</Text>
+          <Text style={s.label}>{t('سنين الخبرة')}</Text>
           <View style={s.stepper}>
             <Pressable onPress={() => setYears(Math.max(0, years - 1))} style={s.stepBtn}>
               <Minus size={16} color={colors.text} />
@@ -38,13 +39,13 @@ export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
         </View>
 
         <Field
-          label="نبذة عنك"
+          label={t('نبذة عنك')}
           multilineRows={3}
-          defaultValue="مدرب معتمد ISSA، متخصص في إعادة تشكيل الجسم وبرامج التضخيم للمبتدئين. بشتغل مع المتدرب خطوة بخطوة من أول أسبوع."
+          defaultValue={t('مدرب معتمد ISSA، متخصص في إعادة تشكيل الجسم وبرامج التضخيم للمبتدئين. بشتغل مع المتدرب خطوة بخطوة من أول أسبوع.')}
         />
 
         <View style={{ gap: 10 }}>
-          <Text style={s.label}>التخصصات</Text>
+          <Text style={s.label}>{t('التخصصات')}</Text>
           <View style={s.chips}>
             {specialties.map((sp) => (
               <Chip key={sp} label={sp} active={picked.includes(sp)} onPress={() => toggle(sp)} />
@@ -54,16 +55,16 @@ export const SignupProfileScreen: React.FC<any> = ({ navigation }) => {
 
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Field label="سعر الباقة من" defaultValue="600" keyboardType="numeric" hint="ج.م" />
+            <Field label={t('سعر الباقة من')} defaultValue="600" keyboardType="numeric" hint={t('ج.م')} />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="لحد" defaultValue="1500" keyboardType="numeric" hint="ج.م" />
+            <Field label={t('لحد')} defaultValue="1500" keyboardType="numeric" hint={t('ج.م')} />
           </View>
         </View>
       </View>
 
       <View style={s.foot}>
-        <Btn label="التالي — التوثيق" onPress={() => navigation?.navigate?.('Verification')} />
+        <Btn label={t('التالي — التوثيق')} onPress={() => navigation?.navigate?.('Verification')} />
       </View>
     </Screen>
   );

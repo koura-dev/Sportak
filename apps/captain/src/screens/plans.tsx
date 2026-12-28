@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { plans as plansApi } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Plan = {
   id: string;
@@ -28,19 +29,19 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
   const toggleActive = async (p: Plan) => {
     const ok = await update.run(p.id, { active: !p.active });
     if (ok) list.refresh();
-    else Alert.alert('مش عارفين نعدّل الباقة', update.error || 'حاول تاني');
+    else Alert.alert(('مش عارفين نعدّل الباقة'), update.error || t('حاول تاني'));
   };
 
   const confirmDelete = (p: Plan) => {
-    Alert.alert('تحذف الباقة؟', 'لو حد اشترك فيها قبل كده، هتتقفل مش هتتمسح، عشان اشتراكاته تفضل شغالة.', [
-      { text: 'رجوع', style: 'cancel' },
+    Alert.alert(('تحذف الباقة؟'), t('لو حد اشترك فيها قبل كده، هتتقفل مش هتتمسح، عشان اشتراكاته تفضل شغالة.'), [
+      { text: t('رجوع'), style: 'cancel' },
       {
-        text: 'احذف',
+        text: t('احذف'),
         style: 'destructive',
         onPress: async () => {
           const ok = await remove.run(p.id);
           if (ok) list.refresh();
-          else Alert.alert('مش عارفين نحذف', remove.error || 'حاول تاني');
+          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);
@@ -52,22 +53,22 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>الباقات والأسعار</Text>
+        <Text style={s.title}>{t('الباقات والأسعار')}</Text>
         <Pressable style={s.back} onPress={() => navigation?.navigate?.('AddPlan')}>
           <Plus size={18} color={colors.accent} />
         </Pressable>
       </View>
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب باقتك" />
+        <SectionLoading label={t('بنجيب باقتك')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
           <EmptyState
-            title="مفيش باقات لسه"
-            hint="اعمل باقتك الأولى عشان تظهر للمتدربين في الاستكشاف ويقدروا يشتركوا"
-            action={{ label: 'اعمل باقة', onPress: () => navigation?.navigate?.('AddPlan') }}
+            title={t('مفيش باقات لسه')}
+            hint={t('اعمل باقتك الأولى عشان تظهر للمتدربين في الاستكشاف ويقدروا يشتركوا')}
+            action={{ label: t('اعمل باقة'), onPress: () => navigation?.navigate?.('AddPlan') }}
           />
         </View>
       ) : (
@@ -78,14 +79,14 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text style={s.planTitle}>{p.name}</Text>
-                    {p.active ? <Pill label="متاحة" tone="success" /> : <Pill label="موقوفة" tone="neutral" />}
+                    {p.active ? <Pill label={t('متاحة')} tone="success" /> : <Pill label={t('موقوفة')} tone="neutral" />}
                   </View>
                   <Text style={s.planMeta}>
                     {p.period} · {p.price.toLocaleString('en-US')} ج.م
                   </Text>
                 </View>
                 <Pressable onPress={() => navigation?.navigate?.('AddPlan', { planId: p.id })} hitSlop={8}>
-                  <Text style={s.edit}>تعديل</Text>
+                  <Text style={s.edit}>{t('تعديل')}</Text>
                 </Pressable>
               </View>
 
@@ -105,10 +106,10 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
               <View style={s.foot}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Toggle on={p.active} onChange={() => toggleActive(p)} />
-                  <Text style={s.footText}>{p.active ? 'ظاهرة للمتدربين' : 'مخفية'}</Text>
+                  <Text style={s.footText}>{p.active ? t('ظاهرة للمتدربين') : t('مخفية')}</Text>
                 </View>
                 <Pressable onPress={() => confirmDelete(p)} hitSlop={8}>
-                  <Text style={s.remove}>حذف</Text>
+                  <Text style={s.remove}>{t('حذف')}</Text>
                 </Pressable>
               </View>
             </Card>

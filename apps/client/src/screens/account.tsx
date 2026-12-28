@@ -6,6 +6,7 @@ import { SectionLoading, EmptyState, ErrorState } from '../components/states';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { auth, captains, subscriptions } from '../data/store';
 import { useApiResource } from '../data/useApi';
+import { t } from '../i18n';
 
 type User = { id: string; name: string; phone: string | null; email: string | null; sport: string | null; city: string | null; goal: string | null; level: string | null; age: number | null; verified: boolean };
 type Sub = { id: string; captainName?: string; planName?: string; status: string; endDate: string | null };
@@ -19,30 +20,30 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
   const daysLeft = activeSub?.endDate ? Math.max(Math.ceil((new Date(activeSub.endDate).getTime() - Date.now()) / 86400000), 0) : null;
 
   const rows = [
-    { id: 'a1', label: 'برنامجي', icon: <Target size={17} color={colors.primary} />, go: 'Program' },
-    { id: 'a2', label: 'متابعة القياسات', icon: <Target size={17} color={colors.mint} />, go: 'Progress' },
-    { id: 'a3', label: 'اشتراكاتي', icon: <CreditCard size={17} color={colors.mint} />, go: 'Subscriptions' },
-    { id: 'a7', label: 'حجوزاتي', icon: <Target size={17} color={colors.primary} />, go: 'Bookings' },
-    { id: 'a4', label: 'الخصوصية والأمان', icon: <Shield size={17} color={colors.ink2} />, go: 'Settings' },
-    { id: 'a5', label: 'المساعدة', icon: <HelpCircle size={17} color={colors.ink2} />, go: 'Settings' },
-    { id: 'a6', label: 'عن التطبيق', icon: <Shield size={17} color={colors.ink2} />, go: 'About' },
+    { id: 'a1', label: t('برنامجي'), icon: <Target size={17} color={colors.primary} />, go: 'Program' },
+    { id: 'a2', label: t('متابعة القياسات'), icon: <Target size={17} color={colors.mint} />, go: 'Progress' },
+    { id: 'a3', label: t('اشتراكاتي'), icon: <CreditCard size={17} color={colors.mint} />, go: 'Subscriptions' },
+    { id: 'a7', label: t('حجوزاتي'), icon: <Target size={17} color={colors.primary} />, go: 'Bookings' },
+    { id: 'a4', label: t('الخصوصية والأمان'), icon: <Shield size={17} color={colors.ink2} />, go: 'Settings' },
+    { id: 'a5', label: t('المساعدة'), icon: <HelpCircle size={17} color={colors.ink2} />, go: 'Settings' },
+    { id: 'a6', label: t('عن التطبيق'), icon: <Shield size={17} color={colors.ink2} />, go: 'About' },
   ];
 
   return (
   <Screen>
     <View style={s.head}>
-      <Text style={s.title}>حسابي</Text>
+      <Text style={s.title}>{t('حسابي')}</Text>
       <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('Settings')}>
         <Settings size={18} color={colors.ink2} />
       </Pressable>
     </View>
 
     {meRes.loading && !user ? (
-      <SectionLoading label="بنجيب بياناتك" />
+      <SectionLoading label={t('بنجيب بياناتك')} />
     ) : meRes.error && !user ? (
       <ErrorState message={meRes.error} onRetry={meRes.refresh} />
     ) : !user ? (
-      <EmptyState title="مفيش بيانات" hint="حاول تحدّث الصفحة" action={{ label: 'تحديث', onPress: meRes.refresh }} />
+      <EmptyState title={t('مفيش بيانات')} hint={t('حاول تحدّث الصفحة')} action={{ label: t('تحديث'), onPress: meRes.refresh }} />
     ) : (
       <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -53,26 +54,26 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
               {user.goal ? <Pill label={user.goal} tone="primary" /> : null}
               {user.level ? <Pill label={user.level} tone="mint" /> : null}
-              {user.verified ? <Pill label="موثّق" tone="mint" /> : null}
+              {user.verified ? <Pill label={t('موثّق')} tone="mint" /> : null}
             </View>
           </View>
         </View>
         {activeSub ? (
           <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.lineSoft }}>
-            <Text style={s.goal}>اشتراكك مع {activeSub.captainName || 'الكابتن'} · {activeSub.planName || 'باقة'}</Text>
+            <Text style={s.goal}>اشتراكك مع {activeSub.captainName || t('الكابتن')} · {activeSub.planName || t('باقة')}</Text>
             <Text style={[s.goal, { color: colors.mint, marginTop: 4 }]}>
               {daysLeft !== null ? `فاضل ${daysLeft} يوم` : 'الاشتراك شغال'}
             </Text>
           </View>
         ) : (
           <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.lineSoft }}>
-            <Text style={s.goal}>مفيش اشتراك شغال — استكشف الكباتن واختار باقة</Text>
+            <Text style={s.goal}>{t('مفيش اشتراك شغال — استكشف الكباتن واختار باقة')}</Text>
           </View>
         )}
       </Card>
     )}
 
-    <Section title="حسابك" />
+    <Section title={t('حسابك')} />
     <Card padded={false} style={{ overflow: 'hidden' }}>
       {rows.map((it, i, arr) => (
         <Pressable key={it.id} onPress={() => navigation?.navigate?.(it.go)} style={[s.row, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
@@ -94,11 +95,11 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
       }}
     >
       <LogOut size={17} color={colors.rose} />
-      <Text style={s.logoutText}>تسجيل الخروج</Text>
+      <Text style={s.logoutText}>{t('تسجيل الخروج')}</Text>
     </Pressable>
-    <Text style={s.version}>سبورتاك · الإصدار 1.0.0</Text>
+    <Text style={s.version}>{t('سبورتاك · الإصدار 1.0.0')}</Text>
     <Pressable onPress={() => navigation?.navigate?.('About')}>
-      <Text style={[s.version, { color: colors.primary, marginTop: 4 }]}>تم التطوير بواسطة KOURA</Text>
+      <Text style={[s.version, { color: colors.primary, marginTop: 4 }]}>{t('تم التطوير بواسطة KOURA')}</Text>
     </Pressable>
   </Screen>
   );

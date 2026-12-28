@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, SectionLoading } from '../components/states';
 import { misc } from '../data/store';
 import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
+import { t } from '../i18n';
 
 type Notification = { id: string; title: string; body: string; type: string; read: boolean; createdAt: string };
 
@@ -47,10 +48,10 @@ export const NotificationsScreen: React.FC<any> = ({ navigation }) => {
         <Pressable style={s.back} onPress={() => navigation?.goBack?.()}>
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
-        <Text style={s.title}>الإشعارات</Text>
+        <Text style={s.title}>{t('الإشعارات')}</Text>
         {unread > 0 ? (
           <Pressable onPress={markAll} hitSlop={8}>
-            <Text style={s.mark}>تحديد كمقروء</Text>
+            <Text style={s.mark}>{t('تحديد كمقروء')}</Text>
           </Pressable>
         ) : (
           <View style={{ width: 72 }} />
@@ -58,12 +59,12 @@ export const NotificationsScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {list.loading && !rows.length ? (
-        <SectionLoading label="بنجيب الإشعارات" />
+        <SectionLoading label={t('بنجيب الإشعارات')} />
       ) : list.error && !rows.length ? (
         <ErrorState message={list.error} onRetry={list.refresh} />
       ) : rows.length === 0 ? (
         <View style={{ marginTop: 16 }}>
-          <EmptyState title="مفيش إشعارات" hint="أي طلب جديد أو اشتراك هتلاقي إشعار بيه هنا" />
+          <EmptyState title={t('مفيش إشعارات')} hint={t('أي طلب جديد أو اشتراك هتلاقي إشعار بيه هنا')} />
         </View>
       ) : (
         <View style={{ gap: 10, marginTop: 16 }}>
