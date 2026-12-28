@@ -909,7 +909,9 @@ router.post(
     if (!certificate) throw notFound('الشهادة مش موجودة');
 
     await query(
-      `UPDATE captain_certificates SET status = $2, review_note = $3, reviewed_by = $4, reviewed_at = now() WHERE id = $1`,
+      `UPDATE captain_certificates
+          SET status = $2, review_note = $3, admin_reviewed_by = $4, reviewed_at = now()
+        WHERE id = $1`,
       [certificate.id, decision, note, req.admin.id]
     );
     await notifyUser(
