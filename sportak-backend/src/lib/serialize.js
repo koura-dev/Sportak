@@ -18,6 +18,7 @@ function user(row) {
     goal: row.goal,
     age: row.age,
     verified: row.verified,
+    instapayHandle: row.instapay_handle ?? null,
     createdAt: iso(row.created_at),
   };
 }

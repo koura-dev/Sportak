@@ -32,12 +32,28 @@ router.post(
   asyncHandler(async (req, res) => {
     const planId = assertUuid(req.body?.planId, 'معرّف الباقة');
     const method = req.body?.paymentMethod || 'vodafone_cash';
-    if (!['vodafone_cash', 'instapay', 'cash', 'other'].includes(method)) throw badRequest('طريقة الدفع غير مدعومة');
+    if (!['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay'].includes(method)) {
+      throw badRequest('طريقة الدفع غير مدعومة');
+    }
+
+    // Manual transfer: the trainee must leave a transfer reference or a
+    // screenshot, otherwise the captain has nothing to check the payment against.
+    const receiptUrl = typeof req.body?.receiptUrl === 'string' ? req.body.receiptUrl : null;
+    const reference = typeof req.body?.reference === 'string' ? req.body.reference.trim() : '';
+    if (receiptUrl && receiptUrl.length > 2_000_000) throw badRequest('صورة التحويل كبيرة جداً');
+    if (!receiptUrl && !reference) throw badRequest('لازم رقم عملية التحويل أو صورة الإيصال');
 
     const { rows: planRows } = await query('SELECT * FROM plans WHERE id = $1', [planId]);
     const plan = planRows[0];
     if (!plan) throw notFound('الباقة مش موجودة');
     if (!plan.active) throw conflict('الباقة دي مش متاحة دلوقتي');
+
+    // The captain must actually accept this method, and the money goes to their number.
+    const offered = await query(
+      `SELECT account_number FROM captain_payment_methods WHERE captain_id = $1 AND method = $2`,
+      [plan.captain_id, method]
+    );
+    if (!offered.rows[0]) throw badRequest('الكابتن مش بيقبل طريقة الدفع دي');
 
     const already = await query(
       `SELECT id FROM subscriptions
@@ -57,8 +73,8 @@ router.post(
           plan.price,
           plan.period,
           method,
-          req.body?.receiptUrl || null,
-          req.body?.note || '',
+          receiptUrl,
+          [reference, req.body?.note || ''].filter(Boolean).join(' · '),
         ]
       );
 
@@ -71,8 +87,8 @@ router.post(
           plan.captain_id,
           plan.price,
           method,
-          req.body?.accountNumber || '',
-          req.body?.receiptUrl || null,
+          offered.rows[0].account_number,
+          receiptUrl,
         ]
       );
 

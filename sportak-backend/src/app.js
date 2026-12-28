@@ -9,6 +9,7 @@ const { securityHeaders, apiLimiter, authLimiter } = require('./lib/security');
 const authRoutes = require('./routes/auth.routes');
 const meRoutes = require('./routes/me.routes');
 const captainsRoutes = require('./routes/captains.routes');
+const paymentMethods = require('./routes/payment-methods.routes');
 const plansRoutes = require('./routes/plans.routes');
 const subscriptionsRoutes = require('./routes/subscriptions.routes');
 const sessionsRoutes = require('./routes/sessions.routes');
@@ -59,6 +60,7 @@ function createApp() {
 
   app.use('/api/auth', authLimiter, authRoutes);
   app.use('/api/me', meRoutes);
+  app.use('/api/captains', paymentMethods.router);
   app.use('/api/captains', captainsRoutes);
   app.use('/api/plans', plansRoutes);
   app.use('/api/subscriptions', subscriptionsRoutes);

@@ -203,7 +203,10 @@ router.get('/config', (_req, res) => {
   res.json({
     payment: {
       vodafoneCashNumber: process.env.VODAFONE_CASH_NUMBER || '',
+      orangeCashNumber: process.env.ORANGE_CASH_NUMBER || '',
+      etisalatCashNumber: process.env.ETISALAT_CASH_NUMBER || '',
       instapayAccount: process.env.INSTAPAY_ACCOUNT || '',
+      methods: ['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay'],
     },
     currency: 'EGP',
     version: require('../../package.json').version,

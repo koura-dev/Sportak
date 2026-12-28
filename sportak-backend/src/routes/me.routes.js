@@ -59,6 +59,11 @@ router.patch(
     if (body.goal !== undefined) set('goal', body.goal || null);
     if (body.age !== undefined) set('age', body.age === null ? null : Number(body.age) || null);
 
+    if (body.instapayHandle !== undefined) {
+      const handle = body.instapayHandle ? String(body.instapayHandle).trim().slice(0, 80) : null;
+      set('instapay_handle', handle || null);
+    }
+
     if (body.phone !== undefined) {
       const phone = body.phone ? normalisePhone(body.phone) : null;
       if (body.phone && !phone) throw badRequest('رقم الموبايل غير صحيح');
