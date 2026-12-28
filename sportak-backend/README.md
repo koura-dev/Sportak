@@ -170,6 +170,9 @@ traffic: no backups, sleeping instances and no SLA.
   - file `sportak-release.jks`, alias `sportak`
   - SHA-1 `59:B7:A4:F3:ED:B9:31:55:18:7E:4C:9E:23:48:52:E5:48:BC:F3:5D`
   - SHA-256 `5B:13:0B:42:1E:E2:3C:8D:44:4D:15:99:4F:4D:33:0C:FE:1E:71:14:9E:FA:4B:A7:19:66:AD:BB:FC:BA:C1:A0`
+  - GitHub Actions fingerprint `59:B7:A4:F3:ED:B9:31:55:18:7E:4C:9E:23:48:52:E5:48:BC:F3:5D`:
+    - `com.sportak.captain` → `403919180497-8dl3hr43gfl9s7ju8csh01p8l43vl1h0.apps.googleusercontent.com`
+    - `com.sportak.client` → `403919180497-oap0mpv7320m97g8vkpvk0ednq09pcb8.apps.googleusercontent.com`
   - the keystore and its passwords are backed up in the user's vault; the CI job reads them from
     the repository secrets `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
     `KEY_PASSWORD`. They are never committed.
