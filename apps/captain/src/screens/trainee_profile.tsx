@@ -66,12 +66,12 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
     if (!trainee) return;
     const res = await openChat.run(trainee.id);
     if (res) navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: trainee.name, peerId: trainee.id });
-    else Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
   };
 
   const call = () => {
     if (!trainee?.phone) {
-      Alert.alert(('مفيش رقم'), t('المتدرب مسجلش رقم موبايل'));
+      Alert.alert(t('مفيش رقم'), t('المتدرب مسجلش رقم موبايل'));
       return;
     }
     Linking.openURL(`tel:${trainee.phone}`).catch(() => Alert.alert('مش قادرين نفتح الاتصال'));

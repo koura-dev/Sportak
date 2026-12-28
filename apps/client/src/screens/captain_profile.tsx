@@ -55,14 +55,14 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
     if (res) {
       navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: data.captain.name, peerId: data.captain.id });
     } else {
-      Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني بعد شوية'));
+      Alert.alert(t('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني بعد شوية'));
     }
   };
 
   const toggleFavorite = async () => {
     const res = isFavorite ? await removeFav.run(captainId) : await addFav.run(captainId);
     if (res) favorites.refresh();
-    else Alert.alert(('مش عارفين نحفظ'), addFav.error || removeFav.error || t('حاول تاني بعد شوية'));
+    else Alert.alert(t('مش عارفين نحفظ'), addFav.error || removeFav.error || t('حاول تاني بعد شوية'));
   };
 
   if (profile.loading && !data) return <Screen><SectionLoading label={t('بنجيب بروفايل الكابتن')} /></Screen>;

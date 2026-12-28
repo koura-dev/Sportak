@@ -77,7 +77,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
     if (result) {
       await Promise.all([pending.refresh(), dash.refresh(), today.refresh()]);
     } else {
-      Alert.alert(('مش عارفين ننفّذ الطلب'), approve.error || reject.error || t('حاول تاني بعد شوية'));
+      Alert.alert(t('مش عارفين ننفّذ الطلب'), approve.error || reject.error || t('حاول تاني بعد شوية'));
     }
   };
 

@@ -55,7 +55,7 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
       thighs: num(thighs),
     };
     if ([payload.weight, payload.bodyFat, payload.waist, payload.chest, payload.arms, payload.thighs].every((v) => v === null)) {
-      Alert.alert(('مفيش قياس'), t('سجل قياس واحد على الأقل'));
+      Alert.alert(t('مفيش قياس'), t('سجل قياس واحد على الأقل'));
       return;
     }
     const res = await log.run(payload as any);
@@ -63,9 +63,9 @@ export const TraineeProgressScreen: React.FC<any> = ({ navigation, route }) => {
       setWeight(''); setBodyFat(''); setWaist(''); setChest(''); setArms(''); setThighs('');
       setFormOpen(false);
       list.refresh();
-      Alert.alert(('تم'), t('القياس اتسجل باسمك وبان للمتدرب'));
+      Alert.alert(t('تم'), t('القياس اتسجل باسمك وبان للمتدرب'));
     } else {
-      Alert.alert(('مش عارفين نسجل القياس'), log.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نسجل القياس'), log.error || t('حاول تاني'));
     }
   };
 

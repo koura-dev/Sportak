@@ -95,7 +95,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
 
   const addToDay = (ex: LibraryExercise) => {
     if (!currentDraft) {
-      Alert.alert(('اختار يوم الأول'), t('حدد يوم من أيام الأسبوع قبل ما تضيف تمرين'));
+      Alert.alert(t('اختار يوم الأول'), t('حدد يوم من أيام الأسبوع قبل ما تضيف تمرين'));
       return;
     }
     setDrafts((prev) =>
@@ -114,11 +114,11 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
   const save = async () => {
     const title = name.trim();
     if (!title) {
-      Alert.alert(('اسم البرنامج ناقص'), t('اكتب اسم للبرنامج الأول'));
+      Alert.alert(t('اسم البرنامج ناقص'), t('اكتب اسم للبرنامج الأول'));
       return;
     }
     if (drafts.length === 0) {
-      Alert.alert(('مفيش أيام'), t('اختار يوم واحد على الأقل'));
+      Alert.alert(t('مفيش أيام'), t('اختار يوم واحد على الأقل'));
       return;
     }
     const created = await create.run({
@@ -128,7 +128,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
       days: drafts.map((d) => ({ dayKey: d.dayKey, name: d.label, workoutTitle: d.label })),
     } as any);
     if (!created) {
-      Alert.alert(('مش عارفين نحفظ البرنامج'), create.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نحفظ البرنامج'), create.error || t('حاول تاني'));
       return;
     }
     // Push the exercises into the days the server just created.
@@ -144,9 +144,9 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
     }
     setSaved(created.program.id);
     if (failed) {
-      Alert.alert(('البرنامج اتحفظ'), `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
+      Alert.alert(t('البرنامج اتحفظ'), `بس ${failed} تمرين مش اتحفظوا. افتح البرنامج وضيفهم تاني.`);
     } else {
-      Alert.alert(('تم'), t('البرنامج اتحفظ وكل تمارينه اتسجلت'));
+      Alert.alert(t('تم'), t('البرنامج اتحفظ وكل تمارينه اتسجلت'));
     }
     navigation?.replace?.('ProgramBuilder', { programId: created.program.id });
   };
@@ -154,18 +154,18 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
   const removeCurrentExercise = async (id: string) => {
     const ok = await removeExercise.run(id);
     if (ok) existing.refresh();
-    else Alert.alert(('مش عارفين نحذف التمرين'), removeExercise.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نحذف التمرين'), removeExercise.error || t('حاول تاني'));
   };
 
   const addExerciseToExisting = async (ex: LibraryExercise) => {
     const day = program?.days?.[0];
     if (!day) {
-      Alert.alert(('البرنامج مفيش فيه أيام'), t('ضيف يوم الأول من الشاشة دي'));
+      Alert.alert(t('البرنامج مفيش فيه أيام'), t('ضيف يوم الأول من الشاشة دي'));
       return;
     }
     const ok = await addExercise.run(day.id, { exerciseId: ex.id, sets: '3', reps: 12, restSeconds: 60 });
     if (ok) existing.refresh();
-    else Alert.alert(('مش عارفين نضيف التمرين'), addExercise.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نضيف التمرين'), addExercise.error || t('حاول تاني'));
   };
 
   const addFirstDay = async () => {
@@ -178,12 +178,12 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
     }
     const ok = await addDay.run(program.id, { dayKey: next.key, name: next.label, workoutTitle: next.label });
     if (ok) existing.refresh();
-    else Alert.alert(('مش عارفين نضيف يوم'), addDay.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نضيف يوم'), addDay.error || t('حاول تاني'));
   };
 
   const deleteProgram = () => {
     if (!program) return;
-    Alert.alert(('تحذف البرنامج؟'), t('ده هيمسح كل أيامه وتمارينه'), [
+    Alert.alert(t('تحذف البرنامج؟'), t('ده هيمسح كل أيامه وتمارينه'), [
       { text: t('إلغاء'), style: 'cancel' },
       {
         text: t('احذف'),
@@ -191,7 +191,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         onPress: async () => {
           const ok = await removeProgram.run(program.id);
           if (ok) navigation?.goBack?.();
-          else Alert.alert(('مش عارفين نحذف'), removeProgram.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نحذف'), removeProgram.error || t('حاول تاني'));
         },
       },
     ]);

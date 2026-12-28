@@ -28,9 +28,9 @@ export const RateCoachScreen: React.FC<any> = ({ navigation, route }) => {
     if (!target) return;
     const res = await create.run({ captainId: target.captainId, rating, comment: comment.trim() || undefined });
     if (res) {
-      Alert.alert(('شكراً'), t('تقييمك وصل للكابتن'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
+      Alert.alert(t('شكراً'), t('تقييمك وصل للكابتن'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
     } else {
-      Alert.alert(('مش عارفين نبعت التقييم'), create.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نبعت التقييم'), create.error || t('حاول تاني'));
     }
   };
 

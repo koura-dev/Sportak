@@ -29,11 +29,11 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
   const toggleActive = async (p: Plan) => {
     const ok = await update.run(p.id, { active: !p.active });
     if (ok) list.refresh();
-    else Alert.alert(('مش عارفين نعدّل الباقة'), update.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نعدّل الباقة'), update.error || t('حاول تاني'));
   };
 
   const confirmDelete = (p: Plan) => {
-    Alert.alert(('تحذف الباقة؟'), t('لو حد اشترك فيها قبل كده، هتتقفل مش هتتمسح، عشان اشتراكاته تفضل شغالة.'), [
+    Alert.alert(t('تحذف الباقة؟'), t('لو حد اشترك فيها قبل كده، هتتقفل مش هتتمسح، عشان اشتراكاته تفضل شغالة.'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('احذف'),
@@ -41,7 +41,7 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => {
         onPress: async () => {
           const ok = await remove.run(p.id);
           if (ok) list.refresh();
-          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);

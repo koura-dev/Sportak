@@ -42,16 +42,16 @@ export const EditProfileScreen: React.FC<any> = ({ navigation }) => {
 
   const save = async () => {
     if (!name.trim()) {
-      Alert.alert(('الاسم ناقص'), t('اكتب اسمك'));
+      Alert.alert(t('الاسم ناقص'), t('اكتب اسمك'));
       return;
     }
     const userResult = await saveUser.run({ name: name.trim(), city: city.trim() });
     const profileResult = await saveProfile.run({ title: title.trim(), bio: bio.trim(), tags, category: tags[0] });
     if (userResult && profileResult) {
       me.refresh();
-      Alert.alert(('تم'), t('بياناتك اتحدثت'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
+      Alert.alert(t('تم'), t('بياناتك اتحدثت'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
     } else {
-      Alert.alert(('مش عارفين نحفظ'), saveUser.error || saveProfile.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نحفظ'), saveUser.error || saveProfile.error || t('حاول تاني'));
     }
   };
 

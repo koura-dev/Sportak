@@ -44,7 +44,7 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
   const times = byDay.find(([d]) => d === activeDay)?.[1] ?? [];
 
   const book = (iso: string) => {
-    Alert.alert(('تأكيد الحجز'), `${dayLabel(iso)} · ${timeLabel(iso)}`, [
+    Alert.alert(t('تأكيد الحجز'), `${dayLabel(iso)} · ${timeLabel(iso)}`, [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('احجز'),
@@ -52,11 +52,11 @@ export const BookingScreen: React.FC<any> = ({ navigation, route }) => {
           const res = await create.run({ captainId, startsAt: iso });
           if (res) {
             availability.refresh();
-            Alert.alert(('تم إرسال الطلب'), t('الكابتن هيأكد الحصة وهيوصلك إشعار'), [
+            Alert.alert(t('تم إرسال الطلب'), t('الكابتن هيأكد الحصة وهيوصلك إشعار'), [
               { text: t('تمام'), onPress: () => navigation?.navigate?.('Bookings') },
             ]);
           } else {
-            Alert.alert(('مش عارفين نحجز'), create.error || t('حاول تاني'));
+            Alert.alert(t('مش عارفين نحجز'), create.error || t('حاول تاني'));
           }
         },
       },

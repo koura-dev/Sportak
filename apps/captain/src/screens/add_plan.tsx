@@ -54,11 +54,11 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
     const title = name.trim();
     const amount = Number(price);
     if (!title) {
-      Alert.alert(('اسم الباقة ناقص'), t('اكتب اسم للباقة'));
+      Alert.alert(t('اسم الباقة ناقص'), t('اكتب اسم للباقة'));
       return;
     }
     if (!Number.isFinite(amount) || amount <= 0) {
-      Alert.alert(('السعر غلط'), t('اكتب سعر صحيح بالجنيه'));
+      Alert.alert(t('السعر غلط'), t('اكتب سعر صحيح بالجنيه'));
       return;
     }
 
@@ -68,7 +68,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation, route }) => {
     if (result) {
       navigation?.goBack?.();
     } else {
-      Alert.alert(('مش عارفين نحفظ الباقة'), create.error || update.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نحفظ الباقة'), create.error || update.error || t('حاول تاني'));
     }
   };
 

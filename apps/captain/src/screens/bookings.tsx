@@ -63,11 +63,11 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
   const doConfirm = async (id: string) => {
     const res = await confirm.run(id);
     if (res) refreshAll();
-    else Alert.alert(('مش عارفين نأكد'), confirm.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نأكد'), confirm.error || t('حاول تاني'));
   };
 
   const doCancel = (id: string) => {
-    Alert.alert(('تلغي الحصة؟'), t('المتدرب هيوصله إشعار بالإلغاء'), [
+    Alert.alert(t('تلغي الحصة؟'), t('المتدرب هيوصله إشعار بالإلغاء'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('إلغاء الحصة'),
@@ -75,7 +75,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
         onPress: async () => {
           const res = await cancel.run(id);
           if (res) refreshAll();
-          else Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
         },
       },
     ]);
@@ -83,7 +83,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
 
   const addSlot = () => {
     if (!/^\d{2}:\d{2}$/.test(from) || !/^\d{2}:\d{2}$/.test(to) || to <= from) {
-      Alert.alert(('وقت غير صحيح'), t('اكتب الوقت بصيغة 18:00، والنهاية بعد البداية'));
+      Alert.alert(t('وقت غير صحيح'), t('اكتب الوقت بصيغة 18:00، والنهاية بعد البداية'));
       return;
     }
     setWeekly((prev) => [...prev, { weekday: day, startTime: from, endTime: to }]);
@@ -93,9 +93,9 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
     const res = await saveHours.run(weekly);
     if (res) {
       availability.refresh();
-      Alert.alert(('تم'), t('مواعيدك اتحدثت والمتدربين هيشوفوها'));
+      Alert.alert(t('تم'), t('مواعيدك اتحدثت والمتدربين هيشوفوها'));
     } else {
-      Alert.alert(('مش عارفين نحفظ'), saveHours.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نحفظ'), saveHours.error || t('حاول تاني'));
     }
   };
 

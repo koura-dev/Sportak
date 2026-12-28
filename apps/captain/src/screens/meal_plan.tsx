@@ -50,11 +50,11 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
 
   const save = async () => {
     if (!traineeId) {
-      Alert.alert(('اختار متدرب'), t('الخطة بتتعمل لمتدرب واحد'));
+      Alert.alert(t('اختار متدرب'), t('الخطة بتتعمل لمتدرب واحد'));
       return;
     }
     if (!title.trim()) {
-      Alert.alert(('اسم الخطة ناقص'), t('اكتب اسم للخطة'));
+      Alert.alert(t('اسم الخطة ناقص'), t('اكتب اسم للخطة'));
       return;
     }
     const clean = meals.filter((m) => m.name.trim());
@@ -70,14 +70,14 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
       setNotes('');
       setMeals([{ name: t('الفطار'), timeLabel: t('8:00 ص'), items: [] }]);
       list.refresh();
-      Alert.alert(('تم'), t('الخطة اتبعتت للمتدرب'));
+      Alert.alert(t('تم'), t('الخطة اتبعتت للمتدرب'));
     } else {
-      Alert.alert(('مش عارفين نحفظ الخطة'), create.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نحفظ الخطة'), create.error || t('حاول تاني'));
     }
   };
 
   const confirmDelete = (plan: MealPlan) => {
-    Alert.alert(('تحذف الخطة؟'), t('المتدرب مش هيشوفها تاني'), [
+    Alert.alert(t('تحذف الخطة؟'), t('المتدرب مش هيشوفها تاني'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('احذف'),
@@ -85,7 +85,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
         onPress: async () => {
           const ok = await remove.run(plan.id);
           if (ok) list.refresh();
-          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);
@@ -94,19 +94,19 @@ export const MealPlanScreen: React.FC<any> = ({ navigation, route }) => {
   const quickAddMeal = async (plan: MealPlan) => {
     const res = await addMeal.run(plan.id, { name: t('وجبة جديدة'), timeLabel: '' });
     if (res) list.refresh();
-    else Alert.alert(('مش عارفين نضيف وجبة'), addMeal.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نضيف وجبة'), addMeal.error || t('حاول تاني'));
   };
 
   const quickAddItem = async (mealId: string) => {
     const res = await addItem.run(mealId, { name: t('مكون'), quantity: '' });
     if (res) list.refresh();
-    else Alert.alert(('مش عارفين نضيف مكون'), addItem.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نضيف مكون'), addItem.error || t('حاول تاني'));
   };
 
   const deleteMeal = async (mealId: string) => {
     const ok = await removeMeal.run(mealId);
     if (ok) list.refresh();
-    else Alert.alert(('مش عارفين نحذف الوجبة'), removeMeal.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نحذف الوجبة'), removeMeal.error || t('حاول تاني'));
   };
 
   return (

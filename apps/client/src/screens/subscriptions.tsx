@@ -47,7 +47,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
   const rows = list.data.subscriptions || [];
 
   const askCancel = (sub: Sub) => {
-    Alert.alert(('تلغي الاشتراك؟'), t('لو الكابتن موافق على الإلغاء، الاشتراك هيقف والشات هيفضل شغال.'), [
+    Alert.alert(t('تلغي الاشتراك؟'), t('لو الكابتن موافق على الإلغاء، الاشتراك هيقف والشات هيفضل شغال.'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('إلغاء الاشتراك'),
@@ -55,7 +55,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
         onPress: async () => {
           const ok = await cancel.run(sub.id);
           if (ok) list.refresh();
-          else Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
         },
       },
     ]);
@@ -64,7 +64,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => {
   const message = async (sub: Sub) => {
     const res = await openChat.run(sub.captainId);
     if (res) navigation?.navigate?.('ChatThread', { chatId: res.conversationId, name: sub.captainName, peerId: sub.captainId });
-    else Alert.alert(('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نفتح الشات'), openChat.error || t('حاول تاني'));
   };
 
   return (

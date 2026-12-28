@@ -5,13 +5,20 @@ import { Card, Pill, Screen, Section } from '../components/ui';
 import { auth } from '../data/store';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 import { notAvailable } from '../components/notice';
-import { t } from '../i18n';
+import { t, useLang } from '../i18n';
 
 const LEGAL = 'https://sportak-api-kappa.vercel.app';
 
 const open = (url: string) => Linking.openURL(url).catch(() => notAvailable(t('فتح الصفحة')));
 
 export const SettingsScreen: React.FC<any> = ({ navigation }) => {
+  const { lang, setLang } = useLang();
+  const switchLanguage = () => {
+    const next = lang === 'ar' ? 'en' : 'ar';
+    setLang(next);
+    Alert.alert(t('اللغة'), t('اتغيرت اللغة. اقفل التطبيق وافتحه تاني عشان اتجاه الصفحات يتظبط.'), [{ text: t('تمام') }]);
+  };
+
   const confirmDelete = () => {
     Alert.alert(
       t('تحذف حسابك؟'),
@@ -22,7 +29,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
           text: t('استمرار'),
           style: 'destructive',
           onPress: () => {
-            Alert.alert(('تأكيد أخير'), t('متأكد إنك عايز تمسح الحساب خلاص؟'), [
+            Alert.alert(t('تأكيد أخير'), t('متأكد إنك عايز تمسح الحساب خلاص؟'), [
               { text: t('رجوع'), style: 'cancel' },
               {
                 text: t('امسح الحساب'),
@@ -32,7 +39,7 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
                     await auth.deleteAccount();
                     navigation?.reset?.({ index: 0, routes: [{ name: 'Login' }] });
                   } catch (err: any) {
-                    Alert.alert(('مش عارفين نمسح الحساب'), err?.message ?? t('حاول تاني'));
+                    Alert.alert(t('مش عارفين نمسح الحساب'), err?.message ?? t('حاول تاني'));
                   }
                 },
               },
@@ -60,12 +67,12 @@ export const SettingsScreen: React.FC<any> = ({ navigation }) => {
 
       <Section title={t('عام')} />
       <Card padded={false} style={{ overflow: 'hidden' }}>
-        <View style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}>
+        <Pressable style={[s.row, { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]} onPress={switchLanguage}>
           <View style={s.rowIcon}><Globe size={17} color={colors.ink2} /></View>
           <Text style={s.label}>{t('اللغة')}</Text>
           <View style={{ flex: 1 }} />
-          <Pill label={t('العربية')} tone="neutral" />
-        </View>
+          <Pill label={lang === 'ar' ? t('العربية') : t('الإنجليزية')} tone="neutral" />
+        </Pressable>
         <View style={s.row}>
           <View style={s.rowIcon}><Moon size={17} color={colors.ink2} /></View>
           <Text style={s.label}>{t('المظهر')}</Text>

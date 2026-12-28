@@ -34,7 +34,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
   const pick = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert(('محتاجين إذن الصور'), t('عشان ترفع شهادة، لازم تسمح للتطبيق يفتح صورك'));
+      Alert.alert(t('محتاجين إذن الصور'), t('عشان ترفع شهادة، لازم تسمح للتطبيق يفتح صورك'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -46,17 +46,17 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
     if (result.canceled || !result.assets?.[0]) return;
     const asset = result.assets[0];
     if (!asset.base64) {
-      Alert.alert(('مش قادرين نقرا الصورة'), t('جرّب صورة تانية'));
+      Alert.alert(t('مش قادرين نقرا الصورة'), t('جرّب صورة تانية'));
       return;
     }
     const mimeType = asset.mimeType || 'image/jpeg';
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
-      Alert.alert(('نوع الملف مش مدعوم'), t('ارفع صورة JPG أو PNG'));
+      Alert.alert(t('نوع الملف مش مدعوم'), t('ارفع صورة JPG أو PNG'));
       return;
     }
     // The API caps uploads at 3 MB, and base64 adds about a third.
     if (asset.base64.length * 0.75 > 3 * 1024 * 1024) {
-      Alert.alert(('الصورة كبيرة'), t('اختار صورة أصغر من 3 ميجا'));
+      Alert.alert(t('الصورة كبيرة'), t('اختار صورة أصغر من 3 ميجا'));
       return;
     }
     setFile({ uri: asset.uri, base64: asset.base64, mimeType, fileName: asset.fileName || 'certificate.jpg' });
@@ -65,11 +65,11 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
   const submit = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      Alert.alert(('اسم الشهادة ناقص'), t('اكتب اسم الشهادة'));
+      Alert.alert(t('اسم الشهادة ناقص'), t('اكتب اسم الشهادة'));
       return;
     }
     if (!file) {
-      Alert.alert(('مفيش صورة'), t('اختار صورة الشهادة الأول'));
+      Alert.alert(t('مفيش صورة'), t('اختار صورة الشهادة الأول'));
       return;
     }
     const res = await upload.run({ title: cleanTitle, mimeType: file.mimeType, fileName: file.fileName, dataBase64: file.base64 });
@@ -78,14 +78,14 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
       setFile(null);
       setFormOpen(false);
       list.refresh();
-      Alert.alert(('تم الإرسال'), t('شهادتك في انتظار مراجعة فريق سبورتك'));
+      Alert.alert(t('تم الإرسال'), t('شهادتك في انتظار مراجعة فريق سبورتك'));
     } else {
-      Alert.alert(('مش عارفين نرفع الشهادة'), upload.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نرفع الشهادة'), upload.error || t('حاول تاني'));
     }
   };
 
   const confirmDelete = (certificate: CaptainCertificate) => {
-    Alert.alert(('تحذف الشهادة؟'), t('هتتشال من حسابك ومن بروفايلك'), [
+    Alert.alert(t('تحذف الشهادة؟'), t('هتتشال من حسابك ومن بروفايلك'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('احذف'),
@@ -93,7 +93,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
         onPress: async () => {
           const ok = await remove.run(certificate.id);
           if (ok) list.refresh();
-          else Alert.alert(('مش عارفين نحذف'), remove.error || t('حاول تاني'));
+          else Alert.alert(t('مش عارفين نحذف'), remove.error || t('حاول تاني'));
         },
       },
     ]);

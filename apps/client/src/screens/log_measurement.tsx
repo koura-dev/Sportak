@@ -32,14 +32,14 @@ export const LogMeasurementScreen: React.FC<any> = ({ navigation }) => {
       thighs: numberOrNull(thighs),
     };
     if (Object.values(payload).every((v) => v === null)) {
-      Alert.alert(('مفيش قياس'), t('سجل قياس واحد على الأقل'));
+      Alert.alert(t('مفيش قياس'), t('سجل قياس واحد على الأقل'));
       return;
     }
     const res = await save.run(payload as any);
     if (res) {
-      Alert.alert(('تم'), t('القياس اتسجل وكابتنك هيشوفه'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
+      Alert.alert(t('تم'), t('القياس اتسجل وكابتنك هيشوفه'), [{ text: t('تمام'), onPress: () => navigation?.goBack?.() }]);
     } else {
-      Alert.alert(('مش عارفين نسجل القياس'), save.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نسجل القياس'), save.error || t('حاول تاني'));
     }
   };
 

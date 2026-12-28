@@ -33,7 +33,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
 
   const copyToTrainee = async (template: Program) => {
     if (!traineeId) {
-      Alert.alert(('اختار متدرب الأول'), t('اختار المتدرب من فوق عشان تنزل له القالب'));
+      Alert.alert(t('اختار متدرب الأول'), t('اختار المتدرب من فوق عشان تنزل له القالب'));
       return;
     }
     setBusyId(template.id);
@@ -46,7 +46,7 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
 
     if (!created) {
       setBusyId(null);
-      Alert.alert(('مش عارفين ننزل القالب'), create.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين ننزل القالب'), create.error || t('حاول تاني'));
       return;
     }
 
@@ -68,9 +68,9 @@ export const TemplatesScreen: React.FC<any> = ({ navigation }) => {
     setBusyId(null);
 
     if (failed) {
-      Alert.alert(('البرنامج اتنزل'), `بس ${failed} تمرين مش اتنقلوا. افتح البرنامج وزودهم.`);
+      Alert.alert(t('البرنامج اتنزل'), `بس ${failed} تمرين مش اتنقلوا. افتح البرنامج وزودهم.`);
     } else {
-      Alert.alert(('تم'), t('القالب اتنزل للمتدرب وكل تمارينه اتنقلت'), [
+      Alert.alert(t('تم'), t('القالب اتنزل للمتدرب وكل تمارينه اتنقلت'), [
         { text: t('تمام'), onPress: () => navigation?.navigate?.('ProgramBuilder', { programId: created.program.id }) },
       ]);
     }

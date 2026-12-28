@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { I18nManager, Platform, View, ActivityIndicator } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -30,6 +30,7 @@ function shotRoute(): string | undefined {
 const TABS = ['Home', 'Subscriptions', 'Chat', 'Saved', 'Profile'];
 
 export default function App() {
+  const [langReady, setLangReady] = useState(false);
   const [fontsLoaded] = useFonts({
     NotoKufiArabic_800ExtraBold,
     NotoKufiArabic_700Bold,
@@ -43,20 +44,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    I18nManager.allowRTL(true);
-    I18nManager.forceRTL(true);
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.documentElement.dir = 'rtl';
-      document.documentElement.lang = 'ar';
-      document.body.style.backgroundColor = colors.bg;
-    }
+    loadLang().then((lang) => {
+      applyDirection(lang);
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.lang = lang;
+        document.body.style.backgroundColor = colors.bg;
+      }
+      setLangReady(true);
+    });
   }, []);
 
   const shot = shotRoute();
   const isTab = shot ? TABS.includes(shot) : false;
   if (isTab) setShotTab(shot);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || !langReady) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
         <ActivityIndicator color={colors.primary} size="large" />
@@ -66,10 +69,20 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <RootNavigator initialRoute={(isTab ? 'Tabs' : shot || 'Tabs') as any} />
-      </NavigationContainer>
+      <LanguageProvider>
+        <Shell initialRoute={(isTab ? 'Tabs' : shot || 'Tabs') as any} />
+      </LanguageProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Remounts the navigator when the language changes, so every screen redraws in the new one. */
+function Shell({ initialRoute }: { initialRoute?: any }) {
+  const { lang } = useLang();
+  return (
+    <NavigationContainer key={lang}>
+      <StatusBar style="dark" />
+      <RootNavigator initialRoute={initialRoute} />
+    </NavigationContainer>
   );
 }

@@ -31,7 +31,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
   const history = past.data.bookings || [];
 
   const doCancel = (id: string) => {
-    Alert.alert(('تلغي الحصة؟'), t('الكابتن هيوصله إشعار بالإلغاء'), [
+    Alert.alert(t('تلغي الحصة؟'), t('الكابتن هيوصله إشعار بالإلغاء'), [
       { text: t('رجوع'), style: 'cancel' },
       {
         text: t('إلغاء'),
@@ -42,7 +42,7 @@ export const BookingsScreen: React.FC<any> = ({ navigation }) => {
             upcoming.refresh();
             past.refresh();
           } else {
-            Alert.alert(('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
+            Alert.alert(t('مش عارفين نلغي'), cancel.error || t('حاول تاني'));
           }
         },
       },

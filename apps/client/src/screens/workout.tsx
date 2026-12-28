@@ -178,7 +178,7 @@ export const WorkoutScreen: React.FC<any> = ({ navigation, route }) => {
       program.refresh();
       list.refresh();
     } else {
-      Alert.alert(('مش عارفين نسجل التمرين'), toggle.error || t('حاول تاني'));
+      Alert.alert(t('مش عارفين نسجل التمرين'), toggle.error || t('حاول تاني'));
     }
   };
 

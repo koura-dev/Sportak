@@ -27,7 +27,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => {
     if (!plan) return;
     const res = await mark.run(plan.id, { mealId, status });
     if (res) list.refresh();
-    else Alert.alert(('مش عارفين نسجل الوجبة'), mark.error || t('حاول تاني'));
+    else Alert.alert(t('مش عارفين نسجل الوجبة'), mark.error || t('حاول تاني'));
   };
 
   const statusOf = (mealId: string) => plan?.adherence.find((a) => a.mealId === mealId)?.status ?? null;
