@@ -46,7 +46,8 @@
             "ar"
           ]
         }
-      ]
+      ],
+      "@react-native-google-signin/google-signin"
     ],
     "extra": {
       "supportsRTL": true,
