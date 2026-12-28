@@ -18,6 +18,7 @@ const progressRoutes = require('./routes/progress.routes');
 const chatRoutes = require('./routes/chat.routes');
 const reviewsRoutes = require('./routes/reviews.routes');
 const certificatesRoutes = require('./routes/certificates.routes');
+const bookingsRoutes = require('./routes/bookings.routes');
 const miscRoutes = require('./routes/misc.routes');
 const legal = require('./routes/legal.routes');
 
@@ -72,6 +73,7 @@ function createApp() {
   app.use('/api/conversations', chatRoutes);
   app.use('/api/reviews', reviewsRoutes);
   app.use('/api/certificates', certificatesRoutes);
+  app.use('/api', bookingsRoutes);
   app.use('/api', miscRoutes);
   app.use('/api', programsRoutes);
 
