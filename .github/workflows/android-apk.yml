@@ -15,7 +15,7 @@ name: Android APKs
 on:
   workflow_dispatch:
   push:
-    branches: [main, sportak-backend]
+    branches: [main, sportak-backend, fix/sportak-frontend-backend-stability]
     paths:
       - 'apps/**'
       - '.github/workflows/android-apk.yml'
