@@ -78,3 +78,76 @@ Every row below carries one of five states, and the evidence that puts it there:
 - A button that does nothing must say so or be visibly disabled. `notAvailable()` marks those, and the per-app lists live in `PAGE_CHECKLIST.md`.
 - No feature is hidden to make a list look finished: a closed feature states its reason and what would open it.
 - Nothing is called complete until it has been exercised against the production database, with the result written down.
+
+## Admin dashboard (web) — 2026-12-28 late night
+
+Served by the API deployment at https://sportak-api-kappa.vercel.app/admin.
+Owner login koura.software@gmail.com, password in the vault entry
+"Sportak admin dashboard (owner)".
+
+**Where it lives**
+
+- Pages (source): sportak-backend/admin-src/ — index.html, styles.css, core.js
+  (state, router, shell, i18n), pages1.js + pages2.js (the 19 pages), actions.js
+  (every write). Built into one embedded module sportak-backend/src/admin/page.js
+  by "npm run build:admin" (sportak-backend/scripts/build-admin.js).
+- Served: sportak-backend/src/app.js lines 26-27 (requires) and 73-77 (GET /admin
+  returns adminPage.html()), mounted at line 79 (/api/admin).
+- API: sportak-backend/src/routes/admin.routes.js (45 endpoints; login at line 98,
+  bootstrap at 151, router.use(requireAdmin) at 184, then one requirePermission()
+  per endpoint).
+- Staff and roles tables: sportak-backend/src/db/migrations/007_admin_platform.sql
+  — admin_roles (line 6), admin_users (line 17), admin_audit_log (line 31); plus
+  009_admin_certificate_reviewer.sql.
+- Per-request permission check: sportak-backend/src/admin/auth.js — requireAdmin
+  (line 57) verifies the "sportak-admin" audience token and reloads the staff row
+  and role from the database on every request; requirePermission (line 81) checks
+  the role's permission list with "*" as the owner wildcard. Catalogue:
+  sportak-backend/src/admin/permissions.js.
+- Audit: sportak-backend/src/lib/audit.js, called by every mutating endpoint.
+
+**Write paths clicked in production (owner account, result read back from the API)**
+
+- Sport create + delete: created, row appeared, deleted, row gone.
+- Package edit (featured flag): saved, reverted to the original value.
+- Subscription status: cancelled then restored to active.
+- Payment review confirm: pending QA transfer -> verified, subscription -> active.
+- Payment review buttons: confirm / under-review / reject rendered for a reviewable row.
+- Captain approval: verification -> approved and users.verified -> true, then set back to pending.
+- Certificate approval: first attempt 500, because captain_certificates.reviewed_by
+  has a foreign key to users and a staff id is not a user id. Fixed in migration 009
+  (admin_reviewed_by); needs one re-click after the deploy.
+- Review moderation: hid a review, then published it again.
+- Booking create + cancel: created scheduled, cancelled; an overlapping slot is rejected by the API.
+- Meal plan edit: description updated and read back.
+- Notification to one user: 1 recipient; push reported as not configured.
+- Content page save: saved, audit row written.
+- Staff creation + role restriction: finance staff created; signing in shows only
+  dashboard, subscriptions, payments and statistics, and /api/admin/trainees,
+  /staff, /settings return 403.
+
+**Open**
+
+- Complaints and reports have no rows yet, so their write paths are unexercised.
+- CSV export not downloaded.
+- The finance test staff account finance.qa@koura.dev is still active.
+- Everything above is committed on sportak-backend only. main has an unrelated
+  history and no sportak-backend/ tree at all, so a plain merge is refused; the
+  admin code reaches main only through the sportak-backend -> main merge.
+
+### Certificate approval fix — confirmed on production (2026-12-28 20:22 UTC)
+
+Commit f21303d (route change) + migration 009_admin_certificate_reviewer.sql,
+deployed. Approving the certificate "Test 4" through the dashboard returned 200,
+the row is `approved` with `reviewed_at`, and `admin_audit_log` shows
+`certificate.approved`.
+
+Note on behaviour: approving a certificate does not by itself verify the captain.
+Account verification is its own action (`captain.verification.approved`), which is
+what sets `users.verified`; a certificate is evidence for the reviewer.
+
+Audit coverage observed across the round: 21 distinct actions, 28 rows —
+admin.bootstrap, admin.login, staff.create, staff.update, certificate.approved,
+captain.verification.approved/pending, payment.confirm, payment.under_review,
+subscription.active/cancelled, plan.update, sport.create/delete, booking.create/update,
+mealplan.update, review.hide/publish, notification.broadcast, content.update.
