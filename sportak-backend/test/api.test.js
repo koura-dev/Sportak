@@ -2,9 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, api } = require('./bootstrap');
+const { start, stop, api, demoPassword } = require('./bootstrap');
 
-const DEMO = { captainPhone: '01000000001', traineePhone: '01000000002', password: 'Sportak123!' };
+const DEMO = { captainPhone: '01000000001', traineePhone: '01000000002', password: demoPassword };
 
 let captainToken;
 let traineeToken;
