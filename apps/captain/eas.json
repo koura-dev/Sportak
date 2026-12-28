@@ -11,7 +11,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com",
-        "EXPO_PUBLIC_API_URL": ""
+        "EXPO_PUBLIC_API_URL": "https://sportak-api-kappa.vercel.app"
       }
     },
     "production": {
@@ -20,7 +20,7 @@
       },
       "env": {
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com",
-        "EXPO_PUBLIC_API_URL": ""
+        "EXPO_PUBLIC_API_URL": "https://sportak-api-kappa.vercel.app"
       }
     }
   }
