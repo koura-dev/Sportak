@@ -78,11 +78,16 @@ router.post(
       [req.user.id, title, buffer, mime, fileName]
     );
 
-    await query(
-      `INSERT INTO notifications (user_id, title, body, type)
-       SELECT id, 'شهادة في انتظار المراجعة', $2, 'info' FROM users WHERE role = 'admin'`,
-      [`الكابتن رفع شهادة: ${title}`]
-    );
+    // Telling the reviewers is best effort: it must never fail the captain's upload.
+    try {
+      await query(
+        `INSERT INTO notifications (user_id, title, body, type)
+         SELECT id, 'شهادة في انتظار المراجعة', $1, 'info' FROM users WHERE role = 'admin'`,
+        [`الكابتن رفع شهادة: ${title}`]
+      );
+    } catch (err) {
+      console.error('[certificates] admin notification failed:', err.message);
+    }
 
     res.status(201).json({ certificate: serialize(rows[0]) });
   })
