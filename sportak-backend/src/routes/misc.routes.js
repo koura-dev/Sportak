@@ -175,6 +175,35 @@ router.post(
   })
 );
 
+/* -------------------------------------------------------------- device push */
+
+/** POST /api/devices { token, platform } — registers a device for push. */
+router.post(
+  '/devices',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const token = str(req.body, 'token', { max: 400, label: 'توكن الجهاز' });
+    const platform = String(req.body?.platform || 'android').slice(0, 20);
+    await query(
+      `INSERT INTO device_tokens (user_id, token, platform) VALUES ($1, $2, $3)
+       ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, platform = EXCLUDED.platform, last_seen_at = now()`,
+      [req.user.id, token, platform]
+    );
+    res.status(201).json({ ok: true });
+  })
+);
+
+/** DELETE /api/devices { token } — forgets a device (sign-out). */
+router.delete(
+  '/devices',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const token = str(req.body, 'token', { max: 400, label: 'توكن الجهاز' });
+    await query('DELETE FROM device_tokens WHERE token = $1 AND user_id = $2', [token, req.user.id]);
+    res.json({ ok: true });
+  })
+);
+
 /* ------------------------------------------------------------------- realtime */
 
 /**

@@ -22,6 +22,8 @@ const bookingsRoutes = require('./routes/bookings.routes');
 const mealPlansRoutes = require('./routes/meal-plans.routes');
 const miscRoutes = require('./routes/misc.routes');
 const legal = require('./routes/legal.routes');
+const adminRoutes = require('./routes/admin.routes');
+const adminPage = require('./admin/page');
 
 function createApp() {
   const app = express();
@@ -63,7 +65,17 @@ function createApp() {
 
   app.get('/health', (_req, res) => res.json({ ok: true, env: config.env, time: new Date().toISOString() }));
 
+  // The admin dashboard is served from this same deployment, so it is same-origin
+  // with the API and needs no CORS entry of its own.
+  app.get(/^\/admin(\/.*)?$/, (_req, res) => {
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    res.setHeader('cache-control', 'no-store');
+    res.setHeader('x-frame-options', 'DENY');
+    res.send(adminPage.html());
+  });
+
   app.use('/api/auth', authLimiter, authRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api/me', meRoutes);
   app.use('/api/captains', paymentMethods.router);
   app.use('/api/captains', captainsRoutes);

@@ -11,7 +11,9 @@
     "seed": "node src/db/seed.js",
     "setup": "node src/db/migrate.js && node src/db/seed.js",
     "test": "node --test test/*.test.js",
-    "make-admin": "node src/db/make-admin.js"
+    "make-admin": "node src/db/make-admin.js",
+    "build:admin": "node scripts/build-admin.js",
+    "prestart": "node scripts/build-admin.js"
   },
   "engines": {
     "node": ">=20"

@@ -36,6 +36,13 @@ const config = {
   },
 };
 
+config.admin = {
+  // A staff session is deliberately separate from a user session: its own
+  // audience, its own secret (falls back to the access secret) and a short life.
+  jwtSecret: process.env.ADMIN_JWT_SECRET || config.jwt.accessSecret,
+  ttl: process.env.ADMIN_TOKEN_TTL || '12h',
+};
+
 config.isProd = config.env === 'production';
 
 if (config.isProd && (config.jwt.accessSecret.startsWith('dev-') || config.jwt.refreshSecret.startsWith('dev-'))) {

@@ -8,7 +8,7 @@ const { hashPassword, verifyPassword, passwordProblem } = require('../auth/passw
 const { buildTokenPair, findRefreshToken, revokeRefreshToken, verifyRefreshToken } = require('../auth/tokens');
 const { requireAuth } = require('../auth/middleware');
 const { asyncHandler, str, normalisePhone, normaliseEmail } = require('../lib/http');
-const { badRequest, unauthorized, conflict, notFound } = require('../lib/errors');
+const { badRequest, unauthorized, conflict, notFound, forbidden } = require('../lib/errors');
 const serialize = require('../lib/serialize');
 const mailer = require('../lib/mailer');
 
@@ -227,6 +227,7 @@ router.post(
     const ok = await verifyPassword(password || '', user?.password_hash || dummyHash);
 
     if (!user || !ok) throw unauthorized('الرقم أو كلمة السر غلط');
+    if (user.suspended_at) throw forbidden(user.suspension_reason || 'الحساب موقوف مؤقتًا، كلم الدعم');
 
     const tokens = await buildTokenPair(user, req.headers['user-agent']);
     res.json({ user: serialize.user(user), tokens });
