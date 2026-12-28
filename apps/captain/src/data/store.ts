@@ -275,7 +275,13 @@ export const plans = {
 /* ----------------------------------------------------------- subscriptions */
 
 export const subscriptions = {
-  create: (input: { planId: string; paymentMethod?: 'vodafone_cash' | 'instapay' | 'cash' | 'other'; receiptUrl?: string; note?: string }) =>
+  create: (input: {
+    planId: string;
+    paymentMethod?: 'vodafone_cash' | 'orange_cash' | 'etisalat_cash' | 'instapay';
+    reference?: string;
+    receiptUrl?: string;
+    note?: string;
+  }) =>
     api.post<{ subscription: Subscription }>('/api/subscriptions', input),
   list: (status?: string) => api.get<{ subscriptions: Subscription[] }>(`/api/subscriptions${status ? `?status=${status}` : ''}`),
   get: (id: string) => api.get<{ subscription: Subscription }>(`/api/subscriptions/${id}`),

@@ -102,13 +102,27 @@ router.get(
 
     if (req.user.id !== captainId) {
       if (req.user.role !== 'trainee') throw forbidden('مش مسموح');
-      const allowed = await query(
+
+      // Visible to a trainee who is already paying or subscribed, and to one who
+      // is at checkout for a plan of this captain (the transfer needs the number
+      // before the request can be created).
+      const subscribed = await query(
         `SELECT 1 FROM subscriptions
           WHERE trainee_id = $1 AND captain_id = $2 AND status IN ('pending', 'active')
           LIMIT 1`,
         [req.user.id, captainId]
       );
-      if (!allowed.rows[0]) throw forbidden('طرق الدفع بتظهر بعد ما تبدأ الدفع مع الكابتن');
+      let atCheckout = false;
+      if (!subscribed.rows[0] && req.query.planId) {
+        const plan = await query(
+          `SELECT 1 FROM plans WHERE id = $1 AND captain_id = $2 AND active LIMIT 1`,
+          [String(req.query.planId), captainId]
+        );
+        atCheckout = Boolean(plan.rows[0]);
+      }
+      if (!subscribed.rows[0] && !atCheckout) {
+        throw forbidden('طرق الدفع بتظهر بعد ما تبدأ الدفع مع الكابتن');
+      }
     }
 
     const captain = await query('SELECT id FROM users WHERE id = $1 AND role = $2', [captainId, 'captain']);

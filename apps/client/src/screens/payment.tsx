@@ -1,15 +1,104 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Copy, ImagePlus, Upload } from 'lucide-react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ArrowRight, ImagePlus, Receipt } from 'lucide-react-native';
 import { Btn, Card, Pill, Screen } from '../components/ui';
-import { plans } from '../data/mock';
+import { isApiConfigured } from '../data/api';
+import { subscriptions } from '../data/store';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
+const METHOD_LABEL: Record<string, string> = {
+  vodafone_cash: 'فودافون كاش',
+  orange_cash: 'أورنج كاش',
+  etisalat_cash: 'اتصالات كاش',
+  instapay: 'إنستاباي',
+};
+
+function loadPicker(): any | null {
+  try {
+    return require('expo-image-picker');
+  } catch {
+    return null;
+  }
+}
+
 export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
-  const plan = plans.find((p) => p.id === route?.params?.planId) || plans[0];
-  const method = route?.params?.method || 'فودافون كاش';
-  const [uploaded, setUploaded] = useState(false);
-  const number = method === 'إنستاباي' ? 'sportak@instapay' : '010 0000 0000';
+  const planId: string = route?.params?.planId ?? '';
+  const amount: number = route?.params?.planPrice ?? 0;
+  const method: string = route?.params?.method ?? 'vodafone_cash';
+  const accountNumber: string = route?.params?.accountNumber ?? '';
+
+  const [reference, setReference] = useState('');
+  const [receipt, setReceipt] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const pickReceipt = async () => {
+    if (picking) return;
+    setError(null);
+    const picker = loadPicker();
+    if (!picker) {
+      setError('رفع الصور مش متاح في النسخة دي، اكتب رقم عملية التحويل');
+      return;
+    }
+    setPicking(true);
+    try {
+      const permission = await picker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setError('محتاجين إذن الصور عشان ترفع الإيصال');
+        return;
+      }
+      const result = await picker.launchImageLibraryAsync({
+        mediaTypes: picker.MediaTypeOptions?.Images ?? 'images',
+        quality: 0.5,
+        base64: true,
+      });
+      if (result.canceled || !result.assets?.length) return;
+      const asset = result.assets[0];
+      if (!asset.base64) {
+        setError('مش قادر أقرا الصورة، جرب صورة تانية');
+        return;
+      }
+      const mime = asset.mimeType || 'image/jpeg';
+      const dataUrl = `data:${mime};base64,${asset.base64}`;
+      if (dataUrl.length > 1_500_000) {
+        setError('الصورة كبيرة، جرب صورة أصغر');
+        return;
+      }
+      setReceipt(dataUrl);
+    } catch (err: any) {
+      setError(err?.message ?? 'مش قادر أفتح الصور');
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    setError(null);
+    if (!reference.trim() && !receipt) {
+      setError('اكتب رقم عملية التحويل أو ارفع صورة الإيصال');
+      return;
+    }
+    if (!isApiConfigured || !planId) {
+      navigation?.navigate?.('PaymentPending');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await subscriptions.create({
+        planId,
+        paymentMethod: method as any,
+        reference: reference.trim() || undefined,
+        receiptUrl: receipt ?? undefined,
+      } as any);
+      navigation?.navigate?.('PaymentPending', { subscriptionId: result.subscription?.id });
+    } catch (err: any) {
+      setError(err?.message ?? 'الطلب مبعتش، جرب تاني');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Screen bottomPad={120}>
@@ -22,50 +111,61 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
       <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={s.label}>حوّل المبلغ ده</Text>
-          <Pill label={method} tone="primary" />
+          <Pill label={METHOD_LABEL[method] ?? method} tone="primary" />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, justifyContent: 'flex-start' }}>
-          <Text style={s.amount}>{plan.price}</Text>
+          <Text style={s.amount}>{amount}</Text>
           <Text style={s.currency}>ج.م</Text>
         </View>
         <View style={s.divider} />
-        <Text style={s.label}>على الرقم</Text>
+        <Text style={s.label}>على رقم الكابتن</Text>
         <View style={s.copyRow}>
-          <Text style={s.number}>{number}</Text>
-          <Pressable style={s.copyBtn}><Copy size={15} color={colors.primary} /></Pressable>
+          <Text style={s.number}>{accountNumber || '—'}</Text>
         </View>
-        <Text style={s.hint}>اكتب رقم العملية أو اسمك في خانة الملاحظات لو تقدر.</Text>
+        <Text style={s.hint}>
+          التحويل بيروح للكابتن على رقمه هو. إحنا مش بنطلب أي PIN أو كلمة سر المحفظة.
+        </Text>
       </Card>
 
-      <Text style={s.section}>ارفع صورة الإيصال</Text>
-      <Pressable style={[s.upload, uploaded && s.uploadDone]} onPress={() => setUploaded(true)}>
-        {uploaded ? (
-          <>
-            <View style={s.doneIcon}><Text style={s.doneTick}>✓</Text></View>
-            <Text style={s.uploadTitle}>تم رفع الإيصال</Text>
-            <Text style={s.uploadSub}>receipt-1200.jpg · 1.2 ميجا</Text>
-          </>
+      <Text style={s.section}>رقم عملية التحويل</Text>
+      <TextInput
+        value={reference}
+        onChangeText={setReference}
+        placeholder="مثال: 778812"
+        placeholderTextColor={colors.faint}
+        autoCapitalize="none"
+        style={s.input}
+      />
+
+      <Text style={s.section}>صورة الإيصال (اختياري)</Text>
+      <Pressable style={[s.upload, receipt && s.uploadDone]} onPress={pickReceipt}>
+        {receipt ? (
+          <Image source={{ uri: receipt }} style={s.preview} resizeMode="cover" />
+        ) : picking ? (
+          <ActivityIndicator color={colors.primary} />
         ) : (
           <>
             <ImagePlus size={22} color={colors.primary} />
             <Text style={s.uploadTitle}>اختار صورة الإيصال</Text>
-            <Text style={s.uploadSub}>JPG أو PNG · أقل من 5 ميجا</Text>
+            <Text style={s.uploadSub}>JPG أو PNG</Text>
           </>
         )}
       </Pressable>
 
-      <Card style={{}}>
+      <Card style={{ marginTop: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={s.icon}><Upload size={17} color={colors.amber} /></View>
+          <View style={s.icon}><Receipt size={17} color={colors.primary} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.tipTitle}>مش لاقي إيصال؟</Text>
-            <Text style={s.tipText}>ابعت سكرين شوت من رسالة التحويل، أو كلم الكابتن على الشات.</Text>
+            <Text style={s.tipTitle}>بعد ما تبعت</Text>
+            <Text style={s.tipText}>الكابتن بيراجع التحويل ويأكد الاشتراك من تطبيقه.</Text>
           </View>
         </View>
       </Card>
 
-      <View style={{}}>
-        <Btn label="ابعت للكابتن للتأكيد" onPress={() => navigation?.navigate?.('PaymentPending')} />
+      {error ? <Text style={s.error}>{error}</Text> : null}
+
+      <View style={{ marginTop: 20 }}>
+        <Btn label={busy ? 'بيبعت…' : 'ابعت للكابتن للتأكيد'} onPress={submit} />
       </View>
     </Screen>
   );
@@ -81,16 +181,16 @@ const s = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.lineSoft, marginVertical: 14 },
   copyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
   number: { fontFamily: fonts.display, fontSize: 20, color: colors.ink, flex: 1, textAlign: 'right' },
-  copyBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  hint: { fontFamily: fonts.body, fontSize: 10, color: colors.faint, textAlign: 'right', marginTop: 8 },
+  hint: { fontFamily: fonts.body, fontSize: 10, color: colors.faint, textAlign: 'right', marginTop: 8, lineHeight: 16 },
   section: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.ink, textAlign: 'right', marginTop: 22, marginBottom: 12 },
-  upload: { height: 148, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  uploadDone: { borderStyle: 'solid', borderColor: colors.mint, backgroundColor: colors.mintSoft },
-  doneIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  doneTick: { fontFamily: fonts.bold, fontSize: 15, color: '#fff' },
+  input: { height: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: space.x3, color: colors.ink, fontFamily: fonts.body, fontSize: size.body, textAlign: 'right', ...softShadow },
+  upload: { height: 148, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
+  uploadDone: { borderStyle: 'solid', borderColor: colors.mint },
+  preview: { width: '100%', height: '100%' },
   uploadTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink },
   uploadSub: { fontFamily: fonts.body, fontSize: 10, color: colors.muted },
-  icon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.amberSoft, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   tipTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
   tipText: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 3, lineHeight: 16 },
+  error: { fontFamily: fonts.body, fontSize: size.small, color: '#E5484D', textAlign: 'right', marginTop: 14 },
 });
