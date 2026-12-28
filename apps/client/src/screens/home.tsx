@@ -3,11 +3,38 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Bell, ChevronLeft, Flame, Search, Sparkles, Target, TrendingDown } from 'lucide-react-native';
 import { Avatar, Btn, Card, Chip, Progress, Screen, Section, Stars, t } from '../components/ui';
-import { coaches, me, sports, todayWorkout, weekDone } from '../data/mock';
+import { coaches as demoCoaches, me, sports, todayWorkout, weekDone } from '../data/mock';
+import type { Coach } from '../data/mock';
+import { captains as captainsApi } from '../data/store';
+import type { CaptainCard } from '../data/store';
+import { useApiResource } from '../data/useApi';
+
+/** The API returns a captain card; the screen renders the demo `Coach` shape. */
+const toCoach = (c: CaptainCard): Coach => ({
+  id: c.id,
+  name: c.name,
+  title: c.title,
+  rating: c.rating ?? 0,
+  reviews: c.reviewsCount ?? 0,
+  price: c.priceFrom ?? 0,
+  verified: c.verified,
+  tags: c.tags ?? [],
+  distance: c.city ?? '—',
+  trainees: c.traineesCount ?? 0,
+  years: c.experienceYears ?? 0,
+  bio: c.bio ?? '',
+  certs: [],
+});
 import { colors, fonts, gradients, radius, size, softShadow, space } from '../theme/tokens';
 
 export const HomeScreen: React.FC<any> = ({ navigation }) => {
   const [sport, setSport] = useState('الكل');
+
+  // Live captains when the build has a server, the demo list otherwise.
+  const { data: coaches } = useApiResource(
+    () => captainsApi.list({ limit: 10 }).then((r) => r.captains.map(toCoach)),
+    demoCoaches
+  );
 
   return (
     <Screen>
