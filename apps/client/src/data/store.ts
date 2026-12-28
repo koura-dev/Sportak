@@ -179,6 +179,7 @@ export const auth = {
     sport?: string;
     city?: string;
     goal?: string;
+    level?: string;
     title?: string;
     category?: string;
     experienceYears?: number;

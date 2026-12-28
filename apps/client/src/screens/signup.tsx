@@ -1,15 +1,66 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Target, User } from 'lucide-react-native';
+import { ArrowRight, Lock, Phone, Target, User } from 'lucide-react-native';
 import { Btn, Chip, Field, Screen } from '../components/ui';
+import { GoogleButton } from '../components/GoogleButton';
+import { auth, isApiConfigured } from '../data/store';
+import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
 const goals = ['أخس وزن', 'أضخم عضل', 'أشد الجسم', 'أتحسن في رياضة', 'لياقة عامة'];
 const levels = ['مبتدئ', 'متوسط', 'متقدم'];
 
 export const SignupScreen: React.FC<any> = ({ navigation }) => {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [goal, setGoal] = useState('أشد الجسم');
   const [level, setLevel] = useState('متوسط');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const next = async () => {
+    if (busy) return;
+    setError(null);
+    if (!isApiConfigured) {
+      navigation?.replace?.('Tabs');
+      return;
+    }
+    if (!name.trim() || !phone.trim() || password.length < 8) {
+      setError('اكتب الاسم والموبايل وباسورد 8 حروف على الأقل');
+      return;
+    }
+    setBusy(true);
+    try {
+      await auth.register({ role: 'trainee', name: name.trim(), phone: phone.trim(), password, goal, level });
+      navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] });
+    } catch (err: any) {
+      setError(err?.message ?? 'مش قادر أعمل الحساب');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const google = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await signInWithGoogle();
+      if ('cancelled' in result) return;
+      if ('error' in result) {
+        setError(result.error);
+        return;
+      }
+      await auth.google(result.idToken, 'trainee');
+      navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] });
+    } catch (err: any) {
+      setError(err?.message ?? 'فشل تسجيل الدخول بجوجل');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen bottomPad={40}>
       <View style={s.top}>
@@ -22,7 +73,27 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
       <View style={{ marginTop: 24, gap: 16 }}>
         <View>
           <Text style={s.label}>الاسم</Text>
-          <Field placeholder="اسمك" defaultValue="محمد قوره" icon={<User size={18} color={colors.faint} />} />
+          <Field value={name} onChangeText={setName} placeholder="اسمك" icon={<User size={18} color={colors.faint} />} />
+        </View>
+        <View>
+          <Text style={s.label}>رقم الموبايل</Text>
+          <Field
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="01xxxxxxxxx"
+            icon={<Phone size={18} color={colors.faint} />}
+          />
+        </View>
+        <View>
+          <Text style={s.label}>الباسورد</Text>
+          <Field
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="8 حروف على الأقل"
+            icon={<Lock size={18} color={colors.faint} />}
+          />
         </View>
         <View>
           <Text style={s.label}>هدفك</Text>
@@ -36,23 +107,30 @@ export const SignupScreen: React.FC<any> = ({ navigation }) => {
             {levels.map((l) => <Chip key={l} label={l} active={level === l} onPress={() => setLevel(l)} />)}
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}><Text style={s.label}>الوزن (كجم)</Text><Field defaultValue="78" keyboardType="numeric" /></View>
-          <View style={{ flex: 1 }}><Text style={s.label}>الطول (سم)</Text><Field defaultValue="176" keyboardType="numeric" /></View>
-        </View>
         <View style={s.card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={s.icon}><Target size={17} color={colors.mint} /></View>
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>هدفك في 3 شهور</Text>
-              <Text style={s.cardSub}>72 كجم · نفس اللي اخترته</Text>
+              <Text style={s.cardSub}>{goal} · {level}</Text>
             </View>
           </View>
         </View>
       </View>
 
+      {error ? <Text style={s.error}>{error}</Text> : null}
+
       <View style={{ marginTop: 24 }}>
-        <Btn label="التالي" onPress={() => navigation?.replace?.('Tabs')} />
+        <Btn label={busy ? 'لحظة…' : 'إنشاء الحساب'} onPress={next} />
+      </View>
+
+      <View style={{ marginTop: 14, gap: 10 }}>
+        <View style={s.orRow}>
+          <View style={s.orLine} />
+          <Text style={s.orText}>أو</Text>
+          <View style={s.orLine} />
+        </View>
+        <GoogleButton onPress={google} busy={busy} label="إنشاء حساب بجوجل" />
       </View>
     </Screen>
   );
@@ -70,4 +148,8 @@ const s = StyleSheet.create({
   icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.mintSoft, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
   cardSub: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  error: { fontFamily: fonts.body, fontSize: size.small, color: '#E5484D', textAlign: 'right', marginTop: 14 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  orLine: { flex: 1, height: 1, backgroundColor: 'rgba(0,0,0,0.08)' },
+  orText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.faint },
 });

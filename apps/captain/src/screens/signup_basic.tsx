@@ -1,13 +1,64 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, ChevronDown, User } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, Lock, Phone, User } from 'lucide-react-native';
 import { Btn, Chip, Field, Screen } from '../components/ui';
+import { GoogleButton } from '../components/GoogleButton';
+import { auth, isApiConfigured } from '../data/store';
+import { signInWithGoogle } from '../data/google';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
 
 const sports = ['كمال أجسام', 'لياقة وتخسيس', 'كروسفيت', 'ملاكمة', 'سباحة', 'تغذية'];
 
 export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [sport, setSport] = useState('كمال أجسام');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const next = async () => {
+    if (busy) return;
+    setError(null);
+    if (!isApiConfigured) {
+      navigation?.navigate?.('SignupProfile');
+      return;
+    }
+    if (!name.trim() || !phone.trim() || password.length < 8) {
+      setError('اكتب الاسم والموبايل وباسورد 8 حروف على الأقل');
+      return;
+    }
+    setBusy(true);
+    try {
+      await auth.register({ role: 'captain', name: name.trim(), phone: phone.trim(), password, sport });
+      navigation?.navigate?.('SignupProfile');
+    } catch (err: any) {
+      setError(err?.message ?? 'مش قادر أعمل الحساب');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const google = async () => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await signInWithGoogle();
+      if ('cancelled' in result) return;
+      if ('error' in result) {
+        setError(result.error);
+        return;
+      }
+      await auth.google(result.idToken, 'captain');
+      navigation?.reset?.({ index: 0, routes: [{ name: 'Tabs' }] });
+    } catch (err: any) {
+      setError(err?.message ?? 'فشل تسجيل الدخول بجوجل');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen scroll bottomPad={40}>
       <View style={s.top}>
@@ -21,8 +72,29 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
       <Text style={s.sub}>اكتب بياناتك زي ما هيظهر للمتدربين في بروفايلك.</Text>
 
       <View style={{ marginTop: 26, gap: 18 }}>
-        <Field label="الاسم الكامل" defaultValue="أحمد سامي" icon={<User size={18} color={colors.textFaint} />} />
-        <Field label="رقم الموبايل" value="010 2345 6789" editable={false} hint="متأكد من كود واتساب" />
+        <Field
+          label="الاسم الكامل"
+          value={name}
+          onChangeText={setName}
+          placeholder="اسمك"
+          icon={<User size={18} color={colors.textFaint} />}
+        />
+        <Field
+          label="رقم الموبايل"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          placeholder="01xxxxxxxxx"
+          icon={<Phone size={18} color={colors.textFaint} />}
+        />
+        <Field
+          label="الباسورد"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          placeholder="8 حروف على الأقل"
+          icon={<Lock size={18} color={colors.textFaint} />}
+        />
 
         <View style={{ gap: 8 }}>
           <Text style={s.label}>المحافظة</Text>
@@ -42,8 +114,19 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
         </View>
       </View>
 
+      {error ? <Text style={s.error}>{error}</Text> : null}
+
       <View style={s.foot}>
-        <Btn label="التالي" onPress={() => navigation?.navigate?.('SignupProfile')} />
+        <Btn label={busy ? 'لحظة…' : 'التالي'} onPress={next} />
+      </View>
+
+      <View style={{ marginTop: 14, gap: 10 }}>
+        <View style={s.orRow}>
+          <View style={s.orLine} />
+          <Text style={s.orText}>أو</Text>
+          <View style={s.orLine} />
+        </View>
+        <GoogleButton onPress={google} busy={busy} label="إنشاء حساب بجوجل" />
       </View>
     </Screen>
   );
@@ -60,4 +143,8 @@ const s = StyleSheet.create({
   selectText: { fontFamily: fonts.body, fontSize: size.body, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   foot: { marginTop: 30 },
+  error: { fontFamily: fonts.body, fontSize: size.small, color: '#F87171', textAlign: 'right', marginTop: 14 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.line },
+  orText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint },
 });
