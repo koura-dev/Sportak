@@ -127,7 +127,9 @@ jobs:
           # apksigner ships with the runner's build-tools
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
           "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/certs.txt
-          grep -qi "59:B7:A4:F3:ED:B9:31:55:18:7E:4C:9E:23:48:52:E5:48:BC:F3:5D" /tmp/certs.txt \
+          # apksigner prints the digest without colons and in lower case; normalise before comparing.
+          FINGERPRINT=$(tr -d ':' < /tmp/certs.txt | tr 'A-F' 'a-f' | grep -o '59b7a4f3edb93155187e4c9e234852e548bcf35d' | head -1)
+          [ "$FINGERPRINT" = "59b7a4f3edb93155187e4c9e234852e548bcf35d" ] \
             || (echo "APK is not signed with the Sportak release keystore" && exit 1)
           cp "$APK" "${{ matrix.name }}.apk"
 
