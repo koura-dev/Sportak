@@ -58,3 +58,54 @@ Legend: **done** = built and exercised against the live API; **partial** = built
 2. `npx vercel@latest deploy --prod --token <token>` from `sportak-backend`.
 3. Apps: push to `sportak-backend`; GitHub Actions builds both APKs with the release keystore.
 4. Copy the two APKs into `koura-dev/moslehathy-downloads`, run `python3 make_site.py`, push; Pages publishes to dl.koura.top.
+
+## Admin dashboard (web) — added 2026-12-28 night
+
+Live at **https://sportak-api-kappa.vercel.app/admin** — served by the same Vercel
+deployment as the API, so it is same-origin and needs no separate project.
+
+- **Identity:** staff accounts live in `admin_users` with a role from `admin_roles`
+  (owner, admin, support, finance, moderator + custom). A staff session is a
+  separate JWT (audience `sportak-admin`, 12h). The role and its permissions are
+  re-read from the database on every request, so revoking a permission takes
+  effect immediately. `*` is the owner wildcard. Nothing uses a shared secret.
+- **Audit:** every mutating admin endpoint writes a row to `admin_audit_log`
+  (who, role, action, entity, summary, details, IP, user agent).
+- **Data:** migration `007_admin_platform.sql` (roles, staff, audit, sports,
+  specialisations, content pages, complaint columns, content reports, captain
+  verification state, review moderation, payment review states, availability,
+  device tokens, no-double-booking guard). Applied to the Neon `production` branch.
+- **Push:** full FCM HTTP v1 code path (`src/lib/push.js`) plus `POST /api/devices`
+  for the apps to register a token. **Blocked externally:** it needs a Firebase
+  service account in `FCM_SERVICE_ACCOUNT`; until then `GET /api/admin/settings`
+  and the notifications page report push as not configured and only in-app
+  notifications are sent.
+
+### Verified live (owner session, real database)
+
+| Endpoint | Result |
+| --- | --- |
+| GET /api/admin/overview | 200, real counts (13 trainees, 11 captains, 9 active subs, 3 certificates pending) |
+| GET /api/admin/trainees, /captains | 200 with rows |
+| GET /api/admin/certificates | 200, 4 rows |
+| GET /api/admin/catalog | 200, 10 sports |
+| GET /api/admin/plans, /subscriptions, /payments, /bookings | 200 with rows |
+| GET /api/admin/meal-plans | 200, 3 rows |
+| GET /api/admin/reviews, /notifications, /content | 200 with rows |
+| GET /api/admin/staff, /permissions | 200 (1 staff, 18 permission groups) |
+| GET /api/admin/stats, /settings, /audit | 200 |
+| GET /api/admin/* without a token | 401 |
+| GET /admin | 200, dashboard renders in Arabic RTL with real numbers |
+
+### Not yet verified (open)
+
+- No admin **write** has been exercised against the live database yet: captain
+  approval, certificate review, payment confirm/reject, subscription status,
+  plan edit, catalogue create/edit, complaint reply, review moderation,
+  notification broadcast, content save, staff/role creation, CSV export.
+- A **limited role** (support/finance/moderator) has not signed in yet, so
+  "each role only reaches what it allows" is enforced in code but not proven by
+  a test.
+- **English** side of the dashboard has not been clicked through; only Arabic RTL
+  has been seen on screen.
+- Dashboard revenue bar chart x-axis labels overlap on narrow widths.

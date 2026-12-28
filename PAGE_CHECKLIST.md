@@ -71,3 +71,33 @@ Every screen in both apps, what it does, and how it was checked. "Checked" means
 - Push notifications, full code path.
 - English strings and a language switch.
 - Integration tests for the full trainee → captain journey.
+
+## Admin dashboard (web)
+
+`/admin` on the API deployment. Every page is behind a permission; a role that
+lacks it does not see the nav entry and gets a 403 from the API.
+
+| # | Page | Route | State | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Login + first-owner bootstrap | `/admin` | built, tested | owner account created through the UI, session works |
+| 2 | Dashboard | `#/dashboard` | built, tested (read) | live 200, real counts, screenshot reviewed |
+| 3 | Trainees | `#/trainees`, `#/trainee/:id` | built, read verified | list + file + suspend/notify wired; writes not yet exercised |
+| 4 | Captains | `#/captains`, `#/captain/:id` | built, read verified | list + file + certificates + availability wired |
+| 5 | Verification (captains + certificates) | `#/verification` | built, read verified | queue reads 4 certificates; approve/reject not yet exercised |
+| 6 | Sports & specialisations | `#/sports` | built, read verified | 10 sports from the database; CRUD not yet exercised |
+| 7 | Packages | `#/plans` | built, read verified | edit wired |
+| 8 | Subscriptions | `#/subscriptions` | built, read verified | status change wired |
+| 9 | Payment review | `#/payments` | built, read verified | confirm/reject/in-review wired, receipt shown |
+| 10 | Bookings | `#/bookings` | built, read verified | create/edit, overlap rejected by the API |
+| 11 | Meal plans | `#/mealplans` | built, read verified | 3 plans; create/edit with meals JSON |
+| 12 | Complaints | `#/complaints` | built, no data yet | endpoint 200, table empty |
+| 13 | Reports | `#/reports` | built, no data yet | endpoint 200, table empty |
+| 14 | Reviews | `#/reviews` | built, read verified | 3 reviews; hide/publish wired |
+| 15 | Notifications | `#/notifications` | built, read verified | broadcast wired; push blocked on FCM key |
+| 16 | Content pages | `#/content` | built, read verified | 5 pages seeded; save wired |
+| 17 | Staff & roles | `#/staff` | built, read verified | roles + permission catalogue; create wired |
+| 18 | Statistics & CSV | `#/stats` | built, read verified | date range, by method, top captains |
+| 19 | Activity log | `#/audit` | built, read verified | shows the bootstrap/login rows |
+
+Language: Arabic RTL verified on screen; English toggle present on every page but
+not yet clicked through. Known issue: revenue chart labels crowd at narrow widths.
