@@ -165,6 +165,16 @@ traffic: no backups, sleeping instances and no SLA.
     → `403919180497-n4hn045msepk8n026757c6634hk944jk.apps.googleusercontent.com`
   - `com.sportak.client` — SHA-1 `C0:C4:3E:9F:68:80:DD:44:46:88:8A:1D:D4:03:77:6F:11:41:7C:53`
     → `403919180497-v0sdqnj7nfmv07j1748kmdjf4jnoaejg.apps.googleusercontent.com`
+- Release keystore for the GitHub Actions builds (the app's identity for life — every update and
+  every AppGallery upload must be signed with this same keystore):
+  - file `sportak-release.jks`, alias `sportak`
+  - SHA-1 `59:B7:A4:F3:ED:B9:31:55:18:7E:4C:9E:23:48:52:E5:48:BC:F3:5D`
+  - SHA-256 `5B:13:0B:42:1E:E2:3C:8D:44:4D:15:99:4F:4D:33:0C:FE:1E:71:14:9E:FA:4B:A7:19:66:AD:BB:FC:BA:C1:A0`
+  - the keystore and its passwords are backed up in the user's vault; the CI job reads them from
+    the repository secrets `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
+    `KEY_PASSWORD`. They are never committed.
+  - Android OAuth clients must exist for this fingerprint for `com.sportak.captain` and
+    `com.sportak.client`, in addition to the EAS fingerprints above.
 - The consent screen is published (In production), so any Google account can sign in; no
   test-user list and no verification review, because only email, profile and openid are used.
 
