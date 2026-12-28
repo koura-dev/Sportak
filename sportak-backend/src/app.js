@@ -58,6 +58,10 @@ function createApp() {
     })
   );
 
+  // SPORTAK FIX: Receipt and certificate images are sent as base64 JSON.
+  // Apply larger limits only to these upload routes; keep the 256kb default elsewhere.
+  app.use('/api/subscriptions', express.json({ limit: '2.1mb' }));
+  app.use('/api/certificates', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '256kb' }));
   app.use('/', legal.router);
   app.use('/api', apiLimiter);
