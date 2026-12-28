@@ -6,7 +6,7 @@
  *   npm run seed            # seeds an empty database
  *   npm run seed -- --force # wipes the demo rows and reseeds
  *
- * Every demo account uses the same password: SEED_PASSWORD (default Sportak123!).
+ * Every demo account uses the same password: SEED_PASSWORD, which must be set before seeding.
  */
 
 const { pool, transaction } = require('./pool');
@@ -84,6 +84,11 @@ async function wipeDemo(client) {
 
 async function seed() {
   const force = process.argv.includes('--force');
+  if (!config.seedPassword) {
+    throw new Error(
+      'SEED_PASSWORD is required to seed demo accounts. Set it in the environment and run the seed again.'
+    );
+  }
   const passwordHash = await hashPassword(config.seedPassword);
 
   const summary = await transaction(async (client) => {
@@ -340,7 +345,7 @@ async function seed() {
     console.log(
       `[seed] done — ${summary.captains} captains, ${summary.trainees} trainees, ${summary.plans} packages`
     );
-    console.log('[seed] demo logins (password: %s)', config.seedPassword);
+    console.log('[seed] demo logins use the SEED_PASSWORD you set.');
     console.log('  captain : 01000000001  / ahmed@sportak.app');
     console.log('  trainee : 01000000002  / mahmoud@sportak.app');
   }
