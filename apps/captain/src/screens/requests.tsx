@@ -41,7 +41,7 @@ const demo: Subscription[] = (demoRequests as any[]).map((r, i) => ({
 export const RequestsScreen: React.FC<any> = ({ navigation }) => {
   const [tab, setTab] = useState('pending');
   const [busyId, setBusyId] = useState<string | null>(null);
-  const { data, live, refresh } = useApiResource(() => subscriptions.list(tab), { subscriptions: demo }, [tab]);
+  const { data, live, loading, error, refresh } = useApiResource(() => subscriptions.list(tab), { subscriptions: [] }, [tab]);
 
   const list = data.subscriptions ?? [];
 
@@ -75,7 +75,7 @@ export const RequestsScreen: React.FC<any> = ({ navigation }) => {
         ))}
       </View>
 
-      {!live ? <Text style={s.demoNote}>نسخة تجريبية — مفيش طلبات من السيرفر</Text> : null}
+      {!live && !loading ? <Text style={s.demoNote}>مش قادرين نجيب الطلبات من السيرفر دلوقتي</Text> : null}
 
       <View style={{ gap: 12, marginTop: 16 }}>
         {list.length === 0 ? (

@@ -27,7 +27,7 @@ const demoConversations: Conversation[] = demoChats.map((c) => ({
 export const ChatListScreen: React.FC<any> = ({ navigation }) => {
   const [tab, setTab] = useState('الكل');
   const [query, setQuery] = useState('');
-  const { data, live } = useApiResource(() => chat.conversations(), { conversations: demoConversations }, []);
+  const { data, live } = useApiResource(() => chat.conversations(), { conversations: [] }, []);
 
   const conversations = data.conversations ?? [];
   const unread = conversations.reduce((a, c) => a + (c.unreadCount ?? 0), 0);
@@ -45,7 +45,7 @@ export const ChatListScreen: React.FC<any> = ({ navigation }) => {
         <View>
           <Text style={s.title}>المحادثات</Text>
           <Text style={s.sub}>
-            {unread} رسايل مش مقروءة{live ? '' : ' · نسخة تجريبية'}
+            {unread} رسايل مش مقروءة
           </Text>
         </View>
         <Pressable style={s.iconBtn} onPress={() => notAvailable()}>
