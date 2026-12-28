@@ -23,7 +23,8 @@ const config = {
     accessTtl: Number(process.env.ACCESS_TOKEN_TTL || 900),
     refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS || 30),
   },
-  seedPassword: process.env.SEED_PASSWORD || 'Sportak123!',
+  // No default: the seed refuses to run without SEED_PASSWORD (see src/db/seed.js).
+  seedPassword: process.env.SEED_PASSWORD || '',
   google: {
     // Web client id from Google Cloud Console — the audience of the ID token.
     clientId: process.env.GOOGLE_CLIENT_ID || '',
