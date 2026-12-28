@@ -280,8 +280,8 @@ export const StatTile: React.FC<{
   style?: any;
 }> = ({ label, value, hint, hintTone = colors.success, icon, style }) => (
   <View style={[s.statTile, style]}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-      <Text style={t.statLabel} numberOfLines={2}>{label}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 }}>
+      <Text style={[t.statLabel, { flex: 1 }]} numberOfLines={2}>{label}</Text>
       {icon}
     </View>
     <Text style={t.statValue}>{value}</Text>
@@ -400,7 +400,7 @@ export const t = StyleSheet.create({
   label: { fontFamily: fonts.medium, fontSize: size.small, color: colors.textDim, textAlign: 'right' },
   body: { fontFamily: fonts.body, fontSize: size.body, color: colors.text, textAlign: 'right', lineHeight: 21 },
   dim: { fontFamily: fonts.body, fontSize: size.small, color: colors.textDim, textAlign: 'right', lineHeight: 18 },
-  link: { fontFamily: fonts.medium, fontSize: size.small, color: colors.accent, textAlign: 'left' },
+  link: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'left' },
   pill: { fontFamily: fonts.medium, fontSize: size.tiny, letterSpacing: 0.2 },
   btn: { fontFamily: fonts.bold, fontSize: 15 },
   statLabel: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right' },

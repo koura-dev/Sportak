@@ -25,7 +25,7 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
         <LinearGradient colors={gradients.soft as any} style={s.heroBg} />
         <View style={{ alignItems: 'center' }}>
           <Avatar name={coach.name} size={84} ring />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
             <Text style={s.name}>{coach.name}</Text>
             {coach.verified ? <BadgeCheck size={17} color={colors.primary} /> : null}
           </View>
@@ -121,7 +121,7 @@ const s = StyleSheet.create({
   iconBtn: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...softShadow },
   hero: { marginTop: 16, overflow: 'hidden', paddingTop: space.x5 },
   heroBg: { position: 'absolute', top: 0, left: 0, right: 0, height: 130 },
-  name: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
+  name: { fontFamily: fonts.display, fontSize: 20, color: colors.ink, paddingHorizontal: 2, flexShrink: 1 },
   title: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.muted, marginTop: 4 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 18 },
   stat: { flex: 1, alignItems: 'center', backgroundColor: colors.bgTint, borderRadius: radius.sm, paddingVertical: 10, gap: 3 },

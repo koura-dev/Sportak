@@ -190,9 +190,9 @@ const s = StyleSheet.create({
   heroDivider: { height: 1, backgroundColor: colors.line, marginVertical: space.x3 },
   heroBottom: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   weekChart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', width: 128 },
-  barCol: { width: 15, alignItems: 'center', gap: 4 },
+  barCol: { width: 15, alignItems: 'center', gap: 5 },
   bar: { width: 8, borderRadius: 2, backgroundColor: 'rgba(151,162,182,0.28)' },
-  barLabel: { fontFamily: fonts.medium, fontSize: 9, color: colors.textDim },
+  barLabel: { fontFamily: fonts.medium, fontSize: 9.5, color: colors.textDim, marginTop: 1 },
   heroLabelSmall: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint, textAlign: 'right' },
   heroSmall: { fontFamily: fonts.kufi, fontSize: size.small, color: colors.text, textAlign: 'right', marginTop: 2 },
 

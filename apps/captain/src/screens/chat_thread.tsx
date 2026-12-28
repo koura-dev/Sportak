@@ -38,11 +38,11 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
         ))}
       </ScrollView>
 
-      <View style={s.quickRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.quickRow}>
         {['تمام يا كابتن', 'ابعتلي القياسات', 'التمرين النهاردة إيه؟'].map((q) => (
           <View key={q} style={s.quick}><Text style={s.quickText}>{q}</Text></View>
         ))}
-      </View>
+      </ScrollView>
 
       <View style={s.inputBar}>
         <View style={s.input}>
