@@ -18,6 +18,9 @@ const REFRESH_KEY = 'sportak.auth.refresh';
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
+// SPORTAK FIX: Share one refresh operation so concurrent 401s cannot rotate
+// the same refresh token multiple times and accidentally invalidate the session.
+let refreshPromise: Promise<boolean> | null = null;
 
 export class ApiError extends Error {
   status: number;
@@ -72,7 +75,7 @@ export async function clearSession() {
 export const getAccessToken = () => accessToken;
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   auth?: boolean;
   signal?: AbortSignal;
@@ -102,17 +105,28 @@ async function send(path: string, options: RequestOptions, token: string | null)
 }
 
 async function refreshTokens(): Promise<boolean> {
+  if (refreshPromise) return refreshPromise;
   if (!refreshToken) return false;
-  try {
-    const { response, payload } = await send('/api/auth/refresh', { method: 'POST', body: { refreshToken } }, null);
-    if (!response.ok || !payload?.tokens) {
-      await clearSession();
+
+  const pending = (async () => {
+    try {
+      const { response, payload } = await send('/api/auth/refresh', { method: 'POST', body: { refreshToken } }, null);
+      if (!response.ok || !payload?.tokens) {
+        await clearSession();
+        return false;
+      }
+      await saveSession(payload.tokens);
+      return true;
+    } catch {
       return false;
     }
-    await saveSession(payload.tokens);
-    return true;
-  } catch {
-    return false;
+  })();
+
+  refreshPromise = pending;
+  try {
+    return await pending;
+  } finally {
+    if (refreshPromise === pending) refreshPromise = null;
   }
 }
 
