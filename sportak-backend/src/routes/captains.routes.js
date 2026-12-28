@@ -93,7 +93,7 @@ router.get(
           WHERE r.captain_id = $1 ORDER BY r.created_at DESC LIMIT 20`,
         [req.params.id]
       ),
-      query('SELECT * FROM captain_certificates WHERE captain_id = $1 ORDER BY created_at', [req.params.id]),
+      query("SELECT * FROM captain_certificates WHERE captain_id = $1 AND status = 'approved' ORDER BY created_at", [req.params.id]),
       query('SELECT * FROM captain_results WHERE captain_id = $1 ORDER BY created_at', [req.params.id]),
     ]);
 
@@ -101,7 +101,7 @@ router.get(
       captain: serialize.captainCard(rows[0]),
       plans: plans.rows.map(serialize.plan),
       reviews: reviews.rows.map(serialize.review),
-      certificates: certificates.rows.map((c) => ({ id: c.id, title: c.title, fileUrl: c.file_url })),
+      certificates: certificates.rows.map((c) => ({ id: c.id, title: c.title, fileUrl: `/api/certificates/${c.id}/file` })),
       results: results.rows.map((r) => ({ id: r.id, title: r.title, duration: r.duration, imageUrl: r.image_url })),
     });
   })
