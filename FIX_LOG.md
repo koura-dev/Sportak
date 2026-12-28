@@ -26,6 +26,7 @@ This log is for the next developer/model. It records only changes actually commi
 - Backend has an existing `npm test` script (`node --test test/*.test.js`); run it from `sportak-backend` in a configured environment.
 - Both Expo apps currently expose start/export scripts but no typecheck/test script in their package manifests. Run `npx tsc --noEmit` from each app directory and perform Android/web builds before release.
 - Do not treat these changes as a production release or merge them into `main` until those checks pass.
+- The Android APK workflow was updated to include this fix branch in its push trigger. GitHub currently reports zero workflow runs for the latest branch commit, so no APK/AAB build has actually started or completed. The workflow requires the configured Android signing secrets.
 
 ## Remaining review items (not changed here)
 
