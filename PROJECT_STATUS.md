@@ -43,8 +43,28 @@ Every row below carries one of five states, and the evidence that puts it there:
 | Push notifications | Blocked by an external dependency | Code path complete: device token registration in both apps, unregistration on sign-out and account deletion, `device_tokens` table, FCM v1 sender, events wired, deep links in the apps | Needs a Firebase project, both Android packages registered, the service-account JSON in Vercel (`FCM_SERVICE_ACCOUNT`) and `google-services.json` at build time. **No notification has been received on a device, so push is not claimed as working** |
 | Arabic / English | Partially complete | 888 Arabic strings each have an English entry in both apps; a language row in Settings switches and persists the choice; direction (RTL/LTR) follows the saved choice and applies at launch | The English UI has not been visually checked on a device yet. Restart needed for the layout direction to flip (React Native fixes direction at launch) |
 | Withdrawals | Blocked by an external dependency | The captain earnings screen shows what is collected and what is pending, and states plainly that the money goes to the captain's own number | No payout API exists for Vodafone Cash / InstaPay / any provider; the app never claims a transfer succeeded |
-| Automated tests | Partially complete | `scripts/acceptance.sh` runs the two named acceptance tests against the live API; `npm test` holds node:test suites for auth and the main API journeys | No UI automation, and the full single-journey test (signup → review) is not written yet |
+| Automated tests | Partially complete | `scripts/acceptance.sh` (double booking, meal-plan adherence) and `scripts/journey.sh` (24 checks across the whole journey) both run against the live API and pass: `24 passed, 0 failed` | No UI automation on a device |
 | APKs / AABs | Partially complete | Release builds run in GitHub Actions with the release keystore and the signature is verified after the build; the previous build is published on dl.koura.top | The newest build (translation layer) has not been published yet, and no release APK has been through the on-device checklist for this build |
+
+## Tests and what they prove
+
+`bash scripts/journey.sh` runs one full journey against production and prints a line per check. Last run: **24 passed, 0 failed**.
+
+| # | Step | Result |
+| --- | --- | --- |
+| 1 | Captain and trainee register | pass |
+| 2 | Captain publishes a package and a Vodafone Cash number | pass |
+| 3 | Trainee requests the package, captain approves → `active`; the trainee then sees the payment method | pass |
+| 4 | Captain builds a program with a day and an exercise | pass |
+| 5 | Trainee sees the program and marks the exercise done | pass |
+| 6 | Meal plan with two meals; trainee marks one eaten; captain adds a meal → `{meals:3, adherence:1}` | pass |
+| 7 | Captain sets hours; trainee books the free slot (`pending`); captain confirms (`confirmed`) | pass |
+| 8 | Trainee sends a chat message; captain reads it | pass |
+| 9 | Trainee logs a measurement (81.5 kg); captain sees it | pass |
+| 10 | Trainee rates the captain; the review is counted on the captain | pass |
+| 11 | Both sides have notifications | pass (4 and 4) |
+
+`bash scripts/acceptance.sh` covers the two named acceptance tests: simultaneous double booking returns 201 for the first and 409 `conflict` for the second, and meal-plan adherence survives a captain adding a meal, loses the record of a meal the captain deletes, and keeps a skipped mark.
 
 ## Fixed today
 
