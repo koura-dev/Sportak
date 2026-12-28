@@ -8,15 +8,53 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "scheme": "sportak",
-    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#F6F7FB" },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.sportak.client" },
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F7FB"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sportak.client",
+      "infoPlist": {
+        "ExpoLocalization_forcesRTL": true,
+        "CFBundleLocalizations": [
+          "ar"
+        ]
+      }
+    },
     "android": {
       "package": "com.sportak.client",
       "versionCode": 1,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#F6F7FB" },
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6F7FB"
+      },
       "edgeToEdgeEnabled": true
     },
-    "web": { "bundler": "metro", "favicon": "./assets/icon.png" },
-    "plugins": [["expo-localization", { "supportsRTL": true, "forcesRTL": true, "supportedLocales": ["ar"] }]]
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true,
+          "supportedLocales": [
+            "ar"
+          ]
+        }
+      ]
+    ],
+    "extra": {
+      "supportsRTL": true,
+      "forcesRTL": true,
+      "eas": {
+        "projectId": "8385b7ee-9ded-4a45-89bc-353830fc60e2"
+      }
+    },
+    "owner": "qoura.x"
   }
 }

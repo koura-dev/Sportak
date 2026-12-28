@@ -13,7 +13,7 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation }) => (
       </Ring>
       <Text style={s.title}>في انتظار تأكيد الكابتن</Text>
       <Text style={s.sub}>الكابتن بيراجع الإيصال، والتأكيد بياخد من دقايق لساعة.</Text>
-      <Pill label="الطلب #SP-4821" tone="neutral" style={{ marginTop: 12 }} />
+      <Pill label="الطلب #SP-4821" tone="neutral" style={{}} />
     </View>
 
     <Card style={{ marginTop: 26 }}>
@@ -32,7 +32,7 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </Card>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={s.icon}><MessageCircle size={17} color={colors.primary} /></View>
         <View style={{ flex: 1 }}>
@@ -43,7 +43,7 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation }) => (
       </View>
     </Card>
 
-    <View style={{ marginTop: 18 }}>
+    <View style={{}}>
       <Btn label="تمام، هرجع للرئيسية" variant="soft" onPress={() => navigation?.replace?.('Tabs')} />
     </View>
   </Screen>

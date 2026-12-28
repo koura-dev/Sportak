@@ -41,15 +41,15 @@ export const RateCoachScreen: React.FC<any> = ({ navigation }) => {
         ))}
       </View>
 
-      <Card style={{ marginTop: 18 }}>
+      <Card style={{}}>
         <Text style={s.cardLabel}>اكتب رأيك</Text>
         <Text style={s.placeholder}>مثال: البرنامج كان متظبط على وقتي، والمتابعة كانت يومية...</Text>
       </Card>
 
-      <View style={{ marginTop: 18 }}>
+      <View style={{}}>
         <Btn label="ابعت التقييم" onPress={() => navigation?.goBack?.()} />
       </View>
-      <Pressable style={{ marginTop: 12, alignItems: 'center' }}><Text style={s.skip}>مش دلوقتي</Text></Pressable>
+      <Pressable style={{ alignItems: 'center' }}><Text style={s.skip}>مش دلوقتي</Text></Pressable>
     </Screen>
   );
 };

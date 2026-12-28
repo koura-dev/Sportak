@@ -60,7 +60,7 @@ export const PlansScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </View>
 
-    <View style={{ marginTop: 16 }}>
+    <View style={{}}>
       <Btn label="أضف باقة جديدة" variant="soft" onPress={() => navigation?.navigate?.('AddPlan')} icon={<Plus size={17} color={colors.text} />} />
     </View>
   </Screen>

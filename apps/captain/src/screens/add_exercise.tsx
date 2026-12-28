@@ -38,7 +38,7 @@ export const AddExerciseScreen: React.FC<any> = ({ navigation }) => {
         <View style={{ width: 40 }} />
       </View>
 
-      <View style={{ marginTop: 18, gap: 16 }}>
+      <View style={{ gap: 16 }}>
         <Field label="اسم التمرين" defaultValue="بنش برس بالبار" placeholder="مثال: سكوات بالبار" />
         <View style={{ gap: 10 }}>
           <Text style={s.label}>العضلة المستهدفة</Text>

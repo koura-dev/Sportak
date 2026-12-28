@@ -14,7 +14,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => (
       <View style={{ width: 40 }} />
     </View>
 
-    <Card tone="accent" style={{ marginTop: 16 }}>
+    <Card tone="accent" style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <BadgeCheck size={20} color={colors.success} />
         <View style={{ flex: 1 }}>
@@ -61,7 +61,7 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => (
       </Pressable>
     </View>
 
-    <View style={{ marginTop: 18 }}>
+    <View style={{}}>
       <Btn label="احفظ التغييرات" variant="soft" onPress={() => navigation?.goBack?.()} />
     </View>
   </Screen>

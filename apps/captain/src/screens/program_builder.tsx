@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, Check, Copy, GripVertical, Plus, Trash2 } from 'lucide-react-native';
 import { Avatar, Btn, Card, Chip, Pill, Screen, SectionTitle } from '../components/ui';
 import { exercises, trainees } from '../data/mock';
@@ -38,7 +38,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         ))}
       </View>
 
-      <Card style={{ marginTop: 16 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar name={tr.name} size={42} />
           <View style={{ flex: 1 }}>
@@ -50,20 +50,21 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
       </Card>
 
       <SectionTitle title="أيام التمرين" action={`${activeDays.length} أيام`} />
-      <View style={s.chips}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
         {days.map((d) => (
-          <Chip key={d} label={d} active={activeDays.includes(d)} onPress={() => toggle(d)} />
+          <Chip
+            key={d}
+            label={d}
+            active={day === d}
+            onPress={() => {
+              setDay(d);
+              if (!activeDays.includes(d)) setActiveDays((p) => [...p, d]);
+            }}
+          />
         ))}
-      </View>
+      </ScrollView>
 
-      <SectionTitle title="تمارين اليوم" action="+ تمرين" onPress={() => navigation?.navigate?.('AddExercise')} />
-      <View style={s.dayTabs}>
-        {activeDays.map((d) => (
-          <Pressable key={d} onPress={() => setDay(d)} style={[s.dayTab, day === d && s.dayTabActive]}>
-            <Text style={[s.dayTabText, day === d && { color: '#fff' }]}>{d}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <SectionTitle title={`تمارين ${day}`} action="+ تمرين" onPress={() => navigation?.navigate?.('AddExercise')} />
 
       <Card padded={false} style={{ overflow: 'hidden', marginTop: 10 }}>
         {exercises.map((ex, i) => (
@@ -83,7 +84,7 @@ export const ProgramBuilderScreen: React.FC<any> = ({ navigation, route }) => {
         </Pressable>
       </Card>
 
-      <Card style={{ marginTop: 14 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View>
             <Text style={s.sumLabel}>إجمالي البرنامج</Text>
@@ -112,7 +113,8 @@ const s = StyleSheet.create({
   stepLine: { flex: 1, height: 1, backgroundColor: colors.line, marginHorizontal: 4 },
   trName: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
   trMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: { gap: 8, paddingRight: 2, paddingVertical: 2 },
+  chipsOld: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   dayTabs: { flexDirection: 'row', gap: 8, marginTop: 4 },
   dayTab: { paddingHorizontal: 14, height: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   dayTabActive: { backgroundColor: colors.accent, borderColor: colors.accent },

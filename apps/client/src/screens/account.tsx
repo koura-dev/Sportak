@@ -14,7 +14,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => (
       </Pressable>
     </View>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar name={me.name} size={56} />
         <View style={{ flex: 1 }}>
@@ -26,7 +26,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => (
           </View>
         </View>
       </View>
-      <View style={{ marginTop: 16 }}>
+      <View style={{}}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
           <Text style={s.goal}>هدفك: {me.goal}</Text>
           <Text style={s.goalNum}>{Math.round(((me.weight - me.target) / (82.4 - me.target)) * 100)}%</Text>

@@ -52,7 +52,7 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
       <View style={{ flex: 1, paddingHorizontal: space.screenX }}>
         <Text style={s.step}>{slide.step} / 03</Text>
         <Text style={s.title}>{slide.title}</Text>
-        <View style={{ marginTop: 18 }}>
+        <View style={{}}>
           <Pill label={slide.kicker} tone="accent" icon={slide.icon} />
         </View>
         <Text style={s.body}>{slide.body}</Text>
@@ -80,7 +80,7 @@ export const OnboardingScreen: React.FC<any> = ({ navigation, route }) => {
             <Btn label="ابدأ دلوقتي" style={{ flex: 1 }} onPress={() => go(index + 1)} />
           )}
         </View>
-        <Pressable onPress={() => navigation?.replace?.('Login')} style={{ marginTop: 14, alignItems: 'center' }}>
+        <Pressable onPress={() => navigation?.replace?.('Login')} style={{ alignItems: 'center' }}>
           <Text style={s.have}>عندك حساب؟ <Text style={{ color: colors.accent, fontFamily: fonts.bold }}>دخول</Text></Text>
         </Pressable>
       </View>

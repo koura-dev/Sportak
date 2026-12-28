@@ -14,7 +14,7 @@ export const AddPlanScreen: React.FC<any> = ({ navigation }) => (
       <View style={{ width: 40 }} />
     </View>
 
-    <View style={{ marginTop: 18, gap: 16 }}>
+    <View style={{ gap: 16 }}>
       <Field label="اسم الباقة" defaultValue="باقة التضخيم" />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}><Field label="السعر (ج.م)" defaultValue="1200" keyboardType="numeric" /></View>

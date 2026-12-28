@@ -72,8 +72,22 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
             <Text style={s.heroLabelSmall}>حصة الأسبوع</Text>
             <Text style={s.heroSmall}>24 من 30 حصة</Text>
           </View>
-          <View style={{ width: 120 }}>
-            <Bars data={weekVolume} height={28} />
+          <View style={s.weekChart}>
+            {weekVolume.map((v, i) => {
+              const maxV = Math.max(...weekVolume, 1);
+              return (
+                <View key={i} style={s.barCol}>
+                  <View
+                    style={[
+                      s.bar,
+                      { height: Math.max(6, (v / maxV) * 24) },
+                      i === weekVolume.length - 1 && { backgroundColor: colors.accent },
+                    ]}
+                  />
+                  <Text style={[s.barLabel, i === weekVolume.length - 1 && { color: colors.text }]}>{['س','ح','ن','ث','ر','خ','ج'][i]}</Text>
+                </View>
+              );
+            })}
           </View>
         </View>
       </LinearGradient>
@@ -175,6 +189,10 @@ const s = StyleSheet.create({
   ringLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.textFaint },
   heroDivider: { height: 1, backgroundColor: colors.line, marginVertical: space.x3 },
   heroBottom: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  weekChart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', width: 128 },
+  barCol: { width: 15, alignItems: 'center', gap: 4 },
+  bar: { width: 8, borderRadius: 2, backgroundColor: 'rgba(151,162,182,0.28)' },
+  barLabel: { fontFamily: fonts.medium, fontSize: 9, color: colors.textDim },
   heroLabelSmall: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint, textAlign: 'right' },
   heroSmall: { fontFamily: fonts.kufi, fontSize: size.small, color: colors.text, textAlign: 'right', marginTop: 2 },
 

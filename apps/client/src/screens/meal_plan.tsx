@@ -44,7 +44,7 @@ export const MealPlanScreen: React.FC<any> = ({ navigation }) => (
       ))}
     </View>
 
-    <Card style={{ marginTop: 14 }}>
+    <Card style={{}}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={[s.icon, { backgroundColor: '#E6F2FF' }]}><Droplets size={17} color="#3AA0FF" /></View>
         <View style={{ flex: 1 }}>

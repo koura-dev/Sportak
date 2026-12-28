@@ -75,7 +75,7 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
                 </View>
                 <Text style={s.planMeta}>{p.duration} · {p.features.length} مميزات</Text>
               </View>
-              <Text style={s.planPrice}>{p.price} <Text style={s.planCur}>ج.م</Text></Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><Text style={s.planPrice}>{p.price}</Text><Text style={s.planCur}>ج.م</Text></View>
               <ChevronLeft size={16} color={colors.faint} />
             </View>
           </Card>

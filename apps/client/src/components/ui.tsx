@@ -10,13 +10,13 @@ export const Screen: React.FC<{ children: React.ReactNode; scroll?: boolean; pad
   children,
   scroll = true,
   padded = true,
-  bottomPad = 150,
+  bottomPad = 120,
   bg = colors.bg,
 }) => (
   <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top', 'left', 'right']}>
     {scroll ? (
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
-        <View style={padded && { paddingHorizontal: space.screenX }}>{children}</View>
+        <View style={[padded && { paddingHorizontal: space.screenX }, { gap: space.x3 }]}>{children}</View>
       </ScrollView>
     ) : (
       <View style={{ flex: 1, paddingHorizontal: padded ? space.screenX : 0 }}>{children}</View>
@@ -219,7 +219,7 @@ export const t = StyleSheet.create({
 
 const s = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, ...softShadow },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.x6, marginBottom: space.x3 },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.x2, marginBottom: space.x3 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: space.x5, borderRadius: radius.md },
   chip: { paddingHorizontal: 15, height: 38, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

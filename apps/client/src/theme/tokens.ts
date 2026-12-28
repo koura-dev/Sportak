@@ -46,7 +46,7 @@ export const fonts = {
 };
 
 export const size = { display: 30, h1: 24, h2: 19, h3: 16, body: 14, small: 12.5, tiny: 11 };
-export const radius = { xs: 12, sm: 16, md: 20, lg: 24, xl: 30, pill: 999 };
+export const radius = { xs: 12, sm: 16, md: 18, lg: 20, xl: 24, pill: 999 };
 export const space = { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x7: 32, screenX: 20, navH: 84 };
 
 export const softShadow = Platform.select({

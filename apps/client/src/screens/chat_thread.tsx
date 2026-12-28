@@ -27,8 +27,8 @@ export const ChatThreadScreen: React.FC<any> = ({ navigation, route }) => {
             <View style={[s.bubble, m.me ? s.mine : s.theirs]}>
               <Text style={[s.msg, m.me && { color: '#fff' }]}>{m.text}</Text>
               <View style={s.meta}>
-                <Text style={[s.time, m.me && { color: 'rgba(255,255,255,0.75)' }]}>{m.time}</Text>
-                {m.me ? <CheckCheck size={12} color="rgba(255,255,255,0.8)" /> : null}
+                <Text style={[s.time, m.me && { color: 'rgba(255,255,255,0.92)' }]}>{m.time}</Text>
+                {m.me ? <CheckCheck size={14} color="rgba(255,255,255,0.95)" /> : null}
               </View>
             </View>
           </View>
@@ -58,14 +58,14 @@ const s = StyleSheet.create({
   status: { fontFamily: fonts.body, fontSize: 10, color: colors.mint, textAlign: 'right', marginTop: 1 },
   body: { padding: space.screenX, gap: 8, paddingBottom: 16 },
   dayChip: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: colors.white, marginBottom: 8, ...softShadow },
-  dayText: { fontFamily: fonts.body, fontSize: 10, color: colors.muted },
+  dayText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted },
   wrap: { maxWidth: '82%' },
   bubble: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 10 },
   mine: { backgroundColor: colors.primary, borderBottomLeftRadius: 5 },
   theirs: { backgroundColor: colors.white, borderBottomRightRadius: 5, ...softShadow },
   msg: { fontFamily: fonts.body, fontSize: 13.5, color: colors.ink, textAlign: 'right', lineHeight: 21 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, justifyContent: 'flex-start' },
-  time: { fontFamily: fonts.body, fontSize: 9.5, color: colors.faint },
+  time: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted },
   quickRow: { flexDirection: 'row', gap: 6, paddingHorizontal: space.screenX, paddingBottom: 8 },
   quick: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: colors.white, ...softShadow },
   quickText: { fontFamily: fonts.body, fontSize: 10, color: colors.ink2 },

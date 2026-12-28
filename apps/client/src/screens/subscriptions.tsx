@@ -24,7 +24,7 @@ export const SubscriptionsScreen: React.FC<any> = ({ navigation }) => (
             </View>
             <Pill label={sub.status} tone={sub.status === 'نشط' ? 'mint' : 'neutral'} />
           </View>
-          <View style={{ marginTop: 14 }}>
+          <View style={{}}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
               <Text style={s.meta}>{sub.end}</Text>
               <Text style={s.pct}>{Math.round(sub.progress * 100)}%</Text>

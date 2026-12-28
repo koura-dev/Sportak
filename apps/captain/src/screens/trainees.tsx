@@ -31,7 +31,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
         </Pressable>
       </View>
 
-      <View style={{ marginTop: 16 }}>
+      <View style={{}}>
         <Field placeholder="ابحث باسم المتدرب أو الباقة" icon={<Search size={18} color={colors.textFaint} />} />
       </View>
 
@@ -53,7 +53,7 @@ export const TraineesScreen: React.FC<any> = ({ navigation }) => {
               <Pill label={statusMap[tr.status].label} tone={statusMap[tr.status].tone} />
             </View>
 
-            <View style={{ marginTop: 12, gap: 6 }}>
+            <View style={{ gap: 6 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={s.progressLabel}>تقدم البرنامج</Text>
                 <Text style={s.progressValue}>{Math.round(tr.progress * 100)}%</Text>

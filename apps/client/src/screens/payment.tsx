@@ -19,7 +19,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         <View style={{ width: 42 }} />
       </View>
 
-      <Card style={{ marginTop: 16 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={s.label}>حوّل المبلغ ده</Text>
           <Pill label={method} tone="primary" />
@@ -54,7 +54,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         )}
       </Pressable>
 
-      <Card style={{ marginTop: 14 }}>
+      <Card style={{}}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={s.icon}><Upload size={17} color={colors.amber} /></View>
           <View style={{ flex: 1 }}>
@@ -64,7 +64,7 @@ export const PaymentScreen: React.FC<any> = ({ navigation, route }) => {
         </View>
       </Card>
 
-      <View style={{ marginTop: 18 }}>
+      <View style={{}}>
         <Btn label="ابعت للكابتن للتأكيد" onPress={() => navigation?.navigate?.('PaymentPending')} />
       </View>
     </Screen>

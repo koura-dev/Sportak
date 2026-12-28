@@ -65,7 +65,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
           </View>
           <TrendingUp size={18} color={colors.success} />
         </View>
-        <View style={{ marginTop: 14 }}>
+        <View style={{}}>
           <Bars data={weightSeries} tone={colors.success} height={54} />
         </View>
       </Card>
@@ -90,7 +90,7 @@ export const TraineeProfileScreen: React.FC<any> = ({ navigation, route }) => {
             <Text style={s.progMeta}>{tr.sessionsDone} من {tr.sessionsTotal} حصة · 4 أيام في الأسبوع</Text>
           </View>
         </View>
-        <View style={{ marginTop: 12, gap: 6 }}>
+        <View style={{ gap: 6 }}>
           <Progress value={tr.sessionsDone / tr.sessionsTotal} />
           <Text style={[t.dim, { fontSize: 10.5 }]}>آخر تحديث للبرنامج: الأحد الماضي</Text>
         </View>
