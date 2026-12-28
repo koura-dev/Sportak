@@ -1,0 +1,126 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  BadgeCheck,
+  ChevronLeft,
+  CreditCard,
+  Dumbbell,
+  HelpCircle,
+  LogOut,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Star,
+  User,
+  Wallet,
+} from 'lucide-react-native';
+import { Avatar, Card, Pill, Screen, SectionTitle } from '../components/ui';
+import { captain } from '../data/mock';
+import { colors, fonts, radius, size, space } from '../theme/tokens';
+
+export const AccountScreen: React.FC<any> = ({ navigation }) => {
+  const groups = [
+    {
+      title: 'الشغل',
+      items: [
+        { id: 'i1', label: 'الباقات والأسعار', icon: <Dumbbell size={18} color={colors.accent} />, go: 'Plans', badge: '4 باقات' },
+        { id: 'i2', label: 'الأرباح والمحفظة', icon: <Wallet size={18} color={colors.success} />, go: 'Earnings', badge: '4,820 ج.م' },
+        { id: 'i3', label: 'تقييماتي', icon: <Star size={18} color={colors.warn} />, go: 'Reviews', badge: '4.8' },
+        { id: 'i4', label: 'الشهادات والنتايج', icon: <ShieldCheck size={18} color={colors.info} />, go: 'Certificates' },
+      ],
+    },
+    {
+      title: 'الحساب',
+      items: [
+        { id: 'i5', label: 'تعديل البروفايل', icon: <User size={18} color={colors.textDim} />, go: 'EditProfile' },
+        { id: 'i6', label: 'الإعدادات والإشعارات', icon: <SettingsIcon size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i7', label: 'طرق استلام الأرباح', icon: <CreditCard size={18} color={colors.textDim} />, go: 'Settings' },
+        { id: 'i8', label: 'المساعدة', icon: <HelpCircle size={18} color={colors.textDim} />, go: 'Settings' },
+      ],
+    },
+  ];
+
+  return (
+    <Screen scroll>
+      <View style={s.head}>
+        <Text style={s.title}>حسابي</Text>
+        <Pressable style={s.iconBtn} onPress={() => navigation?.navigate?.('Settings')}>
+          <SettingsIcon size={18} color={colors.textDim} />
+        </Pressable>
+      </View>
+
+      <Card style={{ marginTop: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Avatar name={captain.name} size={56} online />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Text style={s.name}>{captain.name}</Text>
+              <BadgeCheck size={16} color={colors.success} />
+            </View>
+            <Text style={s.role}>{captain.title}</Text>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 7 }}>
+              <Pill label={`${captain.rating} ★`} tone="warn" />
+              <Pill label={`${captain.reviews} تقييم`} tone="neutral" />
+            </View>
+          </View>
+        </View>
+
+        <View style={s.statsRow}>
+          {[
+            { l: 'متدربين', v: `${captain.trainees}` },
+            { l: 'سنين خبرة', v: `${captain.experience}` },
+            { l: 'أرباح الشهر', v: `${(captain.monthEarnings / 1000).toFixed(1)}k` },
+          ].map((x) => (
+            <View key={x.l} style={s.stat}>
+              <Text style={s.statValue}>{x.v}</Text>
+              <Text style={s.statLabel}>{x.l}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      {groups.map((g) => (
+        <View key={g.title}>
+          <SectionTitle title={g.title} />
+          <Card padded={false} style={{ overflow: 'hidden' }}>
+            {g.items.map((it, i) => (
+              <Pressable
+                key={it.id}
+                onPress={() => navigation?.navigate?.(it.go)}
+                style={[s.row, i < g.items.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.lineSoft }]}
+              >
+                <View style={s.rowIcon}>{it.icon}</View>
+                <Text style={s.rowLabel}>{it.label}</Text>
+                {it.badge ? <Pill label={it.badge} tone="neutral" /> : null}
+                <ChevronLeft size={16} color={colors.textFaint} />
+              </Pressable>
+            ))}
+          </Card>
+        </View>
+      ))}
+
+      <Pressable style={s.logout} onPress={() => navigation?.replace?.('Login')}>
+        <LogOut size={17} color={colors.danger} />
+        <Text style={s.logoutText}>تسجيل الخروج</Text>
+      </Pressable>
+      <Text style={s.version}>سبورتاك كابتن · الإصدار 1.0.0</Text>
+    </Screen>
+  );
+};
+
+const s = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14 },
+  title: { fontFamily: fonts.display, fontSize: 24, color: colors.text, textAlign: 'right' },
+  iconBtn: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  name: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text },
+  role: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 3 },
+  statsRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  stat: { flex: 1, alignItems: 'center', backgroundColor: colors.surfaceDown, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.lineSoft, paddingVertical: 10 },
+  statValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
+  statLabel: { fontFamily: fonts.body, fontSize: 10, color: colors.textFaint, marginTop: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 },
+  rowIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surfaceUp, alignItems: 'center', justifyContent: 'center' },
+  rowLabel: { flex: 1, fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 24, paddingVertical: 14, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(255,92,92,0.24)', backgroundColor: colors.dangerSoft },
+  logoutText: { fontFamily: fonts.bold, fontSize: size.small, color: colors.danger },
+  version: { fontFamily: fonts.body, fontSize: 10, color: colors.textFaint, textAlign: 'center', marginTop: 14 },
+});

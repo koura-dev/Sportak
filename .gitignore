@@ -26,3 +26,8 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+node_modules/
+dist/
+.expo/
+*.log
+apps/*/shots/
