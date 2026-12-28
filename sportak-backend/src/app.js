@@ -18,6 +18,7 @@ const progressRoutes = require('./routes/progress.routes');
 const chatRoutes = require('./routes/chat.routes');
 const reviewsRoutes = require('./routes/reviews.routes');
 const miscRoutes = require('./routes/misc.routes');
+const legal = require('./routes/legal.routes');
 
 function createApp() {
   const app = express();
@@ -43,6 +44,7 @@ function createApp() {
   );
 
   app.use(express.json({ limit: '256kb' }));
+  app.use('/', legal.router);
   app.use('/api', apiLimiter);
 
   // Tiny request log — enough to debug a phone pointed at the API.
