@@ -85,8 +85,10 @@ jobs:
               # 2. point buildTypes.release at it (only inside buildTypes)
               marker = 'buildTypes {'
               head, sep, tail = src.partition(marker)
+              # both the debug and release build types get the release keystore:
+              # the first signingConfig inside buildTypes belongs to the debug type.
               tail = re.sub(r'signingConfig\s+signingConfigs\.(debug|release)',
-                            'signingConfig signingConfigs.release', tail, count=1)
+                            'signingConfig signingConfigs.release', tail)
               groovy.write_text(head + sep + tail)
 
               text = groovy.read_text()
