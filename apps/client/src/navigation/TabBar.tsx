@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bookmark, CalendarCheck, Home, MessageCircle, User } from 'lucide-react-native';
 import { colors, fonts, radius, softShadow } from '../theme/tokens';
 
-const icons: Record<string, any> = { Home: Home, Subscriptions: CalendarCheck, Chat: MessageCircle, Saved: Bookmark, Profile: User };
+// SPORTAK FIX: Match the renamed Explore tab route.
+const icons: Record<string, any> = { Home: Home, Explore: CalendarCheck, Chat: MessageCircle, Saved: Bookmark, Profile: User };
 
 export const TabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
