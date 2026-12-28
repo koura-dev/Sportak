@@ -6,6 +6,8 @@ export { ProgramScreen } from './program';
 export { ChatListScreen } from './chat_list';
 export { ChatThreadScreen } from './chat_thread';
 export { AccountScreen } from './account';
+export { BookingScreen } from './booking';
+export { BookingsScreen } from './bookings';
 export { OnboardingScreen } from './onboarding';
 export { LoginScreen } from './login';
 export { SignupScreen } from './signup';

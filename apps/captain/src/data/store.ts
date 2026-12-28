@@ -394,6 +394,41 @@ export const certificates = {
   remove: (id: string) => api.delete<{ ok: boolean }>(`/api/certificates/${id}`),
 };
 
+/* ---------------------------------------------------------------- bookings */
+
+export type Booking = {
+  id: string;
+  captainId: string;
+  traineeId: string;
+  title: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  status: 'pending' | 'confirmed' | 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+  notes: string;
+  traineeName?: string;
+  captainName?: string;
+};
+
+export type AvailabilitySlot = { weekday: number; startTime: string; endTime: string };
+
+export const bookings = {
+  availability: (captainId: string) =>
+    api.get<{ weekly: AvailabilitySlot[]; slots: string[]; slotMinutes: number; horizonDays: number }>(
+      `/api/captains/${captainId}/availability`
+    ),
+  setAvailability: (weekly: AvailabilitySlot[]) => api.put<{ weekly: AvailabilitySlot[] }>('/api/captains/me/availability', { weekly }),
+  create: (input: { captainId: string; startsAt: string; title?: string; notes?: string }) =>
+    api.post<{ session: Booking }>('/api/bookings', input),
+  list: (params: { status?: string; upcoming?: boolean; past?: boolean } = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => value !== undefined && value !== '' && query.set(key, String(value)));
+    const suffix = query.toString() ? `?${query}` : '';
+    return api.get<{ bookings: Booking[] }>(`/api/bookings${suffix}`);
+  },
+  confirm: (id: string) => api.post<{ session: Booking }>(`/api/bookings/${id}/confirm`),
+  cancel: (id: string) => api.post<{ session: Booking }>(`/api/bookings/${id}/cancel`),
+};
+
 /* -------------------------------------------------------------------- misc */
 
 export const misc = {

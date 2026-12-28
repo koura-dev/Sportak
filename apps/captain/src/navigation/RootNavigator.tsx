@@ -5,6 +5,7 @@ import { TabBar } from './TabBar';
 import { colors } from '../theme/tokens';
 import {
   AccountScreen,
+  BookingsScreen,
   AddPlanScreen,
   CertificatesScreen,
   ChatListScreen,
@@ -87,6 +88,7 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Notifications" component={NotificationsScreen} />
     <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
     <Stack.Screen name="About" component={AboutScreen} />
+    <Stack.Screen name="Bookings" component={BookingsScreen} />
     <Stack.Screen name="Settings" component={SettingsScreen} />
     <Stack.Screen name="EditProfile" component={EditProfileScreen} />
     <Stack.Screen name="Certificates" component={CertificatesScreen} />

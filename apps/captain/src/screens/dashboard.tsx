@@ -172,7 +172,7 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {/* today */}
-      <SectionTitle title="حصة النهاردة" action={todayList.length ? `${todayList.length} مواعيد` : undefined} onPress={() => navigation?.navigate?.('Trainees')} />
+      <SectionTitle title="حصة النهاردة" action={todayList.length ? `${todayList.length} مواعيد` : 'الحجوزات'} onPress={() => navigation?.navigate?.('Bookings')} />
       {today.loading && !todayList.length ? (
         <SectionLoading />
       ) : today.error && !todayList.length ? (

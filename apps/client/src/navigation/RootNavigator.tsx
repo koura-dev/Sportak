@@ -4,7 +4,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TabBar } from './TabBar';
 import { colors } from '../theme/tokens';
 import {
-  AccountScreen, CaptainProfileScreen, ChatListScreen, ChatThreadScreen, CheckoutScreen, ExploreScreen, HomeScreen,
+  AccountScreen,
+  BookingScreen,
+  BookingsScreen, CaptainProfileScreen, ChatListScreen, ChatThreadScreen, CheckoutScreen, ExploreScreen, HomeScreen,
   LogMeasurementScreen, LoginScreen, MealPlanScreen, NotificationsScreen, OnboardingScreen, PaymentPendingScreen,
   PaymentScreen, ProgramScreen, ProgressScreen, RateCoachScreen, SettingsScreen, SignupScreen, SubscriptionDoneScreen,
   SubscriptionsScreen, WorkoutScreen,
@@ -49,6 +51,8 @@ export const RootNavigator: React.FC<{ initialRoute?: string }> = ({ initialRout
     <Stack.Screen name="Notifications" component={NotificationsScreen} />
     <Stack.Screen name="About" component={AboutScreen} />
     <Stack.Screen name="Settings" component={SettingsScreen} />
+    <Stack.Screen name="Booking" component={BookingScreen} />
+    <Stack.Screen name="Bookings" component={BookingsScreen} />
     <Stack.Screen name="Program" component={ProgramScreen} />
   </Stack.Navigator>
 );

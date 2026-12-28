@@ -211,6 +211,12 @@ export const CaptainProfileScreen: React.FC<any> = ({ navigation, route }) => {
               <Text style={s.stickyCur}>ج.م</Text>
             </View>
           </View>
+          <Btn
+            label="احجز حصة"
+            variant="soft"
+            style={{ flex: 1 }}
+            onPress={() => navigation?.navigate?.('Booking', { captainId: coach.id, captainName: coach.name })}
+          />
           <Btn label="اشترك دلوقتي" style={{ flex: 1 }} onPress={() => goCheckout(cheapest)} />
         </View>
       ) : null}

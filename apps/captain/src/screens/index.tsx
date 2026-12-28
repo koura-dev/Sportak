@@ -16,6 +16,7 @@ export { TraineeProgressScreen } from './trainee_progress';
 export { ChatListScreen } from './chat_list';
 export { ChatThreadScreen } from './chat_thread';
 export { AccountScreen } from './account';
+export { BookingsScreen } from './bookings';
 export { EarningsScreen } from './earnings';
 export { PlansScreen } from './plans';
 export { AddPlanScreen } from './add_plan';

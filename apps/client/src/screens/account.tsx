@@ -22,6 +22,7 @@ export const AccountScreen: React.FC<any> = ({ navigation }) => {
     { id: 'a1', label: 'برنامجي', icon: <Target size={17} color={colors.primary} />, go: 'Program' },
     { id: 'a2', label: 'متابعة القياسات', icon: <Target size={17} color={colors.mint} />, go: 'Progress' },
     { id: 'a3', label: 'اشتراكاتي', icon: <CreditCard size={17} color={colors.mint} />, go: 'Subscriptions' },
+    { id: 'a7', label: 'حجوزاتي', icon: <Target size={17} color={colors.primary} />, go: 'Bookings' },
     { id: 'a4', label: 'الخصوصية والأمان', icon: <Shield size={17} color={colors.ink2} />, go: 'Settings' },
     { id: 'a5', label: 'المساعدة', icon: <HelpCircle size={17} color={colors.ink2} />, go: 'Settings' },
     { id: 'a6', label: 'عن التطبيق', icon: <Shield size={17} color={colors.ink2} />, go: 'About' },
