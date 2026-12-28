@@ -12,7 +12,6 @@ export { RequestsScreen } from './requests';
 export { ProgramsScreen } from './programs';
 export { ProgramBuilderScreen } from './program_builder';
 export { TemplatesScreen } from './templates';
-export { AddExerciseScreen } from './add_exercise';
 export { TraineeProgressScreen } from './trainee_progress';
 export { ChatListScreen } from './chat_list';
 export { ChatThreadScreen } from './chat_thread';

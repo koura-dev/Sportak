@@ -1,64 +1,85 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Clock, MessageCircle } from 'lucide-react-native';
 import { Btn, Card, Pill, Ring, Screen } from '../components/ui';
-import { coaches } from '../data/mock';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { subscriptions } from '../data/store';
+import { useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, softShadow, space } from '../theme/tokens';
 
-export const PaymentPendingScreen: React.FC<any> = ({ navigation }) => (
-  <Screen bottomPad={60}>
-    <View style={s.center}>
-      <Ring size={96} stroke={7} value={0.66} color={colors.amber}>
-        <Clock size={34} color={colors.amber} />
-      </Ring>
-      <Text style={s.title}>في انتظار تأكيد الكابتن</Text>
-      <Text style={s.sub}>الكابتن بيراجع الإيصال، والتأكيد بياخد من دقايق لساعة.</Text>
-      <Pill label="الطلب #SP-4821" tone="neutral" style={{}} />
-    </View>
+type Sub = { id: string; status: string; captainName?: string; planName?: string; price: number; createdAt: string; receiptUrl: string | null };
 
-    <Card style={{ marginTop: 26 }}>
-      <Text style={s.cardTitle}>الخطوات</Text>
-      {[
-        { t: 'رفعت الإيصال', done: true },
-        { t: 'الكابتن يراجع التحويل', done: false, current: true },
-        { t: 'الاشتراك يتفعل والبرنامج يوصلك', done: false },
-      ].map((x, i) => (
-        <View key={x.t} style={s.step}>
-          <View style={[s.dot, x.done && { backgroundColor: colors.mint }, x.current && { backgroundColor: colors.amber }]}>
-            <Text style={s.dotText}>{x.done ? '✓' : i + 1}</Text>
+export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
+  const subId: string | undefined = route?.params?.subscriptionId;
+  const list = useApiResource<{ subscriptions: Sub[] }>(() => subscriptions.list() as Promise<{ subscriptions: Sub[] }>, {
+    subscriptions: [],
+  });
+
+  const rows = list.data.subscriptions || [];
+  const sub = (subId ? rows.find((s) => s.id === subId) : undefined) || rows.find((s) => s.status === 'pending') || null;
+
+  return (
+    <Screen scroll bottomPad={60}>
+      {list.loading && !rows.length ? (
+        <SectionLoading label="بنجيب حالة الطلب" />
+      ) : list.error && !rows.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : !sub ? (
+        <EmptyState title="مفيش طلب في الانتظار" hint="لو دفعت لكابتن، الطلب هيظهر هنا لحد ما يأكده" action={{ label: 'اشتراكاتي', onPress: () => navigation?.navigate?.('Subscriptions') }} />
+      ) : (
+        <>
+          <View style={s.center}>
+            <Ring size={96} stroke={7} value={sub.status === 'pending' ? 0.66 : 1} color={sub.status === 'pending' ? colors.amber : colors.mint}>
+              <Clock size={34} color={sub.status === 'pending' ? colors.amber : colors.mint} />
+            </Ring>
+            <Text style={s.title}>{sub.status === 'pending' ? 'في انتظار تأكيد الكابتن' : sub.status === 'active' ? 'اشتراكك اتفعّل' : 'الطلب اتقفل'}</Text>
+            <Text style={s.sub}>
+              {sub.status === 'pending'
+                ? 'الكابتن بيراجع التحويل، والتأكيد بياخد من دقايق لساعة.'
+                : sub.status === 'active'
+                ? 'الكابتن أكد الدفع، اشتراكك شغال دلوقتي.'
+                : 'الطلب مش في حالة انتظار دلوقتي. شوف اشتراكاتك للتفاصيل.'}
+            </Text>
+            <Pill label={`${sub.captainName || 'كابتن'} · ${sub.planName || 'باقة'}`} tone="neutral" style={{}} />
           </View>
-          <Text style={[s.stepText, x.done && { color: colors.ink }]}>{x.t}</Text>
-        </View>
-      ))}
-    </Card>
 
-    <Card style={{}}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={s.icon}><MessageCircle size={17} color={colors.primary} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.rowTitle}>{coaches[0].name}</Text>
-          <Text style={s.rowMeta}>متوسط الرد 12 دقيقة</Text>
-        </View>
-        <Btn label="شات" small variant="soft" onPress={() => navigation?.navigate?.('ChatThread', { chatId: 'c1' })} />
-      </View>
-    </Card>
+          <Card style={{ marginTop: 26 }}>
+            <Text style={s.cardTitle}>الخطوات</Text>
+            {[
+              { t: 'رفعت إثبات التحويل', done: Boolean(sub.receiptUrl) || sub.status !== 'pending' },
+              { t: 'الكابتن يراجع التحويل', done: sub.status === 'active', current: sub.status === 'pending' },
+              { t: 'الاشتراك يتفعل والبرنامج يوصلك', done: sub.status === 'active' },
+            ].map((x, i) => (
+              <View key={x.t} style={s.step}>
+                <View style={[s.dot, x.done && { backgroundColor: colors.mint }, x.current && { backgroundColor: colors.amber }]}>
+                  <Text style={s.dotText}>{x.done ? '✓' : i + 1}</Text>
+                </View>
+                <Text style={[s.stepText, x.done && { color: colors.ink }]}>{x.t}</Text>
+              </View>
+            ))}
+          </Card>
 
-    <View style={{}}>
-      <Btn label="تمام، هرجع للرئيسية" variant="soft" onPress={() => navigation?.replace?.('Tabs')} />
-    </View>
-  </Screen>
-);
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+            <Btn label="اشتراكاتي" variant="soft" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Subscriptions')} />
+            <Btn label="كلّم الكابتن" style={{ flex: 1 }} icon={<MessageCircle size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Chat')} />
+          </View>
+          <Pressable style={{ alignItems: 'center', marginTop: 14 }} onPress={list.refresh}>
+            <Text style={s.refresh}>حدّث الحالة</Text>
+          </Pressable>
+        </>
+      )}
+    </Screen>
+  );
+};
 
 const s = StyleSheet.create({
-  center: { alignItems: 'center', marginTop: 26, gap: 10 },
-  title: { fontFamily: fonts.display, fontSize: 21, color: colors.ink, textAlign: 'center', marginTop: 6 },
-  sub: { fontFamily: fonts.body, fontSize: size.small, color: colors.muted, textAlign: 'center', lineHeight: 20, paddingHorizontal: 20 },
-  cardTitle: { fontFamily: fonts.kufi, fontSize: size.h3 - 1, color: colors.ink, textAlign: 'right', marginBottom: 12 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  dot: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.lineSoft, alignItems: 'center', justifyContent: 'center' },
-  dotText: { fontFamily: fonts.bold, fontSize: 11, color: '#fff' },
+  center: { alignItems: 'center', marginTop: 30, gap: 10 },
+  title: { fontFamily: fonts.kufi, fontSize: size.h2, color: colors.ink, textAlign: 'center' },
+  sub: { fontFamily: fonts.body, fontSize: size.small, color: colors.muted, textAlign: 'center', lineHeight: 22, paddingHorizontal: 12 },
+  cardTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right', marginBottom: 12 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  dot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.bgTint, alignItems: 'center', justifyContent: 'center' },
+  dotText: { fontFamily: fonts.bold, fontSize: 10, color: '#fff' },
   stepText: { fontFamily: fonts.body, fontSize: size.small, color: colors.muted, textAlign: 'right', flex: 1 },
-  icon: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.ink, textAlign: 'right' },
-  rowMeta: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, textAlign: 'right', marginTop: 2 },
+  refresh: { fontFamily: fonts.medium, fontSize: size.tiny, color: colors.primary },
 });
