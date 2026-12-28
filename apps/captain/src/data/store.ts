@@ -375,6 +375,25 @@ export const reviews = {
   update: (id: string, input: { rating?: number; comment?: string }) => api.patch<{ review: Review }>(`/api/reviews/${id}`, input),
 };
 
+/* ------------------------------------------------------------- certificates */
+
+export type CaptainCertificate = {
+  id: string;
+  title: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewNote: string;
+  hasFile: boolean;
+  fileUrl: string;
+  createdAt: string | null;
+};
+
+export const certificates = {
+  mine: () => api.get<{ certificates: CaptainCertificate[] }>('/api/certificates/mine'),
+  upload: (input: { title: string; mimeType: string; fileName: string; dataBase64: string }) =>
+    api.post<{ certificate: CaptainCertificate }>('/api/certificates', input),
+  remove: (id: string) => api.delete<{ ok: boolean }>(`/api/certificates/${id}`),
+};
+
 /* -------------------------------------------------------------------- misc */
 
 export const misc = {

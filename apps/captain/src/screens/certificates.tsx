@@ -1,26 +1,104 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, BadgeCheck, FileText } from 'lucide-react-native';
-import { Card, Pill, Screen, SectionTitle } from '../components/ui';
+import React, { useState } from 'react';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { ArrowRight, BadgeCheck, FileText, Plus, Trash2 } from 'lucide-react-native';
+import { Btn, Card, Field, Pill, Screen, SectionTitle } from '../components/ui';
 import { EmptyState, ErrorState, SectionLoading } from '../components/states';
-import { captains } from '../data/store';
-import { useApiResource } from '../data/useApi';
+import { captains, certificates as certificatesApi } from '../data/store';
+import type { CaptainCertificate } from '../data/store';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, radius, size, space } from '../theme/tokens';
-import { notAvailable } from '../components/notice';
 
-type Profile = { captain: { id: string; name: string; verified: boolean }; certificates: { id: string; title: string; fileUrl: string }[] };
+const statusPill = (status: CaptainCertificate['status']) => {
+  if (status === 'approved') return { label: 'مقبولة', tone: 'success' as const };
+  if (status === 'rejected') return { label: 'مرفوضة', tone: 'danger' as const };
+  return { label: 'في انتظار المراجعة', tone: 'warn' as const };
+};
 
 export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
-  const me = useApiResource<{ user: { id: string; name: string } } | null>(() => captains.me() as any, null);
-  const captainId = me.data?.user?.id;
-  const profile = useApiResource<Profile | null>(
-    () => (captainId ? (captains.profile(captainId) as unknown as Promise<Profile>) : Promise.resolve(null)),
-    null,
-    [captainId]
-  );
+  const me = useApiResource<{ user: { name: string; verified: boolean; emailVerified: boolean } } | null>(() => captains.me() as any, null);
+  const list = useApiResource<{ certificates: CaptainCertificate[] }>(() => certificatesApi.mine() as Promise<{ certificates: CaptainCertificate[] }>, {
+    certificates: [],
+  });
+  const upload = useApiAction(certificatesApi.upload);
+  const remove = useApiAction(certificatesApi.remove);
 
-  const data = profile.data;
-  const certs = data?.certificates || [];
+  const [formOpen, setFormOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [file, setFile] = useState<{ uri: string; base64: string; mimeType: string; fileName: string } | null>(null);
+
+  const rows = list.data.certificates || [];
+  const approved = rows.filter((c) => c.status === 'approved').length;
+
+  const pick = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('محتاجين إذن الصور', 'عشان ترفع شهادة، لازم تسمح للتطبيق يفتح صورك');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.7,
+      base64: true,
+      allowsMultipleSelection: false,
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    if (!asset.base64) {
+      Alert.alert('مش قادرين نقرا الصورة', 'جرّب صورة تانية');
+      return;
+    }
+    const mimeType = asset.mimeType || 'image/jpeg';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+      Alert.alert('نوع الملف مش مدعوم', 'ارفع صورة JPG أو PNG');
+      return;
+    }
+    // The API caps uploads at 3 MB, and base64 adds about a third.
+    if (asset.base64.length * 0.75 > 3 * 1024 * 1024) {
+      Alert.alert('الصورة كبيرة', 'اختار صورة أصغر من 3 ميجا');
+      return;
+    }
+    setFile({ uri: asset.uri, base64: asset.base64, mimeType, fileName: asset.fileName || 'certificate.jpg' });
+  };
+
+  const submit = async () => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      Alert.alert('اسم الشهادة ناقص', 'اكتب اسم الشهادة');
+      return;
+    }
+    if (!file) {
+      Alert.alert('مفيش صورة', 'اختار صورة الشهادة الأول');
+      return;
+    }
+    const res = await upload.run({ title: cleanTitle, mimeType: file.mimeType, fileName: file.fileName, dataBase64: file.base64 });
+    if (res) {
+      setTitle('');
+      setFile(null);
+      setFormOpen(false);
+      list.refresh();
+      Alert.alert('تم الإرسال', 'شهادتك في انتظار مراجعة فريق سبورتك');
+    } else {
+      Alert.alert('مش عارفين نرفع الشهادة', upload.error || 'حاول تاني');
+    }
+  };
+
+  const confirmDelete = (certificate: CaptainCertificate) => {
+    Alert.alert('تحذف الشهادة؟', 'هتتشال من حسابك ومن بروفايلك', [
+      { text: 'رجوع', style: 'cancel' },
+      {
+        text: 'احذف',
+        style: 'destructive',
+        onPress: async () => {
+          const ok = await remove.run(certificate.id);
+          if (ok) list.refresh();
+          else Alert.alert('مش عارفين نحذف', remove.error || 'حاول تاني');
+        },
+      },
+    ]);
+  };
+
+  const user = me.data?.user;
 
   return (
     <Screen scroll>
@@ -29,52 +107,88 @@ export const CertificatesScreen: React.FC<any> = ({ navigation }) => {
           <ArrowRight size={20} color={colors.textDim} />
         </Pressable>
         <Text style={s.title}>الشهادات</Text>
-        <View style={{ width: 40 }} />
+        <Pressable style={s.back} onPress={() => setFormOpen((v) => !v)}>
+          <Plus size={18} color={colors.accent} />
+        </Pressable>
       </View>
 
-      <Card tone="accent" style={{}}>
+      <Card tone="accent">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <BadgeCheck size={20} color={data?.captain.verified ? colors.success : colors.textFaint} />
+          <BadgeCheck size={20} color={user?.verified ? colors.success : colors.textFaint} />
           <View style={{ flex: 1 }}>
-            <Text style={s.okTitle}>{data?.captain.verified ? 'حسابك موثّق' : 'حسابك لسه مش موثّق'}</Text>
+            <Text style={s.okTitle}>{user?.verified ? 'حسابك موثّق' : 'حسابك لسه مش موثّق'}</Text>
             <Text style={s.okSub}>
-              {data?.captain.verified
+              {user?.verified
                 ? 'العلامة ظاهرة للمتدربين على بروفايلك'
-                : 'التوثيق بيتعمل من فريق سبورتك بعد مراجعة بياناتك'}
+                : approved > 0
+                ? 'عندك شهادة مقبولة — التوثيق بيتفعل من فريق سبورتك بعد المراجعة'
+                : 'ارفع شهادة معتمدة، وفريق سبورتك بيراجعها ويفعّل التوثيق'}
             </Text>
           </View>
         </View>
       </Card>
 
+      {formOpen ? (
+        <Card>
+          <Text style={s.formTitle}>شهادة جديدة</Text>
+          <View style={{ gap: 10, marginTop: 10 }}>
+            <Field label="اسم الشهادة" placeholder="مثال: ISSA Personal Trainer" value={title} onChangeText={setTitle} />
+            <Pressable style={s.picker} onPress={pick}>
+              {file ? (
+                <Image source={{ uri: file.uri }} style={s.preview} />
+              ) : (
+                <>
+                  <FileText size={20} color={colors.accent} />
+                  <Text style={s.pickerText}>اختار صورة الشهادة (JPG أو PNG، أقل من 3 ميجا)</Text>
+                </>
+              )}
+            </Pressable>
+            {file ? (
+              <Pressable onPress={() => setFile(null)}>
+                <Text style={s.removeFile}>شيل الصورة واختار غيرها</Text>
+              </Pressable>
+            ) : null}
+            <Btn label={upload.busy ? 'بنرفع…' : 'ارفع للمراجعة'} full onPress={upload.busy ? undefined : submit} />
+          </View>
+        </Card>
+      ) : null}
+
       <SectionTitle title="شهاداتك" />
-      {profile.loading && !data ? (
+      {list.loading && !rows.length ? (
         <SectionLoading label="بنجيب شهاداتك" />
-      ) : profile.error && !data ? (
-        <ErrorState message={profile.error} onRetry={profile.refresh} />
-      ) : certs.length === 0 ? (
-        <EmptyState title="مفيش شهادات مسجلة" hint="رفع الشهادات لسه مش متاح من التطبيق. كلّم فريق سبورتك وهم هيرفعوها لك." />
+      ) : list.error && !rows.length ? (
+        <ErrorState message={list.error} onRetry={list.refresh} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title="مفيش شهادات"
+          hint="ارفع شهادة معتمدة (ISSA أو أي شهادة تدريب) وفريق سبورتك هيراجعها"
+          action={{ label: 'ارفع شهادة', onPress: () => setFormOpen(true) }}
+        />
       ) : (
         <View style={{ gap: 10 }}>
-          {certs.map((c) => (
-            <Card key={c.id}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-                <View style={s.icon}><FileText size={17} color={colors.info} /></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.certTitle}>{c.title}</Text>
-                  <Text style={s.certMeta}>مرفوعة على حسابك</Text>
+          {rows.map((c) => {
+            const pill = statusPill(c.status);
+            return (
+              <Card key={c.id}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+                  <View style={s.icon}><FileText size={17} color={colors.info} /></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.certTitle}>{c.title}</Text>
+                    <Text style={s.certMeta}>{c.createdAt ? new Date(c.createdAt).toLocaleDateString('ar-EG') : ''}</Text>
+                  </View>
+                  <Pill label={pill.label} tone={pill.tone} />
+                  <Pressable hitSlop={8} onPress={() => confirmDelete(c)}>
+                    <Trash2 size={15} color={colors.textFaint} />
+                  </Pressable>
                 </View>
-                <Pill label="مضافة" tone="success" />
-              </View>
-            </Card>
-          ))}
+                {c.status === 'rejected' && c.reviewNote ? (
+                  <Text style={s.reason}>سبب الرفض: {c.reviewNote}</Text>
+                ) : null}
+              </Card>
+            );
+          })}
         </View>
       )}
-
-      <View style={{ marginTop: 16 }}>
-        <Pressable onPress={() => notAvailable('رفع شهادة')} style={s.upload}>
-          <Text style={s.uploadText}>ارفع شهادة — قريب</Text>
-        </Pressable>
-      </View>
     </Screen>
   );
 };
@@ -85,9 +199,13 @@ const s = StyleSheet.create({
   title: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text },
   okTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
   okSub: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 3, lineHeight: 19 },
+  formTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
+  picker: { alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 18, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.surface, minHeight: 90 },
+  pickerText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'center', paddingHorizontal: 12 },
+  preview: { width: '100%', height: 160, borderRadius: radius.sm },
+  removeFile: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.danger, textAlign: 'center' },
   icon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.infoSoft, alignItems: 'center', justifyContent: 'center' },
   certTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
   certMeta: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
-  upload: { alignItems: 'center', paddingVertical: 14, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line },
-  uploadText: { fontFamily: fonts.medium, fontSize: size.small, color: colors.textDim },
+  reason: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.danger, textAlign: 'right', marginTop: 10, lineHeight: 19 },
 });
