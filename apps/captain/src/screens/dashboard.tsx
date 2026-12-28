@@ -1,21 +1,12 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Bell,
-  CalendarClock,
-  ChevronLeft,
-  Dumbbell,
-  Plus,
-  Star,
-  UserPlus,
-  Users,
-  Wallet,
-} from 'lucide-react-native';
-import { Avatar, Bars, Btn, Card, Pill, Ring, Screen, SectionTitle, StatTile, t } from '../components/ui';
-import { captain, requests, todaySessions, weekVolume } from '../data/mock';
+import { Bell, CalendarClock, ChevronLeft, Dumbbell, Plus, Star, UserPlus, Users, Wallet } from 'lucide-react-native';
+import { Avatar, Btn, Card, Pill, Screen, SectionTitle, StatTile } from '../components/ui';
+import { EmptyState, ErrorState, SectionLoading } from '../components/states';
+import { captains, sessions, subscriptions } from '../data/store';
+import { useApiAction, useApiResource } from '../data/useApi';
 import { colors, fonts, gradients, radius, size, space } from '../theme/tokens';
-import { notAvailable } from '../components/notice';
 
 const quick = [
   { id: 'q1', label: 'برنامج جديد', icon: <Dumbbell size={19} color={colors.accent} />, go: 'ProgramBuilder' },
@@ -24,27 +15,91 @@ const quick = [
   { id: 'q4', label: 'الأرباح', icon: <Wallet size={19} color={colors.warn} />, go: 'Earnings' },
 ];
 
+const WEEK_LETTERS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+};
+
+const endOfToday = () => {
+  const d = new Date();
+  d.setHours(23, 59, 59, 999);
+  return d.toISOString();
+};
+
+const clock = (iso: string) => {
+  const d = new Date(iso);
+  const h = d.getHours();
+  const m = d.getMinutes();
+  const suffix = h >= 12 ? 'م' : 'ص';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh}:${String(m).padStart(2, '0')} ${suffix}`;
+};
+
+type Dash = {
+  captain: { id: string; name: string; avatarUrl: string | null; rating: number | null; reviewsCount: number | null; verified: boolean };
+  counts: { activeSubscriptions: number; pendingRequests: number; todaySessions: number };
+  earnings: { thisMonth: number; lastMonth: number; pending: number };
+  week: { day: string; sessions: number }[];
+};
+
+type Sub = { id: string; traineeName?: string; planName?: string; price: number; createdAt: string; status: string };
+
 export const DashboardScreen: React.FC<any> = ({ navigation }) => {
-  const growth = Math.round(((captain.monthEarnings - captain.lastMonthEarnings) / captain.lastMonthEarnings) * 100);
-  const goal = captain.monthEarnings / 17000;
+  const dash = useApiResource<Dash | null>(() => captains.dashboard() as Promise<Dash>, null);
+  const today = useApiResource<{ sessions: any[] }>(() => sessions.list({ from: startOfToday(), to: endOfToday() }), { sessions: [] });
+  const pending = useApiResource<{ subscriptions: Sub[] }>(() => subscriptions.list('pending') as Promise<{ subscriptions: Sub[] }>, {
+    subscriptions: [],
+  });
+  const approve = useApiAction(subscriptions.approve);
+  const reject = useApiAction(subscriptions.reject);
+
+  const data = dash.data;
+  const todayList = today.data.sessions || [];
+  const requests = pending.data.subscriptions || [];
+
+  const weekBars = useMemo(() => {
+    const rows = data?.week?.length ? data.week : [];
+    const max = Math.max(...rows.map((r) => r.sessions), 1);
+    return rows.map((r) => ({ value: r.sessions, height: Math.max(6, (r.sessions / max) * 24), letter: WEEK_LETTERS[new Date(r.day).getDay()] }));
+  }, [data?.week]);
+
+  const growth =
+    data && data.earnings.lastMonth > 0
+      ? Math.round(((data.earnings.thisMonth - data.earnings.lastMonth) / data.earnings.lastMonth) * 100)
+      : null;
+
+  const decide = async (id: string, ok: boolean) => {
+    const result = ok ? await approve.run(id) : await reject.run(id);
+    if (result) {
+      await Promise.all([pending.refresh(), dash.refresh(), today.refresh()]);
+    } else {
+      Alert.alert('مش عارفين ننفّذ الطلب', approve.error || reject.error || 'حاول تاني بعد شوية');
+    }
+  };
+
+  if (dash.loading && !data) return <Screen scroll><SectionLoading label="بنجيب بياناتك" /></Screen>;
+  if (dash.error && !data) return <Screen scroll><ErrorState message={dash.error} onRetry={dash.refresh} /></Screen>;
+  if (!data) return <Screen scroll><EmptyState title="مفيش بيانات لسه" hint="حاول تحدّث الصفحة" action={{ label: 'تحديث', onPress: dash.refresh }} /></Screen>;
 
   return (
     <Screen scroll>
       {/* top bar */}
       <View style={s.topBar}>
         <View style={s.userRow}>
-          <Avatar name={captain.name} size={46} online />
+          <Avatar name={data.captain.name} size={46} online />
           <View>
             <Text style={s.hello}>مساء الخير، كابتن</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={s.name}>{captain.name}</Text>
-              <View style={s.verified} />
+              <Text style={s.name}>{data.captain.name}</Text>
+              {data.captain.verified ? <View style={s.verified} /> : null}
             </View>
           </View>
         </View>
         <Pressable style={s.bell} onPress={() => navigation?.navigate?.('Notifications')}>
           <Bell size={19} color={colors.textDim} />
-          <View style={s.bellDot} />
         </Pressable>
       </View>
 
@@ -54,50 +109,56 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
           <View style={{ flex: 1 }}>
             <Text style={s.heroLabel}>أرباح الشهر</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
-              <Text style={s.heroValue}>{captain.monthEarnings.toLocaleString('en-US')}</Text>
+              <Text style={s.heroValue}>{data.earnings.thisMonth.toLocaleString('en-US')}</Text>
               <Text style={s.heroCur}>ج.م</Text>
             </View>
             <View style={s.deltaRow}>
-              <Pill label={`+${growth}%`} tone="success" />
-              <Text style={s.deltaText}>عن الشهر اللي فات</Text>
+              {growth === null ? (
+                <Text style={s.deltaText}>أول شهر ليك على سبورتك</Text>
+              ) : (
+                <>
+                  <Pill label={`${growth >= 0 ? '+' : ''}${growth}%`} tone={growth >= 0 ? 'success' : 'warn'} />
+                  <Text style={s.deltaText}>عن الشهر اللي فات</Text>
+                </>
+              )}
             </View>
           </View>
-          <Ring size={78} stroke={7} value={goal} color={colors.accent}>
-            <Text style={s.ringValue}>{Math.round(goal * 100)}%</Text>
-            <Text style={s.ringLabel}>الهدف</Text>
-          </Ring>
+          <View style={s.pendingBox}>
+            <Text style={s.heroLabelSmall}>مستحق</Text>
+            <Text style={s.pendingValue}>{data.earnings.pending.toLocaleString('en-US')}</Text>
+            <Text style={s.heroLabelSmall}>ج.م</Text>
+          </View>
         </View>
         <View style={s.heroDivider} />
         <View style={s.heroBottom}>
           <View style={{ flex: 1 }}>
-            <Text style={s.heroLabelSmall}>حصة الأسبوع</Text>
-            <Text style={s.heroSmall}>24 من 30 حصة</Text>
+            <Text style={s.heroLabelSmall}>حصص آخر 7 أيام</Text>
+            <Text style={s.heroSmall}>
+              {data.week.reduce((sum, d) => sum + d.sessions, 0)} حصة
+            </Text>
           </View>
           <View style={s.weekChart}>
-            {weekVolume.map((v, i) => {
-              const maxV = Math.max(...weekVolume, 1);
-              return (
-                <View key={i} style={s.barCol}>
-                  <View
-                    style={[
-                      s.bar,
-                      { height: Math.max(6, (v / maxV) * 24) },
-                      i === weekVolume.length - 1 && { backgroundColor: colors.accent },
-                    ]}
-                  />
-                  <Text style={[s.barLabel, i === weekVolume.length - 1 && { color: colors.text }]}>{['س','ح','ن','ث','ر','خ','ج'][i]}</Text>
-                </View>
-              );
-            })}
+            {weekBars.map((bar, i) => (
+              <View key={i} style={s.barCol}>
+                <View style={[s.bar, { height: bar.height }, i === weekBars.length - 1 && { backgroundColor: colors.accent }]} />
+                <Text style={[s.barLabel, i === weekBars.length - 1 && { color: colors.text }]}>{bar.letter}</Text>
+              </View>
+            ))}
           </View>
         </View>
       </LinearGradient>
 
       {/* stats */}
       <View style={s.statsRow}>
-        <StatTile label="متدربين نشطين" value={`${captain.activeTrainees}`} hint="+2 هذا الأسبوع" icon={<Users size={15} color={colors.textFaint} />} />
-        <StatTile label="طلبات جديدة" value={`${captain.newRequests}`} hint="محتاجة ردك" hintTone={colors.warn} icon={<UserPlus size={15} color={colors.textFaint} />} />
-        <StatTile label="التقييم" value={`${captain.rating}`} hint={`${captain.reviews} تقييم`} hintTone={colors.textDim} icon={<Star size={15} color={colors.textFaint} />} />
+        <StatTile label="متدربين نشطين" value={`${data.counts.activeSubscriptions}`} hint="اشتراك شغّال" icon={<Users size={15} color={colors.textFaint} />} />
+        <StatTile label="طلبات جديدة" value={`${data.counts.pendingRequests}`} hint="محتاجة ردك" hintTone={colors.warn} icon={<UserPlus size={15} color={colors.textFaint} />} />
+        <StatTile
+          label="التقييم"
+          value={data.captain.rating ? String(data.captain.rating) : '—'}
+          hint={data.captain.reviewsCount ? `${data.captain.reviewsCount} تقييم` : 'مفيش تقييمات'}
+          hintTone={colors.textDim}
+          icon={<Star size={15} color={colors.textFaint} />}
+        />
       </View>
 
       {/* quick actions */}
@@ -111,59 +172,80 @@ export const DashboardScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {/* today */}
-      <SectionTitle title="حصة النهاردة" action={`${todaySessions.length} مواعيد`} onPress={() => navigation?.navigate?.('Trainees')} />
-      <Card padded={false} style={{ overflow: 'hidden' }}>
-        {todaySessions.map((sess, i) => (
-          <Pressable
-            key={sess.id}
-            onPress={() => navigation?.navigate?.('TraineeProfile', { traineeId: 't1' })}
-            style={[s.session, i < todaySessions.length - 1 && s.sessionBorder]}
-          >
-            <View style={s.timeChip}>
-              <Text style={s.timeText}>{sess.time}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.sessName}>{sess.name}</Text>
-              <Text style={s.sessKind}>{sess.kind} · {sess.place}</Text>
-            </View>
-            <ChevronLeft size={18} color={colors.textFaint} />
-          </Pressable>
-        ))}
-      </Card>
+      <SectionTitle title="حصة النهاردة" action={todayList.length ? `${todayList.length} مواعيد` : undefined} onPress={() => navigation?.navigate?.('Trainees')} />
+      {today.loading && !todayList.length ? (
+        <SectionLoading />
+      ) : today.error && !todayList.length ? (
+        <ErrorState message={today.error} onRetry={today.refresh} />
+      ) : todayList.length === 0 ? (
+        <EmptyState title="مفيش حصص النهاردة" hint="أي حصة تحجزها للمتدربين هتظهر هنا" />
+      ) : (
+        <Card padded={false} style={{ overflow: 'hidden' }}>
+          {todayList.map((sess, i) => (
+            <Pressable
+              key={sess.id}
+              onPress={() => navigation?.navigate?.('TraineeProfile', { traineeId: sess.traineeId })}
+              style={[s.session, i < todayList.length - 1 && s.sessionBorder]}
+            >
+              <View style={s.timeChip}>
+                <Text style={s.timeText}>{clock(sess.scheduledAt)}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.sessName}>{sess.traineeName || sess.title || 'حصة'}</Text>
+                <Text style={s.sessKind}>{sess.title || 'حصة تدريب'} · {sess.durationMinutes} دقيقة</Text>
+              </View>
+              <ChevronLeft size={18} color={colors.textFaint} />
+            </Pressable>
+          ))}
+        </Card>
+      )}
 
       {/* requests */}
-      <SectionTitle title="طلبات محتاجة ردك" action="الكل" onPress={() => navigation?.navigate?.('Requests')} />
-      <View style={{ gap: 10 }}>
-        {requests.slice(0, 2).map((r) => (
-          <Card key={r.id} onPress={() => navigation?.navigate?.('Requests')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Avatar name={r.name} size={40} />
-              <View style={{ flex: 1 }}>
-                <Text style={s.reqName}>{r.name}</Text>
-                <Text style={s.reqPlan}>{r.plan}</Text>
+      <SectionTitle title="طلبات محتاجة ردك" action={requests.length ? 'الكل' : undefined} onPress={() => navigation?.navigate?.('Requests')} />
+      {pending.loading && !requests.length ? (
+        <SectionLoading />
+      ) : pending.error && !requests.length ? (
+        <ErrorState message={pending.error} onRetry={pending.refresh} />
+      ) : requests.length === 0 ? (
+        <EmptyState title="مفيش طلبات جديدة" hint="أول ما حد يطلب باقة منك هتلاقيها هنا" />
+      ) : (
+        <View style={{ gap: 10 }}>
+          {requests.slice(0, 3).map((r) => (
+            <Card key={r.id} onPress={() => navigation?.navigate?.('Requests')}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Avatar name={r.traineeName || 'متدرب'} size={40} />
+                <View style={{ flex: 1 }}>
+                  <Text style={s.reqName}>{r.traineeName || 'متدرب'}</Text>
+                  <Text style={s.reqPlan}>{r.planName || 'باقة'}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-start' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+                    <Text style={s.reqPrice}>{r.price.toLocaleString('en-US')}</Text>
+                    <Text style={s.reqCur}>ج.م</Text>
+                  </View>
+                  <Text style={s.reqWhen}>{new Date(r.createdAt).toLocaleDateString('ar-EG')}</Text>
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-start' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}><Text style={s.reqPrice}>{r.price.toLocaleString('en-US')}</Text><Text style={s.reqCur}>ج.م</Text></View>
-                <Text style={s.reqWhen}>{r.when}</Text>
+              <View style={s.reqActions}>
+                <Btn label="قبول" small style={{ flex: 1 }} onPress={() => decide(r.id, true)} />
+                <Btn label="رفض" small variant="ghost" style={{ flex: 1 }} onPress={() => decide(r.id, false)} />
               </View>
-            </View>
-            <View style={s.reqActions}>
-              <Btn label="قبول" small style={{ flex: 1 }} onPress={() => notAvailable()} />
-              <Btn label="رفض" small variant="ghost" style={{ flex: 1 }} onPress={() => notAvailable()} />
-            </View>
-          </Card>
-        ))}
-      </View>
+            </Card>
+          ))}
+        </View>
+      )}
 
       {/* next payout */}
       <Card style={s.payout}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={s.payoutIcon}><CalendarClock size={18} color={colors.success} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.payoutTitle}>التحويل الجاي: الخميس</Text>
-            <Text style={s.payoutSub}>متاح للسحب {captain.balance.toLocaleString('en-US')} ج.م</Text>
+            <Text style={s.payoutTitle}>مستحقاتك</Text>
+            <Text style={s.payoutSub}>{data.earnings.pending.toLocaleString('en-US')} ج.م في انتظار التحصيل</Text>
           </View>
-          <Text style={[t.link, { color: colors.success }]}>سحب</Text>
+          <Pressable onPress={() => navigation?.navigate?.('Earnings')}>
+            <Text style={[s.link, { color: colors.success }]}>التفاصيل</Text>
+          </Pressable>
         </View>
       </Card>
     </Screen>
@@ -177,7 +259,6 @@ const s = StyleSheet.create({
   name: { fontFamily: fonts.kufi, fontSize: size.h3, color: colors.text },
   verified: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success },
   bell: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  bellDot: { position: 'absolute', top: 10, left: 11, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent },
 
   hero: { marginTop: 18, borderRadius: radius.xl, padding: space.x4, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -186,8 +267,8 @@ const s = StyleSheet.create({
   heroCur: { fontFamily: fonts.medium, fontSize: size.small, color: colors.textDim, marginBottom: 8 },
   deltaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   deltaText: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim },
-  ringValue: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  ringLabel: { fontFamily: fonts.body, fontSize: 9, color: colors.textFaint },
+  pendingBox: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: colors.line },
+  pendingValue: { fontFamily: fonts.display, fontSize: 18, color: colors.text },
   heroDivider: { height: 1, backgroundColor: colors.line, marginVertical: space.x3 },
   heroBottom: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   weekChart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', width: 128 },
@@ -206,8 +287,8 @@ const s = StyleSheet.create({
 
   session: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: space.x3 },
   sessionBorder: { borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
-  timeChip: { width: 62, height: 38, borderRadius: 11, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine, alignItems: 'center', justifyContent: 'center' },
-  timeText: { fontFamily: fonts.kufi, fontSize: 11.5, color: colors.accent },
+  timeChip: { width: 68, height: 38, borderRadius: 11, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine, alignItems: 'center', justifyContent: 'center' },
+  timeText: { fontFamily: fonts.kufi, fontSize: 11, color: colors.accent },
   sessName: { fontFamily: fonts.medium, fontSize: size.body, color: colors.text, textAlign: 'right' },
   sessKind: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textFaint, textAlign: 'right', marginTop: 2 },
 
@@ -222,4 +303,5 @@ const s = StyleSheet.create({
   payoutIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.successSoft, alignItems: 'center', justifyContent: 'center' },
   payoutTitle: { fontFamily: fonts.medium, fontSize: size.small, color: colors.text, textAlign: 'right' },
   payoutSub: { fontFamily: fonts.body, fontSize: size.tiny, color: colors.textDim, textAlign: 'right', marginTop: 2 },
+  link: { fontFamily: fonts.medium, fontSize: size.small },
 });
