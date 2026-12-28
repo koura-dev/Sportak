@@ -62,7 +62,7 @@ export const PaymentPendingScreen: React.FC<any> = ({ navigation, route }) => {
 
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
             <Btn label={t('اشتراكاتي')} variant="soft" style={{ flex: 1 }} onPress={() => navigation?.navigate?.('Subscriptions')} />
-            <Btn label={t('كلّم الكابتن')} style={{ flex: 1 }} icon={<MessageCircle size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Chat')} />
+            <Btn label={t('كلّم الكابتن')} style={{ flex: 1 }} icon={<MessageCircle size={16} color="#fff" />} onPress={() => navigation?.navigate?.('Tabs', { screen: 'Chat' })} />
           </View>
           <Pressable style={{ alignItems: 'center', marginTop: 14 }} onPress={list.refresh}>
             <Text style={s.refresh}>{t('حدّث الحالة')}</Text>
