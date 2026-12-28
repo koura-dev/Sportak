@@ -103,10 +103,7 @@ async function send(path: string, options: RequestOptions, token: string | null)
 async function refreshTokens(): Promise<boolean> {
   if (!refreshToken) return false;
   try {
-    const { response, payload } = await send('/api/auth/refresh', {
-      method: 'POST',
-      body: { refreshToken },
-    });
+    const { response, payload } = await send('/api/auth/refresh', { method: 'POST', body: { refreshToken } }, null);
     if (!response.ok || !payload?.tokens) {
       await clearSession();
       return false;
