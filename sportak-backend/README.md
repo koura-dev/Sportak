@@ -153,6 +153,18 @@ so authorisation is identical on both paths.
 Free tiers are fine for a demo and for the first few users. They are not enough for real
 traffic: no backups, sleeping instances and no SLA.
 
+## Google sign-in credentials
+
+- Google Cloud project: **sportak** (project id `grounded-vista-519114-v4`), on mohmedkoura400@gmail.com.
+- OAuth consent screen: External, in testing mode. Only the test users listed there can sign in
+  until the app is published.
+- Web client id (the backend audience, and the `webClientId` the apps pass to Google):
+  `403919180497-mnh9gbnou0r529e6q883iv30d2ev6ih8.apps.googleusercontent.com`
+- Android clients are created per package name with the SHA-1 of the EAS keystore; they are
+  only needed for the app side, not for the backend.
+
+The client secret is not used: the backend verifies ID tokens, it never exchanges a code.
+
 ## Connecting the apps
 
 Both apps read one value: `EXPO_PUBLIC_API_URL`. That is the only server detail that ships
