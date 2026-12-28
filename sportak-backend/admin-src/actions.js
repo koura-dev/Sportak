@@ -381,6 +381,8 @@ document.addEventListener('click', function (event) {
     modalForm(
       t('تعديل حجز', 'Edit booking'),
       field(t('الحالة', 'Status'), 'status', bookingStatus, { type: 'select', options: [
+        { value: 'pending', label: t('بانتظار التأكيد', 'Pending') },
+        { value: 'confirmed', label: t('مؤكد', 'Confirmed') },
         { value: 'scheduled', label: t('محجوز', 'Scheduled') },
         { value: 'completed', label: t('خلصت', 'Completed') },
         { value: 'cancelled', label: t('ملغي', 'Cancelled') },

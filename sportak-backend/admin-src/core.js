@@ -125,6 +125,8 @@ var STATUS = {
   resolved: ['اتحل', 'Resolved', 'green'],
   dismissed: ['مرفوض', 'Dismissed', 'gray'],
   closed: ['مقفول', 'Closed', 'gray'],
+  pending_booking: ['بانتظار التأكيد', 'Awaiting confirmation', 'amber'],
+  confirmed: ['مؤكد', 'Confirmed', 'green'],
   scheduled: ['محجوز', 'Scheduled', 'blue'],
   completed: ['خلصت', 'Completed', 'green'],
   no_show: ['غياب', 'No show', 'red'],

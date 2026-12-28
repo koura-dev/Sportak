@@ -192,7 +192,7 @@ BEGIN
       EXCLUDE USING gist (
         captain_id WITH =,
         tstzrange(scheduled_at, scheduled_at + make_interval(mins => duration_minutes)) WITH &&
-      ) WHERE (status <> 'cancelled');
+      ) WHERE (status IN ('scheduled', 'confirmed', 'completed'));
   END IF;
 EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'sessions_no_overlap not created: %', SQLERRM;

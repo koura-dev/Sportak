@@ -1566,7 +1566,7 @@ router.patch(
     if (!session) throw notFound('الحجز مش موجود');
 
     const status = req.body?.status !== undefined ? String(req.body.status) : undefined;
-    if (status && !['scheduled', 'completed', 'cancelled', 'no_show'].includes(status)) throw badRequest('حالة الحجز غير صالحة');
+    if (status && !['pending', 'confirmed', 'scheduled', 'completed', 'cancelled', 'no_show'].includes(status)) throw badRequest('حالة الحجز غير صالحة');
     const scheduledAt = req.body?.scheduledAt !== undefined ? new Date(String(req.body.scheduledAt)) : undefined;
     if (scheduledAt && Number.isNaN(scheduledAt.getTime())) throw badRequest('التاريخ غير صالح');
     const durationMinutes = req.body?.durationMinutes !== undefined ? toInt(req.body.durationMinutes, session.duration_minutes, { min: 10, max: 480 }) : undefined;
@@ -1591,7 +1591,7 @@ router.patch(
       [session.id, status || null, scheduledAt || null, durationMinutes || null, notes === undefined ? null : notes]
     );
     if (status) {
-      const label = { scheduled: 'تم تعديل الحجز', completed: 'الجلسة اتعملت', cancelled: 'الجلسة اتلغت', no_show: 'الجلسة اتسجلت غياب' }[status];
+      const label = { pending: 'طلب حجز جديد', confirmed: 'الحجز اتأكد', scheduled: 'تم تعديل الحجز', completed: 'الجلسة اتعملت', cancelled: 'الجلسة اتلغت', no_show: 'الجلسة اتسجلت غياب' }[status];
       await notifyUser(session.trainee_id, label, `جلسة «${session.title}»`, 'session');
       await notifyUser(session.captain_id, label, `جلسة «${session.title}»`, 'session');
     }

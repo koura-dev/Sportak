@@ -158,6 +158,8 @@ PAGES.bookings = async function () {
     '<div class="card">' +
     toolbarHtml({ search: false, extra: chipsRow('bookings', 'status', [
       { value: '', label: t('الكل', 'All') },
+      { value: 'pending', label: t('بانتظار التأكيد', 'Pending') },
+      { value: 'confirmed', label: t('مؤكد', 'Confirmed') },
       { value: 'scheduled', label: t('محجوز', 'Scheduled') },
       { value: 'completed', label: t('خلصت', 'Completed') },
       { value: 'cancelled', label: t('ملغي', 'Cancelled') },
