@@ -19,6 +19,7 @@ function user(row) {
     age: row.age,
     verified: row.verified,
     instapayHandle: row.instapay_handle ?? null,
+    emailVerified: Boolean(row.email_verified_at),
     createdAt: iso(row.created_at),
   };
 }

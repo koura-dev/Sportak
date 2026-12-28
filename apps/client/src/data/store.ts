@@ -200,6 +200,8 @@ export const auth = {
   },
 
   /** Exchanges a Google ID token (obtained in the app) for our own session. */
+  resendVerification: () => api.post<{ ok: boolean; sent?: boolean; alreadyVerified?: boolean }>('/api/auth/resend-verification', {}),
+
   async google(idToken: string, role?: Role, phone?: string) {
     const result = await api.post<{ user: User; tokens: Tokens; isNewUser: boolean }>(
       '/api/auth/google',

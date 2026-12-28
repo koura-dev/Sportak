@@ -10,6 +10,7 @@ const { requireAuth } = require('../auth/middleware');
 const { asyncHandler, str, normalisePhone, normaliseEmail } = require('../lib/http');
 const { badRequest, unauthorized, conflict, notFound } = require('../lib/errors');
 const serialize = require('../lib/serialize');
+const mailer = require('../lib/mailer');
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
@@ -107,7 +108,15 @@ router.post(
     });
 
     const tokens = await buildTokenPair(user, req.headers['user-agent']);
-    res.status(201).json({ user: serialize.user(user), tokens });
+    const verification = await issueVerification(user).catch((err) => {
+      console.error('[auth] verification email failed', err.message);
+      return null;
+    });
+    res.status(201).json({
+      user: serialize.user(user),
+      tokens,
+      verification: { sent: Boolean(verification?.sent), email: user.email || null },
+    });
   })
 );
 
@@ -154,6 +163,11 @@ router.post(
       if (user) {
         await query('UPDATE users SET google_sub = $2 WHERE id = $1 AND google_sub IS NULL', [user.id, payload.sub]);
       }
+    }
+
+    if (user && !user.email_verified_at) {
+      await query('UPDATE users SET email_verified_at = now() WHERE id = $1', [user.id]);
+      user.email_verified_at = new Date();
     }
 
     if (!user) {
@@ -257,6 +271,78 @@ router.post(
     const { revokeAllForUser } = require('../auth/tokens');
     await revokeAllForUser(req.user.id);
     res.json({ ok: true });
+  })
+);
+
+/* ------------------------------------------------------- email verification */
+
+const crypto = require('crypto');
+
+function verifyLink(token) {
+  const base = (process.env.PUBLIC_API_URL || 'https://sportak-api-kappa.vercel.app').replace(/\/+$/, '');
+  return `${base}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+}
+
+async function issueVerification(user) {
+  if (!user?.email || user.email_verified_at) return null;
+  const token = crypto.randomBytes(32).toString('hex');
+  await query(
+    `INSERT INTO email_verifications (token, user_id, expires_at)
+     VALUES ($1, $2, now() + interval '24 hours')`,
+    [token, user.id]
+  );
+  const mail = mailer.verificationEmail({ name: user.name, link: verifyLink(token) });
+  const result = await mailer.send({ to: user.email, ...mail });
+  return { token, sent: result.sent };
+}
+
+/**
+ * GET /api/auth/verify-email?token=… — the link in the email. It answers with a
+ * small page so a click in any mail client confirms the address.
+ */
+router.get(
+  '/verify-email',
+  asyncHandler(async (req, res) => {
+    const token = String(req.query.token || '').slice(0, 200);
+    const page = (title, body) =>
+      `<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+       <body style="font-family:system-ui,sans-serif;background:#0B0F17;color:#E9EDF5;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+       <div style="text-align:center;padding:28px"><h1 style="font-size:22px">${title}</h1><p style="color:#9AA6BF">${body}</p></div></body></html>`;
+
+    if (!token) return res.status(400).send(page('الرابط ناقص', 'افتح الرابط من الإيميل تاني.'));
+
+    const { rows } = await query(
+      `SELECT ev.*, u.email FROM email_verifications ev
+         JOIN users u ON u.id = ev.user_id
+        WHERE ev.token = $1`,
+      [token]
+    );
+    const row = rows[0];
+    if (!row) return res.status(400).send(page('الرابط غلط', 'الرابط مش صالح. اطلب رابط جديد من التطبيق.'));
+    if (row.used_at) return res.send(page('الإيميل متأكد بالفعل', 'تقدر ترجع للتطبيق.'));
+    if (new Date(row.expires_at).getTime() < Date.now()) {
+      return res.status(410).send(page('الرابط انتهى', 'اطلب رابط جديد من التطبيق.'));
+    }
+
+    await query('UPDATE email_verifications SET used_at = now() WHERE token = $1', [token]);
+    await query('UPDATE users SET email_verified_at = now() WHERE id = $1', [row.user_id]);
+    return res.send(page('تم تأكيد الإيميل', 'حسابك اتأكد. ارجع للتطبيق.'));
+  })
+);
+
+/** POST /api/auth/resend-verification — a new link for the signed-in account. */
+router.post(
+  '/resend-verification',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { rows } = await query('SELECT * FROM users WHERE id = $1', [req.user.id]);
+    const account = rows[0];
+    if (!account) throw notFound('المستخدم مش موجود');
+    if (!account.email) throw badRequest('مفيش إيميل على الحساب ده');
+    if (account.email_verified_at) return res.json({ ok: true, alreadyVerified: true });
+
+    const result = await issueVerification(account);
+    res.json({ ok: true, sent: Boolean(result?.sent) });
   })
 );
 

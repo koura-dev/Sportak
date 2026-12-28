@@ -14,8 +14,20 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [sport, setSport] = useState('كمال أجسام');
+  const [email, setEmail] = useState('');
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const resend = async () => {
+    try {
+      await auth.resendVerification();
+      setResent(true);
+    } catch (err: any) {
+      setError(err?.message ?? 'مش قادر أبعت تاني');
+    }
+  };
 
   const next = async () => {
     if (busy) return;
@@ -30,7 +42,18 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
     }
     setBusy(true);
     try {
-      await auth.register({ role: 'captain', name: name.trim(), phone: phone.trim(), password, sport });
+      const created = await auth.register({
+        role: 'captain',
+        name: name.trim(),
+        phone: phone.trim(),
+        password,
+        sport,
+        email: email.trim() || undefined,
+      });
+      if ((created as any)?.verification?.sent) {
+        setPendingEmail(email.trim());
+        return;
+      }
       navigation?.navigate?.('SignupProfile');
     } catch (err: any) {
       setError(err?.message ?? 'مش قادر أعمل الحساب');
@@ -88,6 +111,14 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
           icon={<Phone size={18} color={colors.textFaint} />}
         />
         <Field
+          label="الإيميل (اختياري)"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          placeholder="name@example.com"
+        />
+        <Field
           label="الباسورد"
           value={password}
           onChangeText={setPassword}
@@ -115,6 +146,22 @@ export const SignupBasicScreen: React.FC<any> = ({ navigation }) => {
       </View>
 
       {error ? <Text style={s.error}>{error}</Text> : null}
+
+      {pendingEmail ? (
+        <View style={{ marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: 'rgba(34,211,154,0.10)', gap: 8 }}>
+          <Text style={{ fontSize: 14, fontWeight: '600', textAlign: 'right' }}>
+            بعتنالك رابط تأكيد على {pendingEmail}
+          </Text>
+          <Text style={{ fontSize: 12, textAlign: 'right', opacity: 0.75 }}>
+            افتح الإيميل واضغط على الرابط عشان تأكد حسابك. تقدر تكمل في التطبيق عادي.
+          </Text>
+          <Pressable onPress={resend}>
+            <Text style={{ fontSize: 13, fontWeight: '700', textAlign: 'right', color: '#F97316' }}>
+              {resent ? 'اتبعت تاني ✓' : 'إعادة إرسال الرابط'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={s.foot}>
         <Btn label={busy ? 'لحظة…' : 'التالي'} onPress={next} />
