@@ -33,7 +33,7 @@ router.delete(
   '/devices',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const token = String(req.body?.token || '').trim();
+    const token = String(req.body?.token || req.query?.token || '').trim();
     if (!token) throw badRequest('توكن الجهاز مطلوب');
     await query('DELETE FROM device_tokens WHERE token = $1 AND user_id = $2', [token, req.user.id]);
     res.json({ ok: true });

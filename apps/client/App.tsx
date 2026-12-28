@@ -39,6 +39,10 @@ export default function App() {
   });
 
   useEffect(() => {
+    registerPush().catch(() => {});
+  }, []);
+
+  useEffect(() => {
     I18nManager.allowRTL(true);
     I18nManager.forceRTL(true);
     if (Platform.OS === 'web' && typeof document !== 'undefined') {

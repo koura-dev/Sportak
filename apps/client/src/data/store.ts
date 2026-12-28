@@ -213,6 +213,12 @@ export const auth = {
   },
 
   async logout() {
+    try {
+      const { unregisterPush } = require('./push');
+      await unregisterPush();
+    } catch {
+      // A device that cannot unregister still signs out.
+    }
     const { refreshToken } = await loadSession();
     try {
       await api.post('/api/auth/logout', { refreshToken }, { auth: false });

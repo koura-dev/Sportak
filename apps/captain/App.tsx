@@ -16,6 +16,7 @@ import {
 
 import { colors } from './src/theme/tokens';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { registerPush } from './src/data/push';
 
 function shotRoute(): string | undefined {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
@@ -35,6 +36,10 @@ export default function App() {
     NotoSansArabic_600SemiBold,
     NotoSansArabic_700Bold,
   });
+
+  useEffect(() => {
+    registerPush().catch(() => {});
+  }, []);
 
   useEffect(() => {
     I18nManager.allowRTL(true);
