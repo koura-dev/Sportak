@@ -134,3 +134,20 @@ Owner login koura.software@gmail.com, password in the vault entry
 - Everything above is committed on sportak-backend only. main has an unrelated
   history and no sportak-backend/ tree at all, so a plain merge is refused; the
   admin code reaches main only through the sportak-backend -> main merge.
+
+### Certificate approval fix — confirmed on production (2026-12-28 20:22 UTC)
+
+Commit f21303d (route change) + migration 009_admin_certificate_reviewer.sql,
+deployed. Approving the certificate "Test 4" through the dashboard returned 200,
+the row is `approved` with `reviewed_at`, and `admin_audit_log` shows
+`certificate.approved`.
+
+Note on behaviour: approving a certificate does not by itself verify the captain.
+Account verification is its own action (`captain.verification.approved`), which is
+what sets `users.verified`; a certificate is evidence for the reviewer.
+
+Audit coverage observed across the round: 21 distinct actions, 28 rows —
+admin.bootstrap, admin.login, staff.create, staff.update, certificate.approved,
+captain.verification.approved/pending, payment.confirm, payment.under_review,
+subscription.active/cancelled, plan.update, sport.create/delete, booking.create/update,
+mealplan.update, review.hide/publish, notification.broadcast, content.update.
